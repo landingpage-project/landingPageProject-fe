@@ -20,16 +20,21 @@ import { EditorEvents } from "../../hooks/useHotKeys";
 import { MovableLayer } from "../../components/Editor/MovableLayer";
 import { Page } from "../../components/Tools/Page/Page";
 import { Modal } from "../../components/Tools/Modal/Modal";
+import { Table } from "../../components/Tools/Table/Table";
 import { ModalProvider } from "../../contexts/ModalContext";
+
+import { useState } from "react";
+// ... imports
 
 const EditorLayout = () => {
   const { enabled } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
+  const [viewMode, setViewMode] = useState<"desktop" | "mobile">("desktop");
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gray-100">
-      <Topbar />
+      <Topbar viewMode={viewMode} setViewMode={setViewMode} />
       <EditorEvents />
 
       <div className="flex flex-1 overflow-hidden h-full">
@@ -44,9 +49,11 @@ const EditorLayout = () => {
         >
           <div
             className={`
-              craftjs-renderer w-full bg-white shadow-2xl relative ${
-                enabled ? "min-h-[800px]" : "min-h-screen"
-              }`}
+              craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 ${
+                viewMode === "mobile"
+                  ? "w-[375px] my-8 border-8 border-gray-800 rounded-[30px]"
+                  : "w-full"
+              } ${enabled ? "min-h-[800px]" : "min-h-screen"}`}
           >
             <Frame>
               <Element is={Page} canvas>
@@ -78,6 +85,7 @@ const EditorPage = () => {
             Shape,
             Page,
             Modal,
+            Table,
           }}
           onRender={RenderNode}
         >

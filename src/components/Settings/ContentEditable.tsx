@@ -5,8 +5,8 @@ import ContentEditable, {
 } from "react-contenteditable";
 
 type ContentEditableProps = {
-  connect: any;
-  drag: any;
+  connect?: any;
+  drag?: any;
   tagName: string;
   html: string;
   onChange: (value: string) => void;
@@ -81,17 +81,23 @@ const ContentEditableComponent = ({
     }
   };
 
+  const handleMouseDown = (e: any) => {
+    if (enabled) {
+      e.stopPropagation();
+    }
+  };
   return (
     <ContentEditable
       innerRef={(ref: HTMLElement | null) => {
         contentRef.current = ref;
-        if (ref) {
+        if (ref && connect && drag) {
           connect(drag(ref));
         }
       }}
       tagName={tagName}
       disabled={!editable}
       onChange={handleChange}
+      onMouseDown={handleMouseDown}
       onDoubleClick={handleDoubleClick}
       onBlur={handleBlur}
       onClick={(e: any) => {
@@ -122,7 +128,7 @@ const ContentEditableComponent = ({
         display: "flex",
         minWidth: "50px",
         minHeight: "1em",
-        position: "absolute",
+        // position: "absolute",
         ...style,
       }}
       html={html}

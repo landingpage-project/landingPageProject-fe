@@ -53,6 +53,7 @@ export const Button = ({
   useFontLoader(fontFamily);
 
   const style = {
+    position: "relative",
     background:
       backgroundType === "gradient"
         ? `linear-gradient(${gradientAngle}deg, ${gradientColor1}, ${gradientColor2})`
@@ -90,7 +91,7 @@ export const Button = ({
       onChange={(val) => setProp((props: any) => (props.text = val))}
       id={elementId || undefined}
       {...actionHandlers}
-      style={style}
+      style={style as React.CSSProperties}
     />
   );
 };

@@ -265,32 +265,32 @@ export const ButtonSettings = () => {
                 {
                   value: "solid",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-solid border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-2 border-solid border-black"></div>
                     </div>
                   ),
                 },
                 {
                   value: "dashed",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-dashed border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-2 border-dashed border-black"></div>
                     </div>
                   ),
                 },
                 {
                   value: "dotted",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-dotted border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-[3px] border-dotted border-black"></div>
                     </div>
                   ),
                 },
                 {
                   value: "double",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-double border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-4 border-double border-black"></div>
                     </div>
                   ),
                 },

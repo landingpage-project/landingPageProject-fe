@@ -270,7 +270,6 @@ export const MovableLayer = () => {
     }
 
     // B. Nếu click vào Item con (Icon/Button) -> Dừng Selecto để Moveable kéo item đi
-    // (Giả sử bạn đã gán class .selector-item ở RenderNode như các bước trước)
     const clickedItem = target.closest(".selector-item");
     if (clickedItem) {
       e.stop();
@@ -295,12 +294,10 @@ export const MovableLayer = () => {
     // 2. LOGIC QUYẾT ĐỊNH CHẶN CLICK
     if (ids.length > 0) {
       // --- TRƯỜNG HỢP A: CÓ CHỌN ĐƯỢC ITEM ---
-      // Bất kể là Kéo hay Click, nếu đã tìm thấy Item thì phải ưu tiên Item đó.
-      // -> BẬT BẪY để chặn sự kiện click lan xuống Section nền.
 
       shouldBlockClickRef.current = true;
 
-      // Giữ bẫy 100ms để tiêu diệt cú click ma, sau đó tắt đi
+      // Giữ 100ms để tiêu diệt cú click ma, sau đó tắt đi
       setTimeout(() => {
         shouldBlockClickRef.current = false;
       }, 100);
@@ -313,9 +310,6 @@ export const MovableLayer = () => {
       }
     } else {
       // --- TRƯỜNG HỢP B: KHÔNG CHỌN ĐƯỢC GÌ ---
-      // (Có thể là click vào Section, hoặc kéo ra vùng trắng)
-
-      // -> TẮT BẪY NGAY để sự kiện Click (nếu có) đi xuống Section
       shouldBlockClickRef.current = false;
 
       // Nếu là Drag (Kéo) nhưng không trúng gì -> Bỏ chọn tất cả
@@ -508,7 +502,7 @@ export const MovableLayer = () => {
       {shouldShowLabel && (
         <div
           ref={labelRef}
-          className="fixed z-[9999] text-white text-[10px] px-2 py-0.5 pointer-events-none flex items-center gap-2 shadow-sm transition-none bg-blue-600"
+          className="fixed z-[3000] text-white text-[10px] px-2 py-0.5 pointer-events-none flex items-center gap-2 shadow-sm transition-none bg-blue-600"
           style={{
             position: "absolute",
             top: 0,

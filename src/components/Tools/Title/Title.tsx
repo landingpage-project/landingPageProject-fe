@@ -5,6 +5,7 @@ import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { useFontLoader } from "../../../hooks/useFontLoader";
 
 import { TitleSettings } from "./TitleSettings";
+import type React from "react";
 
 export const Title = ({
   isNew = false,
@@ -53,6 +54,7 @@ export const Title = ({
     zIndex: zIndex || 10,
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
     WebkitTextStrokeColor: textStroke?.color || "transparent",
+    position: "relative",
   };
 
   const titleElement = (
@@ -63,7 +65,7 @@ export const Title = ({
       html={text}
       onChange={(val) => setProp((props: any) => (props.text = val))}
       id={elementId || undefined}
-      style={style}
+      style={style as React.CSSProperties}
     />
   );
 
