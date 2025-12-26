@@ -1,0 +1,91 @@
+import { Editor, Frame, Element, useEditor } from "@craftjs/core";
+
+// Import Components
+import { Topbar } from "../../components/Editor/TopBar";
+import { UnifiedLeftPanel } from "../../components/Editor/UnifiedLeftPanel";
+import { CursorProvider } from "../../contexts/CursorContext";
+
+// Import User Components (Resolver)
+import { Container } from "../../components/Tools/Container/Container";
+import { Button } from "../../components/Tools/Button/Button";
+import { Text } from "../../components/Tools/Text/Text";
+import { Image } from "../../components/Tools/Image/Image";
+import { Icon } from "../../components/Tools/Icon/Icon";
+import { Section } from "../../components/Tools/Section/Section";
+import { Title } from "../../components/Tools/Title/Title";
+import { Video } from "../../components/Tools/Video/Video";
+import { Shape } from "../../components/Tools/Shape/Shape";
+import { RenderNode } from "../../components/Editor/RenderNode";
+import { EditorEvents } from "../../hooks/useHotKeys";
+import { MovableLayer } from "../../components/Editor/MovableLayer";
+import { Page } from "../../components/Tools/Page/Page";
+import { Modal } from "../../components/Tools/Modal/Modal";
+import { ModalProvider } from "../../contexts/ModalContext";
+
+const EditorLayout = () => {
+  const { enabled } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  return (
+    <div className="h-screen flex flex-col overflow-hidden bg-gray-100">
+      <Topbar />
+      <EditorEvents />
+
+      <div className="flex flex-1 overflow-hidden h-full">
+        {/* Unified Left Panel */}
+        {enabled && <UnifiedLeftPanel />}
+
+        {/* Canvas Area */}
+        <div
+          className={`flex-1 bg-gray-200 ${
+            enabled ? "p-8" : "p-0"
+          } overflow-auto flex justify-center relative transition-all duration-300`}
+        >
+          <div
+            className={`
+              craftjs-renderer w-full bg-white shadow-2xl relative ${
+                enabled ? "min-h-[800px]" : "min-h-screen"
+              }`}
+          >
+            <Frame>
+              <Element is={Page} canvas>
+                <Element is={Section} canvas></Element>
+              </Element>
+            </Frame>
+            <MovableLayer />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const EditorPage = () => {
+  return (
+    <CursorProvider>
+      <ModalProvider>
+        <Editor
+          resolver={{
+            Container,
+            Button,
+            Text,
+            Image,
+            Icon,
+            Section,
+            Title,
+            Video,
+            Shape,
+            Page,
+            Modal,
+          }}
+          onRender={RenderNode}
+        >
+          <EditorLayout />
+        </Editor>
+      </ModalProvider>
+    </CursorProvider>
+  );
+};
+
+export default EditorPage;

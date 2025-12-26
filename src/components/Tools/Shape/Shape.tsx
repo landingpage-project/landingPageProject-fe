@@ -1,0 +1,123 @@
+import React, { useId } from "react";
+import { useNode } from "@craftjs/core";
+
+import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
+import { SVGShapes, SHAPE_OPTIONS } from "../../../utils/SVGShapes";
+
+import { ShapeSettings } from "./ShapeSettings";
+
+export const Shape = ({
+  isNew = false,
+  shapeName = "Circle",
+  color = "#e5e7eb",
+  imageUrl = "",
+  strokeColor,
+  strokeWidth,
+  opacity,
+  rotation,
+  width,
+  height,
+  top,
+  left,
+  elementId,
+  zIndex,
+}: any) => {
+  const {
+    connectors: { connect, drag },
+    actions: { setProp },
+  } = useNode();
+
+  useDropAutoPosition(isNew);
+
+  const patternId = useId();
+  const ShapeSVG = SVGShapes[shapeName] || SVGShapes.Circle;
+
+  // Xử lý kéo file ảnh từ máy tính thả vào Shape
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith("image/")) {
+      const url = URL.createObjectURL(file);
+      setProp((props: any) => (props.imageUrl = url));
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault(); // Bắt buộc để cho phép Drop
+  };
+
+  const fillColor = imageUrl ? `url(#${patternId})` : color;
+
+  return (
+    <div
+      ref={(ref) => {
+        if (ref) connect(drag(ref));
+      }}
+      id={elementId || undefined}
+      className="absolute inline-block cursor-move "
+      onDrop={handleDrop}
+      onDragOver={handleDragOver}
+      style={{
+        top,
+        left,
+        width: width,
+        height: height,
+        zIndex: zIndex || 10,
+        transform: `rotate(${rotation || 0}deg)`,
+        opacity: opacity ? opacity / 100 : 1,
+      }}
+    >
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 24 24"
+        preserveAspectRatio="none"
+        style={{ display: "block" }}
+      >
+        <defs>
+          {imageUrl && (
+            <pattern
+              id={patternId}
+              patternUnits="objectBoundingBox"
+              width="1"
+              height="1"
+            >
+              <image
+                href={imageUrl}
+                x="0"
+                y="0"
+                width="24"
+                height="24"
+                preserveAspectRatio="xMidYMid slice"
+              />
+            </pattern>
+          )}
+        </defs>
+        <ShapeSVG
+          fill={fillColor}
+          stroke={strokeColor || "transparent"}
+          strokeWidth={strokeWidth || 0}
+        />
+      </svg>
+    </div>
+  );
+};
+
+
+Shape.craft = {
+  props: {
+    isNew: false,
+    shapeName: "Circle",
+    color: "#3b82f6",
+    imageUrl: "",
+    strokeColor: "transparent",
+    strokeWidth: 0,
+    opacity: 100,
+    rotation: 0,
+    width: "100px",
+    height: "100px",
+    zIndex: 10,
+  },
+  related: { settings: ShapeSettings },
+};

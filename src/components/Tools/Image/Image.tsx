@@ -1,0 +1,124 @@
+import { useNode } from "@craftjs/core";
+
+
+import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
+import { ImageSettings } from "./ImageSetting";
+
+export const Image = ({
+  isNew = false,
+  src,
+  alt,
+  width,
+  height,
+  borderRadius,
+  objectFit,
+  elementId,
+  top,
+  left,
+  zIndex,
+  actions,
+  boxShadow,
+  opacity,
+  caption, // new prop
+  borderWidth,
+  borderStyle,
+  borderColor,
+}: any) => {
+  const {
+    connectors: { connect, drag },
+    actions: { setProp },
+  } = useNode();
+
+  useDropAutoPosition(isNew);
+
+  return (
+    <div
+      ref={(ref) => {
+        if (ref) connect(drag(ref));
+      }}
+      className="absolute inline-block cursor-move"
+      id={elementId || undefined}
+      style={{
+        top,
+        left,
+        width,
+        height,
+        zIndex: zIndex || 10,
+      }}
+    >
+      {src ? (
+        <img
+          src={src}
+          alt={alt}
+          className="w-full h-full"
+          style={{
+            borderTopLeftRadius: `${borderRadius?.tl || 0}px`,
+            borderTopRightRadius: `${borderRadius?.tr || 0}px`,
+            borderBottomRightRadius: `${borderRadius?.br || 0}px`,
+            borderBottomLeftRadius: `${borderRadius?.bl || 0}px`,
+            borderWidth,
+            borderStyle,
+            borderColor,
+            objectFit,
+            boxShadow: boxShadow !== "none" ? boxShadow : undefined,
+            opacity: opacity ? opacity / 100 : 1,
+          }}
+        />
+      ) : (
+        <div
+          className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 border-[2px] border-dashed border-gray-300 rounded-lg"
+          style={{
+            borderTopLeftRadius: `${borderRadius?.tl || 0}px`,
+            borderTopRightRadius: `${borderRadius?.tr || 0}px`,
+            borderBottomRightRadius: `${borderRadius?.br || 0}px`,
+            borderBottomLeftRadius: `${borderRadius?.bl || 0}px`,
+          }}
+        >
+          <svg
+            className="w-12 h-12 text-gray-400 mb-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+          <p className="text-sm text-gray-500 font-medium">
+            Kéo thả ảnh vào đây
+          </p>
+          <p className="text-xs text-gray-400 mt-1">hoặc upload từ settings</p>
+        </div>
+      )}
+      {caption && (
+        <figcaption className="text-center text-sm text-gray-600 mt-2 px-2">
+          {caption}
+        </figcaption>
+      )}
+    </div>
+  );
+};
+
+Image.craft = {
+  props: {
+    isNew: false,
+    src: "",
+    alt: "Image",
+    width: "300px",
+    height: "200px",
+    borderRadius: { tl: 0, tr: 0, bl: 0, br: 0 },
+    objectFit: "cover",
+    zIndex: 10,
+    actions: [],
+    boxShadow: "none",
+    opacity: 100,
+    caption: "", // default value
+    borderWidth: 0,
+    borderStyle: "solid",
+    borderColor: "#000000",
+  },
+  related: { settings: ImageSettings },
+};

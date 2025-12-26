@@ -1,0 +1,274 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@layer base {
+  body {
+    font-family: "Roboto", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .app {
+    @apply min-h-screen;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  ul {
+    list-style-type: none;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer components {
+  /* Custom Menu Styling */
+  .ant-menu-item {
+    border-radius: 6px !important;
+    margin: 2px 8px !important;
+    font-size: 14px !important;
+  }
+
+  .ant-menu-item-selected {
+    background: #e6f7ff !important;
+    color: #1890ff !important;
+  }
+
+  .ant-menu-item:hover {
+    background: #f5f5f5 !important;
+  }
+
+  /* Table Styling */
+  .ant-table {
+    font-size: 14px;
+  }
+
+  .ant-table-thead > tr > th {
+    background: #fafafa !important;
+    font-weight: 600 !important;
+  }
+
+  /* Đường gióng */
+  .moveable-line {
+    background-color: #3b82f6 !important; /* Xanh dương */
+    height: 1px !important;
+  }
+  /* Số đo khoảng cách */
+  .moveable-snap-digit {
+    color: #ef4444 !important; /* Đỏ */
+    font-weight: bold;
+  }
+
+  /* Nút xoay khi hover */
+  .custom-moveable .moveable-rotation-control {
+    cursor: url("./assets/images/rotate-icon.png") 10 10, grab !important;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #d9d9d9;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #bfbfbf;
+  }
+
+  /* TreeTab Custom Styles */
+  .custom-tree {
+    background: linear-gradient(to bottom, #fafafa, #f5f5f5);
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Tree Node Styles */
+  .custom-tree .ant-tree-treenode {
+    padding: 4px 0;
+    transition: all 0.2s ease;
+  }
+
+  /* Tree Title Styles */
+  .custom-tree .ant-tree-node-content-wrapper {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Hover Effect */
+  .custom-tree .ant-tree-node-content-wrapper:hover {
+    background: linear-gradient(to right, #e0f2fe, #dbeafe);
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+    transform: translateX(2px);
+  }
+
+  /* Selected State */
+  .custom-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
+    background: linear-gradient(to right, #3b82f6, #2563eb);
+    color: white !important;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    font-weight: 500;
+  }
+
+  .custom-tree .ant-tree-node-content-wrapper.ant-tree-node-selected:hover {
+    background: linear-gradient(to right, #2563eb, #1d4ed8);
+  }
+
+  /* Force white text on selected node - override text-gray-600 */
+  .custom-tree .ant-tree-node-content-wrapper.ant-tree-node-selected span {
+    color: white !important;
+  }
+
+  /* Icon Styles */
+  .custom-tree .ant-tree-node-content-wrapper.ant-tree-node-selected svg {
+    color: white !important;
+  }
+
+  .custom-tree .ant-tree-node-content-wrapper svg {
+    color: #6b7280;
+    transition: color 0.2s ease;
+  }
+
+  .custom-tree .ant-tree-node-content-wrapper:hover svg {
+    color: #3b82f6;
+  }
+
+  /* Switcher (Expand/Collapse Icon) */
+  .custom-tree .ant-tree-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+    transition: all 0.2s ease;
+  }
+
+  .custom-tree .ant-tree-switcher-icon svg {
+    font-size: 12px;
+    color: #9ca3af;
+    transition: all 0.2s ease;
+  }
+
+  .custom-tree .ant-tree-switcher:hover .ant-tree-switcher-icon svg {
+    color: #3b82f6;
+    transform: scale(1.1);
+  }
+
+  /* Tree Lines */
+  .custom-tree .ant-tree-indent-unit {
+    width: 20px;
+  }
+
+  .custom-tree .ant-tree-indent-unit::before {
+    border-left: 1px solid #e5e7eb;
+  }
+
+  /* Tree Connection Lines */
+  .custom-tree .ant-tree .ant-tree-node-content-wrapper::before {
+    border: none;
+  }
+
+  /* Focus State */
+  .custom-tree .ant-tree-node-content-wrapper:focus {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+  }
+
+  /* Empty Tree State */
+  .custom-tree:empty::after {
+    content: "Không có dữ liệu";
+    display: block;
+    text-align: center;
+    color: #9ca3af;
+    padding: 20px;
+    font-size: 14px;
+  }
+
+  /* Smooth Animation for Expand/Collapse */
+  .custom-tree .ant-tree-list-holder-inner {
+    transition: all 0.3s ease;
+  }
+
+  /* Child Node Indentation Effect */
+  .custom-tree .ant-tree-treenode-switcher-close .ant-tree-child-tree,
+  .custom-tree .ant-tree-treenode-switcher-open .ant-tree-child-tree {
+    margin-left: 8px;
+    padding-left: 12px;
+    border-left: 2px solid #e5e7eb;
+    transition: all 0.2s ease;
+  }
+
+  .custom-tree .ant-tree-treenode:hover > .ant-tree-child-tree {
+    border-left-color: #bfdbfe;
+  }
+
+  /* Improve spacing between nodes */
+  .custom-tree .ant-tree-treenode {
+    margin-bottom: 2px;
+  }
+
+  /* Add subtle background to parent nodes */
+  .custom-tree
+    .ant-tree-treenode-switcher-open
+    > .ant-tree-node-content-wrapper::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #e5e7eb, transparent);
+    opacity: 0.5;
+  }
+
+  /* tabs wrapper */
+  .settings-tabs .ant-tabs-nav-list {
+    width: 100%;
+  }
+  .settings-tabs .ant-tabs-tab {
+    flex: 1;
+    margin: 0 !important;
+    justify-content: center;
+    padding: 0.5rem 0 !important;
+  }
+
+  /* ant upload */
+  .ant-upload-wrapper .ant-upload.ant-upload-select {
+    display: block !important;
+    width: 100% !important;
+  }
+}
+
+@layer utilities {
+}

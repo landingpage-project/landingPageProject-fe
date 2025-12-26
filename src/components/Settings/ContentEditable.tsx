@@ -1,0 +1,133 @@
+import { useEditor } from "@craftjs/core";
+import { useState, useRef, useEffect } from "react";
+import ContentEditable, {
+  type ContentEditableEvent,
+} from "react-contenteditable";
+
+type ContentEditableProps = {
+  connect: any;
+  drag: any;
+  tagName: string;
+  html: string;
+  onChange: (value: string) => void;
+  className?: string;
+  style?: React.CSSProperties;
+  id?: string;
+  // Event handlers from useActionHandler
+  onClick?: (e: any) => void;
+  onMouseEnter?: (e: any) => void;
+  onDoubleClick?: (e: any) => void;
+};
+
+const ContentEditableComponent = ({
+  connect,
+  drag,
+  tagName,
+  onChange,
+  html,
+  style,
+  className,
+  id,
+  onClick,
+  onMouseEnter,
+  onDoubleClick: onDoubleClickAction,
+}: ContentEditableProps) => {
+  const [editable, setEditable] = useState(false);
+  const contentRef = useRef<HTMLElement>(null);
+
+  const { enabled } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+  // Auto-focus when entering edit mode
+  useEffect(() => {
+    if (editable && contentRef.current) {
+      contentRef.current.focus();
+
+      // Place cursor at the end
+      const range = document.createRange();
+      const selection = window.getSelection();
+      if (contentRef.current.childNodes.length > 0) {
+        range.selectNodeContents(contentRef.current);
+        range.collapse(false);
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
+  }, [editable]);
+
+  const handleDoubleClick = (e: any) => {
+    // In edit mode: allow entering edit state
+    if (enabled) {
+      e.stopPropagation();
+      setEditable(true);
+    }
+    // In preview mode: execute action handler if provided
+    else if (onDoubleClickAction) {
+      onDoubleClickAction(e);
+    }
+  };
+
+  const handleBlur = () => {
+    setEditable(false);
+  };
+
+  const handleChange = (evt: ContentEditableEvent) => {
+    const value = evt.target.value;
+
+    if (value === "<br>" || value === "<br/>" || value === "&nbsp;") {
+      onChange("");
+    } else {
+      onChange(value);
+    }
+  };
+
+  return (
+    <ContentEditable
+      innerRef={(ref: HTMLElement | null) => {
+        contentRef.current = ref;
+        if (ref) {
+          connect(drag(ref));
+        }
+      }}
+      tagName={tagName}
+      disabled={!editable}
+      onChange={handleChange}
+      onDoubleClick={handleDoubleClick}
+      onBlur={handleBlur}
+      onClick={(e: any) => {
+        // Only execute action handlers in preview mode
+        if (!enabled && onClick) {
+          onClick(e);
+        }
+      }}
+      onMouseEnter={(e: any) => {
+        // Only execute action handlers in preview mode
+        if (!enabled && onMouseEnter) {
+          onMouseEnter(e);
+        }
+      }}
+      id={id || undefined}
+      className={`
+        ${className || ""} 
+        ${
+          enabled
+            ? editable
+              ? "cursor-text outline-none"
+              : "cursor-move hover:outline hover:outline-blue-300" // Chỉ hiện hover khi đang Edit
+            : "cursor-pointer"
+        }
+      `}
+      style={{
+        border: editable ? "1px dashed blue" : "1px dashed transparent",
+        display: "flex",
+        minWidth: "50px",
+        minHeight: "1em",
+        position: "absolute",
+        ...style,
+      }}
+      html={html}
+    />
+  );
+};
+
+export default ContentEditableComponent;

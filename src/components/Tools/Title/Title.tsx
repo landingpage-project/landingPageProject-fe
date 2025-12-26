@@ -1,0 +1,111 @@
+import { useNode } from "@craftjs/core";
+import ContentEditableComponent from "../../Settings/ContentEditable";
+
+import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
+import { useFontLoader } from "../../../hooks/useFontLoader";
+
+import { TitleSettings } from "./TitleSettings";
+
+export const Title = ({
+  isNew = false,
+  text,
+  level,
+  fontSize,
+  color,
+  fontWeight,
+  fontFamily,
+  textDecoration,
+  textStroke,
+  lineHeight,
+  letterSpacing,
+  textAlign,
+  verticalAlign,
+  elementId,
+  href,
+  top,
+  left,
+  width,
+  zIndex,
+  textShadow,
+}: any) => {
+  const {
+    connectors: { connect, drag },
+    actions: { setProp },
+  } = useNode();
+  useDropAutoPosition(isNew);
+  useFontLoader(fontFamily);
+
+  const style = {
+    fontSize,
+    width,
+    color,
+    fontWeight,
+    fontFamily: fontFamily || "inherit",
+    textDecoration,
+    textShadow,
+    lineHeight,
+    letterSpacing,
+    justifyContent: textAlign,
+    alignItems: verticalAlign,
+    margin: 0,
+    top,
+    left,
+    zIndex: zIndex || 10,
+    WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
+    WebkitTextStrokeColor: textStroke?.color || "transparent",
+  };
+
+  const titleElement = (
+    <ContentEditableComponent
+      connect={connect}
+      drag={drag}
+      tagName={`h${level}`}
+      html={text}
+      onChange={(val) => setProp((props: any) => (props.text = val))}
+      id={elementId || undefined}
+      style={style}
+    />
+  );
+
+  // Wrap with link if href is provided
+  if (href) {
+    return (
+      <a
+        href={href}
+        style={{
+          textDecoration: "none",
+          color: "inherit",
+          display: "inline-block",
+        }}
+      >
+        {titleElement}
+      </a>
+    );
+  }
+
+  return titleElement;
+};
+
+Title.craft = {
+  props: {
+    isNew: false,
+    text: "Tiêu đề",
+    level: 2,
+    fontSize: "32px",
+    color: "#000000",
+    fontWeight: "Bold",
+    fontFamily: "Inter, sans-serif",
+    textDecoration: "none",
+    textAlign: "left",
+    verticalAlign: "center",
+    href: "",
+    width: "200px",
+    height: "auto",
+    zIndex: 10,
+    lineHeight: "1.2em",
+    letterSpacing: "0px",
+    textShadow: "none",
+    textStroke: { width: 0, color: "transparent" },
+  },
+  related: { settings: TitleSettings },
+};
