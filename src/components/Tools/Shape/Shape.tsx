@@ -109,7 +109,7 @@ Shape.craft = {
   props: {
     isNew: false,
     shapeName: "Circle",
-    color: "#3b82f6",
+    color: "#cfcfcf",
     imageUrl: "",
     strokeColor: "transparent",
     strokeWidth: 0,

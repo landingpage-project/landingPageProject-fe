@@ -13,7 +13,6 @@ export const Page = ({
   }));
 
 
-
   return (
     <div
       ref={(ref) => {
