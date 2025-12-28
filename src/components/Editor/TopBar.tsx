@@ -24,7 +24,13 @@ export const Topbar = ({ viewMode, setViewMode }: TopbarProps) => {
     canRedo: query.history.canRedo(),
     enabled: state.options.enabled,
   }));
+
+  
+  
   const togglePreview = () => {
+    const jsonState = query.serialize()
+  
+    console.log(JSON.parse(jsonState));
     // 1. Nếu đang chuẩn bị vào chế độ Preview -> Bỏ chọn tất cả item
     if (enabled) {
       actions.selectNode([]);

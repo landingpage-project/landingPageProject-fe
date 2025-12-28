@@ -1,29 +1,34 @@
 import { useNode } from "@craftjs/core";
 
-
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { ImageSettings } from "./ImageSetting";
+import { useDevice } from "../../../contexts/DeviceContext";
 
-export const Image = ({
-  isNew = false,
-  src,
-  alt,
-  width,
-  height,
-  borderRadius,
-  objectFit,
-  elementId,
-  top,
-  left,
-  zIndex,
-  actions,
-  boxShadow,
-  opacity,
-  caption, // new prop
-  borderWidth,
-  borderStyle,
-  borderColor,
-}: any) => {
+export const Image = (props: any) => {
+  const { device } = useDevice();
+  const { mobile, ...rest } = props;
+  const activeProps =
+    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
+
+  const { src, alt, caption } = props;
+
+  const {
+    isNew = false,
+    width,
+    height,
+    borderRadius,
+    objectFit,
+    elementId,
+    top,
+    left,
+    zIndex,
+    boxShadow,
+    opacity,
+    borderWidth,
+    borderStyle,
+    borderColor,
+  } = activeProps;
+
   const {
     connectors: { connect, drag },
     actions: { setProp },
@@ -36,11 +41,19 @@ export const Image = ({
       ref={(ref) => {
         if (ref) connect(drag(ref));
       }}
-      className="absolute inline-block cursor-move"
+      className={`${
+        device === "mobile" ? "relative" : "absolute"
+      } inline-block cursor-move`}
       id={elementId || undefined}
       style={{
-        top,
-        left,
+        top:
+          device === "mobile" && (!mobile || mobile.top === undefined)
+            ? "auto"
+            : top,
+        left:
+          device === "mobile" && (!mobile || mobile.left === undefined)
+            ? "auto"
+            : left,
         width,
         height,
         zIndex: zIndex || 10,
@@ -119,6 +132,7 @@ Image.craft = {
     borderWidth: 0,
     borderStyle: "solid",
     borderColor: "#000000",
+    mobile: {},
   },
   related: { settings: ImageSettings },
 };

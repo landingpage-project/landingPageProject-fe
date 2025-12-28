@@ -16,7 +16,6 @@ import {
   SelectSetting,
 } from "../../Settings/Controls";
 import { TextAlignSetting } from "../../Settings/Controls/TextAlignSetting";
-import { VerticalAlignSetting } from "../../Settings/Controls/VerticalAlignSetting";
 import { SettingsSection } from "../../Settings/Common/SettingsSection";
 
 const { Text } = Typography;
@@ -34,6 +33,7 @@ export const TableSettings = () => {
     cellPadding,
     hasHeader,
     activeCell,
+    fontWeight,
     actions: { setProp },
   } = useNode((node) => ({
     color: node.data.props.color,
@@ -47,6 +47,7 @@ export const TableSettings = () => {
     cellPadding: node.data.props.cellPadding,
     hasHeader: node.data.props.hasHeader,
     activeCell: node.data.props.activeCell,
+    fontWeight: node.data.props.fontWeight,
   }));
 
   // hàm  thêm hàng
@@ -281,6 +282,19 @@ export const TableSettings = () => {
           label="Text Color"
           value={color}
           onChange={(val: any) => setProp((props: any) => (props.color = val))}
+        />
+
+        <SelectSetting
+          label="Font Weight"
+          value={fontWeight}
+          options={[
+            { value: "normal", label: "Normal" },
+            { value: "500", label: "Medium" },
+            { value: "bold", label: "Bold" },
+          ]}
+          onChange={(val: any) =>
+            setProp((props: any) => (props.fontWeight = val))
+          }
         />
 
         <ColorSetting

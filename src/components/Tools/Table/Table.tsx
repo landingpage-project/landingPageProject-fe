@@ -32,10 +32,12 @@ const StyledTable = styled.table<{
   $evenBg: string;
   $oddBg: string;
   $padding: string;
+  $fontWeight: string;
 }>`
   width: 100%;
   border-collapse: collapse;
   color: ${(p) => p.$color};
+  font-weight: ${(p) => p.$fontWeight};
 
   th,
   td {
@@ -91,6 +93,7 @@ export const Table = ({
   oddRowColor,
   cellPadding,
   activeCell,
+  fontWeight,
 }: any) => {
   const {
     connectors: { connect },
@@ -155,6 +158,7 @@ export const Table = ({
         $evenBg={evenRowColor}
         $oddBg={oddRowColor}
         $padding={cellPadding}
+        $fontWeight={fontWeight}
       >
         {/* Render Header */}
         {hasHeader && data.length > 0 && (
@@ -266,6 +270,7 @@ Table.craft = {
     borderWidth: "1px",
     borderStyle: "solid",
     textAlign: "left",
+    fontWeight: "normal",
     headerBgColor: "#f3f4f6",
     evenRowColor: "#ffffff",
     oddRowColor: "#f9fafb",

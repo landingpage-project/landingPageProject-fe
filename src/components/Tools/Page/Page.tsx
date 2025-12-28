@@ -1,4 +1,5 @@
 import { useEditor, useNode } from "@craftjs/core";
+import { useDevice } from "../../../contexts/DeviceContext";
 
 export const Page = ({
   children,
@@ -11,7 +12,7 @@ export const Page = ({
   const { enabled } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
-
+  const { device } = useDevice();
 
   return (
     <div
@@ -19,7 +20,11 @@ export const Page = ({
         // Page thường là gốc nên không cần drag, chỉ cần connect
         if (ref) connect(ref);
       }}
-      className="min-h-screen h-full w-full relative flex flex-col"
+      className={`min-h-screen h-full w-full relative flex flex-col ${
+        device === "mobile"
+          ? `rounded-[22px] ${enabled ? "overflow-visible" : "overflow-hidden"}`
+          : ""
+      }`}
       style={{
         backgroundColor: background,
         padding: `${padding}px`,
