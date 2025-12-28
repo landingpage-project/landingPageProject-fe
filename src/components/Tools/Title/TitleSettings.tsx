@@ -13,47 +13,50 @@ import {
   SettingsSection,
 } from "../../Settings/Controls";
 import { getFontWeightOptions } from "../../../helper/getFontWeight";
+// fonts
 import { fontsList } from "../../../assets/data";
 import { parseUnit } from "../../../utils/textParser";
 import { getUnitConfig } from "../../../utils/unitConfig";
 import { TextShadowSetting } from "../../Settings/Controls/TextShadowSetting";
 import { TextStrokeSetting } from "../../Settings/Controls/StrokeSetting";
+import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
 
 export const TitleSettings = () => {
   const {
     actions: { setProp },
-    text,
     level,
-    fontSize,
-    color,
-    fontWeight,
-    fontFamily,
-    textDecoration,
-    letterSpacing,
-    lineHeight,
-    textAlign,
-    verticalAlign,
-    textShadow,
     href,
-    zIndex,
-    textStroke,
+    text,
   } = useNode((node) => ({
-    text: node.data.props.text,
     level: node.data.props.level,
-    fontSize: node.data.props.fontSize,
-    color: node.data.props.color,
-    fontWeight: node.data.props.fontWeight,
-    fontFamily: node.data.props.fontFamily,
-    textAlign: node.data.props.textAlign,
-    verticalAlign: node.data.props.verticalAlign,
-    textShadow: node.data.props.textShadow,
     href: node.data.props.href,
-    zIndex: node.data.props.zIndex,
-    textDecoration: node.data.props.textDecoration,
-    lineHeight: node.data.props.lineHeight,
-    letterSpacing: node.data.props.letterSpacing,
-    textStroke: node.data.props.textStroke,
+    text: node.data.props.text,
   }));
+
+  // Responsive props
+  const { propValue: fontSize, setValue: setFontSize } =
+    useResponsiveProp("fontSize");
+  const { propValue: color, setValue: setColor } = useResponsiveProp("color");
+  const { propValue: fontWeight, setValue: setFontWeight } =
+    useResponsiveProp("fontWeight");
+  const { propValue: fontFamily, setValue: setFontFamily } =
+    useResponsiveProp("fontFamily");
+  const { propValue: textAlign, setValue: setTextAlign } =
+    useResponsiveProp("textAlign");
+  const { propValue: verticalAlign, setValue: setVerticalAlign } =
+    useResponsiveProp("verticalAlign");
+  const { propValue: zIndex } = useResponsiveProp("zIndex");
+  const { propValue: lineHeight, setValue: setLineHeight } =
+    useResponsiveProp("lineHeight");
+  const { propValue: letterSpacing, setValue: setLetterSpacing } =
+    useResponsiveProp("letterSpacing");
+
+  const { propValue: textDecoration, setValue: setTextDecoration } =
+    useResponsiveProp("textDecoration");
+  const { propValue: textShadow, setValue: setTextShadow } =
+    useResponsiveProp("textShadow");
+  const { propValue: textStroke, setValue: setTextStroke } =
+    useResponsiveProp("textStroke");
 
   const textDecorationOptions = [
     {
@@ -131,29 +134,18 @@ export const TitleSettings = () => {
           />
 
           {/* Alignment */}
-          <TextAlignSetting
-            value={textAlign}
-            onChange={(val: string) =>
-              setProp((props: any) => (props.textAlign = val))
-            }
-          />
+          <TextAlignSetting value={textAlign} onChange={setTextAlign} />
 
           <VerticalAlignSetting
             value={verticalAlign}
-            onChange={(val: string) =>
-              setProp((props: any) => (props.verticalAlign = val))
-            }
+            onChange={setVerticalAlign}
           />
         </div>
       }
       style={
         <div className="space-y-5">
           {/* Text Color */}
-          <ColorSetting
-            label="Text Color"
-            value={color}
-            onChange={(val) => setProp((props: any) => (props.color = val))}
-          />
+          <ColorSetting label="Text Color" value={color} onChange={setColor} />
 
           {/* Typography (Accordion) */}
           <SettingsSection
@@ -166,17 +158,13 @@ export const TitleSettings = () => {
               value={fontFamily}
               type="font"
               options={fontsList}
-              onChange={(val) =>
-                setProp((props: any) => (props.fontFamily = val))
-              }
+              onChange={setFontFamily}
             />
             <SliderSetting
               label="Font Size"
               value={fontSizeData.value}
               onChange={(val) => {
-                setProp(
-                  (p: any) => (p.fontSize = `${val}${fontSizeData.unit}`)
-                );
+                setFontSize(`${val}${fontSizeData.unit}`);
               }}
               min={currentFsConfig.min}
               max={currentFsConfig.max}
@@ -188,32 +176,26 @@ export const TitleSettings = () => {
               onUnitChange={(newUnit) => {
                 const newRange = getUnitConfig("size", newUnit as any);
                 const newValue = newRange.min;
-                setProp((p: any) => (p.fontSize = `${newValue}${newUnit}`));
+                setFontSize(`${newValue}${newUnit}`);
               }}
             />
             <SelectSetting
               label="Font Weight"
               value={fontWeight}
               options={fontWeightOptions}
-              onChange={(val) =>
-                setProp((props: any) => (props.fontWeight = val))
-              }
+              onChange={setFontWeight}
             />
             <SelectSetting
               label="Text Decoration"
               value={textDecoration}
               options={textDecorationOptions}
-              onChange={(val) =>
-                setProp((props: any) => (props.textDecoration = val))
-              }
+              onChange={setTextDecoration}
             />
             <SliderSetting
               label="Line Height"
               value={lineHeightData.value}
               onChange={(val) => {
-                setProp(
-                  (p: any) => (p.lineHeight = `${val}${lineHeightData.unit}`)
-                );
+                setLineHeight(`${val}${lineHeightData.unit}`);
               }}
               min={currentLhConfig.min}
               max={currentLhConfig.max}
@@ -225,7 +207,7 @@ export const TitleSettings = () => {
               onUnitChange={(newUnit) => {
                 const newRange = getUnitConfig("lineHeight", newUnit as any);
                 const newValue = newRange.min;
-                setProp((p: any) => (p.lineHeight = `${newValue}${newUnit}`));
+                setLineHeight(`${newValue}${newUnit}`);
               }}
             />
 
@@ -233,10 +215,7 @@ export const TitleSettings = () => {
               label="Letter Spacing"
               value={letterSpacingData.value}
               onChange={(val) => {
-                setProp(
-                  (p: any) =>
-                    (p.letterSpacing = `${val}${letterSpacingData.unit}`)
-                );
+                setLetterSpacing(`${val}${letterSpacingData.unit}`);
               }}
               min={currentLsConfig.min}
               max={currentLsConfig.max}
@@ -248,9 +227,7 @@ export const TitleSettings = () => {
               onUnitChange={(newUnit) => {
                 const newRange = getUnitConfig("letterSpacing", newUnit as any);
                 const newValue = newRange.min;
-                setProp(
-                  (p: any) => (p.letterSpacing = `${newValue}${newUnit}`)
-                );
+                setLetterSpacing(`${newValue}${newUnit}`);
               }}
             />
           </SettingsSection>
@@ -264,7 +241,7 @@ export const TitleSettings = () => {
             <TextShadowSetting
               label="Text Shadow"
               value={textShadow || "none"}
-              onChange={(val) => setProp((p: any) => (p.textShadow = val))}
+              onChange={setTextShadow}
             />
           </SettingsSection>
 
@@ -277,7 +254,7 @@ export const TitleSettings = () => {
             <TextStrokeSetting
               label="Text Stroke"
               value={textStroke}
-              onChange={(val) => setProp((p: any) => (p.textStroke = val))}
+              onChange={setTextStroke}
             />
           </SettingsSection>
         </div>

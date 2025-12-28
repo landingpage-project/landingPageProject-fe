@@ -2,11 +2,11 @@ import type React from "react";
 import { useNode } from "@craftjs/core";
 import styled, { css } from "styled-components";
 
-
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { useFontLoader } from "../../../hooks/useFontLoader";
 import { TextSettings } from "./TextSettings";
 import ContentEditableComponent from "../../Settings/ContentEditable";
+import { useDevice } from "../../../contexts/DeviceContext";
 
 const StyledContentEditable = styled(ContentEditableComponent)<{
   $dropCap?: boolean;
@@ -36,32 +36,40 @@ const StyledContentEditable = styled(ContentEditableComponent)<{
     `}
 `;
 
-export const Text = ({
-  isNew = false,
-  text,
-  fontSize,
-  color,
-  fontWeight,
-  fontFamily,
-  textAlign,
-  verticalAlign,
-  elementId,
-  top,
-  left,
-  width,
-  zIndex,
-  lineHeight,
-  letterSpacing,
-  textTransform,
-  fontStyle,
-  textShadow,
-  textStroke,
-  dropCap,
-  dropCapColor,
-  dropCapFont,
-  dropCapSize,
-  dropCapSpacing,
-}: any) => {
+export const Text = (props: any) => {
+  const { device } = useDevice();
+  const { mobile, ...rest } = props;
+  const activeProps =
+    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
+
+  const text = props.text;
+
+  const {
+    isNew = false,
+    fontSize,
+    color,
+    fontWeight,
+    fontFamily,
+    textAlign,
+    verticalAlign,
+    elementId,
+    top,
+    left,
+    width,
+    zIndex,
+    lineHeight,
+    letterSpacing,
+    textTransform,
+    fontStyle,
+    textShadow,
+    textStroke,
+    dropCap,
+    dropCapColor,
+    dropCapFont,
+    dropCapSize,
+    dropCapSpacing,
+  } = activeProps;
+
   const {
     connectors: { connect, drag },
     actions: { setProp },
@@ -84,8 +92,14 @@ export const Text = ({
     lineHeight,
     letterSpacing,
     textTransform,
-    top,
-    left,
+    top:
+      device === "mobile" && (!mobile || mobile.top === undefined)
+        ? "auto"
+        : top,
+    left:
+      device === "mobile" && (!mobile || mobile.left === undefined)
+        ? "auto"
+        : left,
     zIndex: zIndex || 10,
     textShadow,
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
@@ -143,6 +157,7 @@ Text.craft = {
     dropCapFont: "",
     dropCapSize: 48,
     dropCapSpacing: 8,
+    mobile: {},
   },
   related: { settings: TextSettings },
 };

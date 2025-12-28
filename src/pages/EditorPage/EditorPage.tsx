@@ -3,7 +3,6 @@ import { Editor, Frame, Element, useEditor } from "@craftjs/core";
 // Import Components
 import { Topbar } from "../../components/Editor/TopBar";
 import { UnifiedLeftPanel } from "../../components/Editor/UnifiedLeftPanel";
-import { CursorProvider } from "../../contexts/CursorContext";
 
 // Import User Components (Resolver)
 import { Container } from "../../components/Tools/Container/Container";
@@ -21,20 +20,21 @@ import { MovableLayer } from "../../components/Editor/MovableLayer";
 import { Page } from "../../components/Tools/Page/Page";
 import { Modal } from "../../components/Tools/Modal/Modal";
 import { Table } from "../../components/Tools/Table/Table";
-import { ModalProvider } from "../../contexts/ModalContext";
 
-import { useState } from "react";
-// ... imports
+// import context
+import { CursorProvider } from "../../contexts/CursorContext";
+import { ModalProvider } from "../../contexts/ModalContext";
+import { DeviceProvider, useDevice } from "../../contexts/DeviceContext";
 
 const EditorLayout = () => {
   const { enabled } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
-  const [viewMode, setViewMode] = useState<"desktop" | "mobile">("desktop");
+  const { device, setDevice } = useDevice();
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gray-100">
-      <Topbar viewMode={viewMode} setViewMode={setViewMode} />
+      <Topbar viewMode={device} setViewMode={setDevice} />
       <EditorEvents />
 
       <div className="flex flex-1 overflow-hidden h-full">
@@ -50,7 +50,7 @@ const EditorLayout = () => {
           <div
             className={`
               craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 ${
-                viewMode === "mobile"
+                device === "mobile"
                   ? "w-[375px] my-8 border-8 border-gray-800 rounded-[30px]"
                   : "w-full"
               } ${enabled ? "min-h-[800px]" : "min-h-screen"}`}
@@ -72,25 +72,27 @@ const EditorPage = () => {
   return (
     <CursorProvider>
       <ModalProvider>
-        <Editor
-          resolver={{
-            Container,
-            Button,
-            Text,
-            Image,
-            Icon,
-            Section,
-            Title,
-            Video,
-            Shape,
-            Page,
-            Modal,
-            Table,
-          }}
-          onRender={RenderNode}
-        >
-          <EditorLayout />
-        </Editor>
+        <DeviceProvider>
+          <Editor
+            resolver={{
+              Container,
+              Button,
+              Text,
+              Image,
+              Icon,
+              Section,
+              Title,
+              Video,
+              Shape,
+              Page,
+              Modal,
+              Table,
+            }}
+            onRender={RenderNode}
+          >
+            <EditorLayout />
+          </Editor>
+        </DeviceProvider>
       </ModalProvider>
     </CursorProvider>
   );

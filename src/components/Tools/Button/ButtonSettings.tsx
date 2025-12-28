@@ -15,54 +15,56 @@ import {
   BoxShadowSetting,
 } from "../../Settings/Controls";
 
+import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
 import { getFontWeightOptions } from "../../../helper/getFontWeight";
 // fonts
 import { fontsList } from "../../../assets/data";
 
 export const ButtonSettings = () => {
+  // Shared props via useNode
   const {
     actions: { setProp },
     text,
-    fontSize,
-    fontFamily,
-    fontWeight,
-    background,
-    color,
-    textAlign,
-    borderRadius,
-    borderWidth,
-    borderStyle,
-    borderColor,
     elementActions,
-    zIndex,
-    boxShadow,
-    backgroundType,
-    gradientColor1,
-    gradientColor2,
-    gradientAngle,
   } = useNode((node) => ({
-    text: node.data.props.text,
-    fontSize: node.data.props.fontSize,
-    fontFamily: node.data.props.fontFamily,
-    fontWeight: node.data.props.fontWeight,
-    background: node.data.props.background,
-    color: node.data.props.color,
-    textAlign: node.data.props.textAlign,
-    verticalAlign: node.data.props.verticalAlign,
-    borderRadius: node.data.props.borderRadius,
-    borderWidth: node.data.props.borderWidth,
-    borderStyle: node.data.props.borderStyle,
-    borderColor: node.data.props.borderColor,
-    width: node.data.props.width,
-    height: node.data.props.height,
     elementActions: node.data.props.actions,
-    zIndex: node.data.props.zIndex,
-    boxShadow: node.data.props.boxShadow,
-    backgroundType: node.data.props.backgroundType,
-    gradientColor1: node.data.props.gradientColor1,
-    gradientColor2: node.data.props.gradientColor2,
-    gradientAngle: node.data.props.gradientAngle,
+    text: node.data.props.text,
   }));
+
+  // ------ Responsive props  ----- //
+  const { propValue: fontSize, setValue: setFontSize } =
+    useResponsiveProp("fontSize");
+  const { propValue: fontFamily, setValue: setFontFamily } =
+    useResponsiveProp("fontFamily");
+  const { propValue: fontWeight, setValue: setFontWeight } =
+    useResponsiveProp("fontWeight");
+  const { propValue: color, setValue: setColor } = useResponsiveProp("color");
+  const { propValue: background, setValue: setBackground } =
+    useResponsiveProp("background");
+  const { propValue: textAlign, setValue: setTextAlign } =
+    useResponsiveProp("textAlign");
+  const { propValue: borderWidth, setValue: setBorderWidth } =
+    useResponsiveProp("borderWidth");
+  const { propValue: borderStyle, setValue: setBorderStyle } =
+    useResponsiveProp("borderStyle");
+  const { propValue: borderColor, setValue: setBorderColor } =
+    useResponsiveProp("borderColor");
+  const { propValue: borderRadius, setValue: setBorderRadius } =
+    useResponsiveProp("borderRadius");
+  const { propValue: boxShadow, setValue: setBoxShadow } =
+    useResponsiveProp("boxShadow");
+  const { propValue: zIndex } = useResponsiveProp("zIndex");
+
+  // Background Gradient props
+  const { propValue: backgroundType, setValue: setBackgroundType } =
+    useResponsiveProp("backgroundType");
+  const { propValue: gradientColor1, setValue: setGradientColor1 } =
+    useResponsiveProp("gradientColor1");
+  const { propValue: gradientColor2, setValue: setGradientColor2 } =
+    useResponsiveProp("gradientColor2");
+  const { propValue: gradientAngle, setValue: setGradientAngle } =
+    useResponsiveProp("gradientAngle");
+
   const fontWeightOptions = getFontWeightOptions(fontFamily);
 
   return (
@@ -74,12 +76,7 @@ export const ButtonSettings = () => {
             value={text}
             onChange={(val) => setProp((props: any) => (props.text = val))}
           />
-          <TextAlignSetting
-            value={textAlign}
-            onChange={(val: string) =>
-              setProp((props: any) => (props.textAlign = val))
-            }
-          />
+          <TextAlignSetting value={textAlign} onChange={setTextAlign} />
         </div>
       }
       style={
@@ -95,16 +92,12 @@ export const ButtonSettings = () => {
               value={fontFamily}
               type="font"
               options={fontsList}
-              onChange={(val) =>
-                setProp((props: any) => (props.fontFamily = val))
-              }
+              onChange={setFontFamily}
             />
             <SliderSetting
               label="Font Size"
               value={fontSize}
-              onChange={(val) =>
-                setProp((props: any) => (props.fontSize = val))
-              }
+              onChange={setFontSize}
               min={10}
               max={50}
               defaultValue={16}
@@ -113,9 +106,7 @@ export const ButtonSettings = () => {
               label="Font Weight"
               value={fontWeight}
               options={fontWeightOptions}
-              onChange={(val) =>
-                setProp((props: any) => (props.fontWeight = val))
-              }
+              onChange={setFontWeight}
             />
           </SettingsSection>
 
@@ -137,17 +128,13 @@ export const ButtonSettings = () => {
                       <ColorSetting
                         label="Text Color"
                         value={color}
-                        onChange={(val) =>
-                          setProp((props: any) => (props.color = val))
-                        }
+                        onChange={setColor}
                       />
 
                       <ColorSetting
                         label="Background Color"
                         value={background}
-                        onChange={(val) =>
-                          setProp((props: any) => (props.background = val))
-                        }
+                        onChange={setBackground}
                       />
                       <div className="mb-4">
                         <Segmented
@@ -157,9 +144,7 @@ export const ButtonSettings = () => {
                             { label: "Gradient", value: "gradient" },
                           ]}
                           value={backgroundType || "solid"}
-                          onChange={(val) =>
-                            setProp((p: any) => (p.backgroundType = val))
-                          }
+                          onChange={setBackgroundType}
                         />
 
                         {backgroundType === "gradient" ? (
@@ -168,17 +153,13 @@ export const ButtonSettings = () => {
                             <ColorSetting
                               label="Màu bắt đầu (Start)"
                               value={gradientColor1 || "#3b82f6"}
-                              onChange={(val) =>
-                                setProp((p: any) => (p.gradientColor1 = val))
-                              }
+                              onChange={setGradientColor1}
                             />
 
                             <ColorSetting
                               label="Màu kết thúc (End)"
                               value={gradientColor2 || "#9333ea"}
-                              onChange={(val) =>
-                                setProp((p: any) => (p.gradientColor2 = val))
-                              }
+                              onChange={setGradientColor2}
                             />
 
                             <SliderSetting
@@ -188,9 +169,7 @@ export const ButtonSettings = () => {
                               max={360}
                               unit="deg"
                               showUnitSelector={false}
-                              onChange={(val) =>
-                                setProp((p: any) => (p.gradientAngle = val))
-                              }
+                              onChange={setGradientAngle}
                             />
                           </div>
                         ) : (
@@ -198,9 +177,7 @@ export const ButtonSettings = () => {
                           <ColorSetting
                             label="Màu nền"
                             value={background || "#3b82f6"}
-                            onChange={(val) =>
-                              setProp((p: any) => (p.background = val))
-                            }
+                            onChange={setBackground}
                           />
                         )}
                       </div>
@@ -208,9 +185,7 @@ export const ButtonSettings = () => {
                       <BoxShadowSetting
                         label="Box Shadow"
                         value={boxShadow || "none"}
-                        onChange={(val) =>
-                          setProp((props: any) => (props.boxShadow = val))
-                        }
+                        onChange={setBoxShadow}
                       />
                     </div>
                   ),
@@ -254,9 +229,7 @@ export const ButtonSettings = () => {
               min={0}
               max={10}
               defaultValue={0}
-              onChange={(val) =>
-                setProp((props: any) => (props.borderWidth = val))
-              }
+              onChange={setBorderWidth}
             />
             <SelectSetting
               label="Border Style"
@@ -295,23 +268,17 @@ export const ButtonSettings = () => {
                   ),
                 },
               ]}
-              onChange={(val) =>
-                setProp((props: any) => (props.borderStyle = val))
-              }
+              onChange={setBorderStyle}
             />
             <ColorSetting
               label="Border Color"
               value={borderColor}
-              onChange={(val) =>
-                setProp((props: any) => (props.borderColor = val))
-              }
+              onChange={setBorderColor}
             />
             <RadiusSetting
               label="Border Radius"
               values={borderRadius}
-              onChange={(val) =>
-                setProp((props: any) => (props.borderRadius = val))
-              }
+              onChange={setBorderRadius}
             />
           </SettingsSection>
         </div>
