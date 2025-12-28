@@ -14,39 +14,41 @@ import {
   SettingsSection,
   ColorSetting,
 } from "../../Settings/Controls";
+import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
 
 export const ImageSettings = () => {
   const {
     actions: { setProp },
     src,
     alt,
-    borderRadius,
-    objectFit,
-    width,
-    height,
-    zIndex,
+    caption,
     elementActions,
-    boxShadow,
-    opacity,
-    borderWidth,
-    borderStyle,
-    borderColor,
   } = useNode((node) => ({
     src: node.data.props.src,
     alt: node.data.props.alt,
-    borderRadius: node.data.props.borderRadius,
-    objectFit: node.data.props.objectFit,
-    width: node.data.props.width,
-    height: node.data.props.height,
-    zIndex: node.data.props.zIndex,
+    caption: node.data.props.caption,
     elementActions: node.data.props.actions,
-    boxShadow: node.data.props.boxShadow,
-    opacity: node.data.props.opacity,
-    caption: node.data.props.caption, // new prop
-    borderWidth: node.data.props.borderWidth,
-    borderStyle: node.data.props.borderStyle,
-    borderColor: node.data.props.borderColor,
   }));
+
+  // ------ Responsive props  ----- //
+  const { propValue: width, setValue: setWidth } = useResponsiveProp("width");
+  const { propValue: height, setValue: setHeight } =
+    useResponsiveProp("height");
+  const { propValue: borderRadius, setValue: setBorderRadius } =
+    useResponsiveProp("borderRadius");
+  const { propValue: objectFit, setValue: setObjectFit } =
+    useResponsiveProp("objectFit");
+  const { propValue: zIndex } = useResponsiveProp("zIndex");
+  const { propValue: boxShadow, setValue: setBoxShadow } =
+    useResponsiveProp("boxShadow");
+  const { propValue: opacity, setValue: setOpacity } =
+    useResponsiveProp("opacity");
+  const { propValue: borderWidth, setValue: setBorderWidth } =
+    useResponsiveProp("borderWidth");
+  const { propValue: borderStyle, setValue: setBorderStyle } =
+    useResponsiveProp("borderStyle");
+  const { propValue: borderColor, setValue: setBorderColor } =
+    useResponsiveProp("borderColor");
 
   return (
     <SettingsTabWrapper
@@ -74,7 +76,7 @@ export const ImageSettings = () => {
 
           <InputSetting
             label="Caption"
-            value={useNode((node) => node.data.props.caption).caption}
+            value={caption}
             placeholder="Image caption"
             onChange={(val) => setProp((props: any) => (props.caption = val))}
           />
@@ -88,16 +90,8 @@ export const ImageSettings = () => {
             icon={<Square size={14} />}
             defaultExpanded={true}
           >
-            <InputSetting
-              label="Width"
-              value={width}
-              onChange={(val) => setProp((props: any) => (props.width = val))}
-            />
-            <InputSetting
-              label="Height"
-              value={height}
-              onChange={(val) => setProp((props: any) => (props.height = val))}
-            />
+            <InputSetting label="Width" value={width} onChange={setWidth} />
+            <InputSetting label="Height" value={height} onChange={setHeight} />
             <p className="text-xs text-gray-500 italic">TODO: Max-Width</p>
             <SelectSetting
               label="Object Fit"
@@ -108,9 +102,7 @@ export const ImageSettings = () => {
                 { value: "fill", label: "Fill" },
                 { value: "none", label: "None" },
               ]}
-              onChange={(val) =>
-                setProp((props: any) => (props.objectFit = val))
-              }
+              onChange={setObjectFit}
             />
           </SettingsSection>
 
@@ -126,7 +118,7 @@ export const ImageSettings = () => {
               min={0}
               max={100}
               defaultValue={100}
-              onChange={(val) => setProp((props: any) => (props.opacity = val))}
+              onChange={setOpacity}
             />
             <p className="text-xs text-gray-500 italic">
               TODO: Opacity on Hover
@@ -163,9 +155,7 @@ export const ImageSettings = () => {
             <RadiusSetting
               label="Border Radius"
               values={borderRadius}
-              onChange={(val) =>
-                setProp((props: any) => (props.borderRadius = val))
-              }
+              onChange={setBorderRadius}
             />
             <SliderSetting
               label="Border Width"
@@ -173,9 +163,7 @@ export const ImageSettings = () => {
               min={0}
               max={10}
               defaultValue={0}
-              onChange={(val) =>
-                setProp((props: any) => (props.borderWidth = val))
-              }
+              onChange={setBorderWidth}
             />
             <SelectSetting
               label="Border Style"
@@ -184,46 +172,42 @@ export const ImageSettings = () => {
                 {
                   value: "solid",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-solid border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-2 border-solid border-black"></div>
                     </div>
                   ),
                 },
                 {
                   value: "dashed",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-dashed border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-2 border-dashed border-black"></div>
                     </div>
                   ),
                 },
                 {
                   value: "dotted",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-dotted border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-[3px] border-dotted border-black"></div>
                     </div>
                   ),
                 },
                 {
                   value: "double",
                   label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-full">
-                      <span className="w-full h-[1px] border border-double border-[#000000]"></span>
+                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                      <div className="w-full border-b-4 border-double border-black"></div>
                     </div>
                   ),
                 },
-              ]}  
-              onChange={(val) =>
-                setProp((props: any) => (props.borderStyle = val))
-              }
+              ]}
+              onChange={setBorderStyle}
             />
             <ColorSetting
               label="Border Color"
               value={borderColor}
-              onChange={(val) =>
-                setProp((props: any) => (props.borderColor = val))
-              }
+              onChange={setBorderColor}
             />
           </SettingsSection>
 
@@ -231,7 +215,7 @@ export const ImageSettings = () => {
           <BoxShadowSetting
             label="Box Shadow"
             value={boxShadow || "none"}
-            onChange={(val) => setProp((props: any) => (props.boxShadow = val))}
+            onChange={setBoxShadow}
           />
         </div>
       }

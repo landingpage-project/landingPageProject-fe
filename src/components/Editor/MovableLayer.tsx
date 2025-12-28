@@ -10,6 +10,7 @@ import {
 import { useClipboard } from "../../hooks/useClipboard";
 import { useLayerActions } from "../../hooks/useLayerActions";
 import { useAlignment } from "../../hooks/useAlignment";
+import { useDevice } from "../../contexts/DeviceContext";
 import QuickToolbar from "./QuickToolbar";
 
 export const MovableLayer = () => {
@@ -44,7 +45,8 @@ export const MovableLayer = () => {
     };
   });
 
-  // Nếu đang tắt Editor (Preview Mode) thì không render gì cả
+  // lấy trạng thái của thiết bị hiện tại
+  const { device } = useDevice();
 
   // logic căn lề
   const { alignNodes } = useAlignment();
@@ -124,6 +126,29 @@ export const MovableLayer = () => {
     return () => window.removeEventListener("click", captureClick, true);
   }, []);
 
+  // helper luw props theo device
+
+  const updatePropsByDevice = (props: any, data: any) => {
+    if (device === "mobile") {
+      // Nếu chưa có object mobile thì tạo mới
+      if (!props.mobile) props.mobile = {};
+
+      // Lưu các key có trong data vào mobile
+      Object.keys(data).forEach((key) => {
+        props.mobile[key] = data[key];
+      });
+
+      if (props.mobile.position === "static" || !props.mobile.position) {
+        props.mobile.position = "absolute";
+      }
+    } else {
+      // Desktop: Lưu vào root
+      Object.keys(data).forEach((key) => {
+        props[key] = data[key];
+      });
+    }
+  };
+
   // ==> DRAG
   const onDrag = useCallback(
     ({ target, left, top }: any) => {
@@ -155,19 +180,36 @@ export const MovableLayer = () => {
     [targets]
   );
 
+  const onDragEnd = useCallback(
+    ({ target, lastEvent }: any) => {
+      const id = target.dataset.craftId || target.id;
+      if (id && lastEvent) {
+        actions.setProp(id, (props: any) => {
+          updatePropsByDevice(props, {
+            left: lastEvent.left,
+            top: lastEvent.top,
+          });
+        });
+      }
+    },
+    [actions, device] // Nhớ thêm dependency device
+  );
+
   const onDragGroupEnd = useCallback(
     ({ events }: any) => {
       events.forEach(({ target, lastEvent }: any) => {
         const id = target.dataset.craftId || target.id;
         if (id && lastEvent) {
           actions.setProp(id, (props: any) => {
-            props.left = lastEvent.left;
-            props.top = lastEvent.top;
+            updatePropsByDevice(props, {
+              left: lastEvent.left,
+              top: lastEvent.top,
+            });
           });
         }
       });
     },
-    [actions]
+    [actions,device]
   );
 
   // ==> RESIZE
@@ -208,15 +250,17 @@ export const MovableLayer = () => {
         const id = target.dataset.craftId || target.id;
         if (id && lastEvent) {
           actions.setProp(id, (props: any) => {
-            props.width = `${lastEvent.width}px`;
-            props.height = `${lastEvent.height}px`;
-            props.left = lastEvent.drag.left;
-            props.top = lastEvent.drag.top;
+            updatePropsByDevice(props, {
+              width: `${lastEvent.width}px`,
+              height: `${lastEvent.height}px`,
+              left: lastEvent.drag.left,
+              top: lastEvent.drag.top,
+            });
           });
         }
       });
     },
-    [actions]
+    [actions, device]
   );
 
   // ==> ROTATE
@@ -251,12 +295,14 @@ export const MovableLayer = () => {
         const id = target.dataset.craftId || target.id;
         if (id && lastEvent) {
           actions.setProp(id, (props: any) => {
-            props.rotate = lastEvent.rotation;
+            updatePropsByDevice(props, {
+              rotate: lastEvent.rotation,
+            });
           });
         }
       });
     },
-    [actions]
+    [actions, device]
   );
 
   // --- 3. HANDLERS CHO SELECTO (KÉO CHỌN) ---
@@ -270,7 +316,6 @@ export const MovableLayer = () => {
     }
 
     // B. Nếu click vào Item con (Icon/Button) -> Dừng Selecto để Moveable kéo item đi
-    // (Giả sử bạn đã gán class .selector-item ở RenderNode như các bước trước)
     const clickedItem = target.closest(".selector-item");
     if (clickedItem) {
       e.stop();
@@ -295,12 +340,10 @@ export const MovableLayer = () => {
     // 2. LOGIC QUYẾT ĐỊNH CHẶN CLICK
     if (ids.length > 0) {
       // --- TRƯỜNG HỢP A: CÓ CHỌN ĐƯỢC ITEM ---
-      // Bất kể là Kéo hay Click, nếu đã tìm thấy Item thì phải ưu tiên Item đó.
-      // -> BẬT BẪY để chặn sự kiện click lan xuống Section nền.
 
       shouldBlockClickRef.current = true;
 
-      // Giữ bẫy 100ms để tiêu diệt cú click ma, sau đó tắt đi
+      // Giữ 100ms để tiêu diệt cú click ma, sau đó tắt đi
       setTimeout(() => {
         shouldBlockClickRef.current = false;
       }, 100);
@@ -313,9 +356,6 @@ export const MovableLayer = () => {
       }
     } else {
       // --- TRƯỜNG HỢP B: KHÔNG CHỌN ĐƯỢC GÌ ---
-      // (Có thể là click vào Section, hoặc kéo ra vùng trắng)
-
-      // -> TẮT BẪY NGAY để sự kiện Click (nếu có) đi xuống Section
       shouldBlockClickRef.current = false;
 
       // Nếu là Drag (Kéo) nhưng không trúng gì -> Bỏ chọn tất cả
@@ -508,7 +548,7 @@ export const MovableLayer = () => {
       {shouldShowLabel && (
         <div
           ref={labelRef}
-          className="fixed z-[9999] text-white text-[10px] px-2 py-0.5 pointer-events-none flex items-center gap-2 shadow-sm transition-none bg-blue-600"
+          className="fixed z-[3000] text-white text-[10px] px-2 py-0.5 pointer-events-none flex items-center gap-2 shadow-sm transition-none bg-blue-600"
           style={{
             position: "absolute",
             top: 0,

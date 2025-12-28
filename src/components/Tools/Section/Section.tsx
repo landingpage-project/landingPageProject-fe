@@ -1,7 +1,6 @@
 import { useEditor, useNode } from "@craftjs/core";
 
 import { SectionSettings } from "./SectionSetting";
-import { useEffect } from "react";
 
 export const Section = ({
   children,
@@ -15,15 +14,9 @@ export const Section = ({
   const {
     connectors: { connect },
   } = useNode();
-  const { enabled,query } = useEditor((state) => ({
+  const { enabled } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
-
-  useEffect(()=>{
-    const jstonState = query.serialize()
-
-    console.log(JSON.parse(jstonState));
-  },[query])
 
   return (
     <div className="relative">
@@ -58,10 +51,9 @@ export const Section = ({
   );
 };
 
-
 Section.craft = {
   props: {
-    background: "#f9fafb",
+    background: "#fff",
     imageUrl: "",
     padding: 20,
     height: 400,

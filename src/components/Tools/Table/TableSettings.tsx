@@ -1,0 +1,403 @@
+import { useNode } from "@craftjs/core";
+import { Typography } from "antd";
+import {
+  Plus,
+  Trash2,
+  Merge,
+  Split,
+  Layout,
+  Component,
+  Maximize,
+} from "lucide-react";
+
+import {
+  ColorSetting,
+  SliderSetting,
+  SelectSetting,
+} from "../../Settings/Controls";
+import { TextAlignSetting } from "../../Settings/Controls/TextAlignSetting";
+import { SettingsSection } from "../../Settings/Common/SettingsSection";
+
+const { Text } = Typography;
+
+export const TableSettings = () => {
+  const {
+    color,
+    borderColor,
+    borderWidth,
+    borderStyle,
+    textAlign,
+    headerBgColor,
+    evenRowColor,
+    oddRowColor,
+    cellPadding,
+    hasHeader,
+    activeCell,
+    fontWeight,
+    actions: { setProp },
+  } = useNode((node) => ({
+    color: node.data.props.color,
+    borderColor: node.data.props.borderColor,
+    borderWidth: node.data.props.borderWidth,
+    borderStyle: node.data.props.borderStyle,
+    textAlign: node.data.props.textAlign,
+    headerBgColor: node.data.props.headerBgColor,
+    evenRowColor: node.data.props.evenRowColor,
+    oddRowColor: node.data.props.oddRowColor,
+    cellPadding: node.data.props.cellPadding,
+    hasHeader: node.data.props.hasHeader,
+    activeCell: node.data.props.activeCell,
+    fontWeight: node.data.props.fontWeight,
+  }));
+
+  // hàm  thêm hàng
+  const handleAddRow = () => {
+    setProp((props: any) => {
+      const cols = props.data[0].length;
+      const newRow = Array(cols).fill({
+        value: "New Cell",
+        rowSpan: 1,
+        colSpan: 1,
+        visible: true,
+      });
+      props.data.push(newRow);
+    });
+  };
+
+  // hàm thêm cột
+  const handleAddCol = () => {
+    setProp((props: any) => {
+      props.data.forEach((row: any) => {
+        row.push({
+          value: "New Cell",
+          rowSpan: 1,
+          colSpan: 1,
+          visible: true,
+        });
+      });
+    });
+  };
+
+  // hàm xóa hàng
+  const handleDeleteRow = () => {
+    if (!activeCell) return;
+    setProp((props: any) => {
+      if (props.data.length > 1) {
+        props.data.splice(activeCell.row, 1);
+        props.activeCell = null;
+      }
+    });
+  };
+
+  // hàm xóa cột
+  const handleDeleteCol = () => {
+    if (!activeCell) return;
+    setProp((props: any) => {
+      if (props.data[0].length > 1) {
+        props.data.forEach((row: any) => row.splice(activeCell.col, 1));
+        props.activeCell = null;
+      }
+    });
+  };
+
+  // hàm merge sang phải
+  const handleMergeRight = () => {
+    if (!activeCell) return;
+    const { row, col } = activeCell;
+
+    setProp((props: any) => {
+      const currentRow = props.data[row];
+      const currentCell = currentRow[col];
+
+      const currentSpan = currentCell.colSpan || 1;
+      // index tiếp theo = index hiện tại + span
+      const nextIndex = col + currentSpan;
+
+      // kiểm tra xem có thể merge không
+      if (nextIndex < currentRow.length) {
+        const nextCell = currentRow[nextIndex];
+
+        // logic merge sang phải
+        if (nextCell && nextCell.visible !== false) {
+          // Span mới = Span cũ + Span cột bên phải
+          currentCell.colSpan =
+            (currentCell.colSpan || 1) + (nextCell.colSpan || 1);
+          nextCell.visible = false;
+          nextCell.colSpan = 0;
+
+          nextCell.data = "";
+        }
+      }
+    });
+  };
+
+  // hàm merge xuống
+  const handleMergeDown = () => {
+    if (!activeCell) return;
+    const { row, col } = activeCell;
+
+    setProp((props: any) => {
+      // kiểm tra xem có thể merge không
+      const currentCell = props.data[row][col];
+      const currentSpan = currentCell.rowSpan || 1;
+
+      // index tiếp theo = index hiện tại + span
+      const nextIndex = row + currentSpan;
+      if (nextIndex < props.data.length) {
+        const nextCell = props.data[nextIndex][col];
+
+        // logic merge xuống
+        if (nextCell && nextCell.visible !== false) {
+          // Span mới = Span cũ + Span hàng bên dưới
+          currentCell.rowSpan =
+            (currentCell.rowSpan || 1) + (nextCell.rowSpan || 1);
+          nextCell.visible = false;
+          nextCell.rowSpan = 0;
+
+          nextCell.data = "";
+        }
+      }
+    });
+  };
+
+  // hàm split cell
+  const handleSplitCell = () => {
+    if (!activeCell) return;
+    const { row, col } = activeCell;
+
+    setProp((props: any) => {
+      const currentCell = props.data[row][col];
+      if (currentCell.colSpan > 1 || currentCell.rowSpan > 1) {
+        // logic split cell
+        const originalColSpan = currentCell.colSpan || 1;
+        const originalRowSpan = currentCell.rowSpan || 1;
+
+        currentCell.colSpan = 1;
+        currentCell.rowSpan = 1;
+
+        // logic split cell
+        for (let i = 0; i < originalRowSpan; i++) {
+          for (let j = 0; j < originalColSpan; j++) {
+            if (i === 0 && j === 0) continue;
+            const targetRow = props.data[row + i];
+            if (targetRow && targetRow[col + j]) {
+              targetRow[col + j].visible = true;
+              targetRow[col + j].colSpan = 1;
+              targetRow[col + j].rowSpan = 1;
+            }
+          }
+        }
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-2">
+      <SettingsSection title="Structure" icon={<Layout size={16} />}>
+        <div className="space-y-4">
+          <div>
+            <Text className="text-xs font-semibold text-gray-700 min-w-[80px] flex-shrink-0">
+              Add & Delete
+            </Text>
+            <div className="grid grid-cols-2 gap-2 mb-2">
+              <button
+                onClick={handleAddRow}
+                className="flex items-center justify-center p-2 bg-gray-100 rounded hover:bg-gray-200 text-xs gap-1"
+              >
+                <Plus size={14} /> Row
+              </button>
+              <button
+                onClick={handleAddCol}
+                className="flex items-center justify-center p-2 bg-gray-100 rounded hover:bg-gray-200 text-xs gap-1"
+              >
+                <Plus size={14} /> Col
+              </button>
+              <button
+                onClick={handleDeleteRow}
+                className="flex items-center justify-center p-2 bg-red-50 border border-red-200 rounded hover:bg-red-100 text-xs gap-1 text-red-600"
+              >
+                <Trash2 size={14} /> Row
+              </button>
+              <button
+                onClick={handleDeleteCol}
+                className="flex items-center justify-center p-2 bg-red-50 border border-red-200 rounded hover:bg-red-100 text-xs gap-1 text-red-600"
+              >
+                <Trash2 size={14} /> Col
+              </button>
+            </div>
+          </div>
+
+          {activeCell ? (
+            <div>
+              <Text className="text-xs font-semibold text-gray-700 min-w-[80px] flex-shrink-0">
+                Merge & Split
+              </Text>
+              <div className="grid grid-cols-2 gap-2 mb-2">
+                <button
+                  onClick={handleMergeRight}
+                  className="flex items-center justify-center p-2 bg-blue-50 border border-blue-200 rounded hover:bg-blue-100 text-xs gap-1 text-blue-700"
+                  title="Merge Right"
+                >
+                  <Merge size={14} className="rotate-90" /> Right
+                </button>
+                <button
+                  onClick={handleMergeDown}
+                  className="flex items-center justify-center p-2 bg-blue-50 border border-blue-200 rounded hover:bg-blue-100 text-xs gap-1 text-blue-700"
+                  title="Merge Down"
+                >
+                  <Merge size={14} className="rotate-180" /> Down
+                </button>
+                <button
+                  onClick={handleSplitCell}
+                  className="flex items-center justify-center p-2 bg-gray-50 border border-gray-200 rounded hover:bg-gray-100 text-xs gap-1 col-span-2"
+                >
+                  <Split size={14} /> Split Cell
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs text-gray-400 italic text-center py-2 bg-gray-50 rounded">
+              Select a cell to show merge/delete options
+            </div>
+          )}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="Appearance" icon={<Component size={16} />}>
+        <div className="flex items-center justify-between mb-4">
+          <Text className="text-xs font-semibold text-gray-700 min-w-[80px] flex-shrink-0">
+            Show Header
+          </Text>
+          <input
+            type="checkbox"
+            checked={hasHeader}
+            onChange={(e) =>
+              setProp((props: any) => (props.hasHeader = e.target.checked))
+            }
+            className="toggle-checkbox"
+          />
+        </div>
+
+        <ColorSetting
+          label="Text Color"
+          value={color}
+          onChange={(val: any) => setProp((props: any) => (props.color = val))}
+        />
+
+        <SelectSetting
+          label="Font Weight"
+          value={fontWeight}
+          options={[
+            { value: "normal", label: "Normal" },
+            { value: "500", label: "Medium" },
+            { value: "bold", label: "Bold" },
+          ]}
+          onChange={(val: any) =>
+            setProp((props: any) => (props.fontWeight = val))
+          }
+        />
+
+        <ColorSetting
+          label="Header Background"
+          value={headerBgColor}
+          onChange={(val: any) =>
+            setProp((props: any) => (props.headerBgColor = val))
+          }
+        />
+
+        <ColorSetting
+          label="Even Row Background"
+          value={evenRowColor}
+          onChange={(val: any) =>
+            setProp((props: any) => (props.evenRowColor = val))
+          }
+        />
+
+        <ColorSetting
+          label="Odd Row Background"
+          value={oddRowColor}
+          onChange={(val: any) =>
+            setProp((props: any) => (props.oddRowColor = val))
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection title="Style & Border" icon={<Maximize size={16} />}>
+        <div className="space-y-4">
+          <TextAlignSetting
+            value={textAlign}
+            onChange={(val: any) =>
+              setProp((props: any) => (props.textAlign = val))
+            }
+          />
+          <SelectSetting
+            label="Border Style"
+            value={borderStyle}
+            onChange={(val: any) =>
+              setProp((props: any) => (props.borderStyle = val))
+            }
+            options={[
+              {
+                value: "solid",
+                label: (
+                  <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                    <div className="w-full border-b-2 border-solid border-black"></div>
+                  </div>
+                ),
+              },
+              {
+                value: "dashed",
+                label: (
+                  <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                    <div className="w-full border-b-2 border-dashed border-black"></div>
+                  </div>
+                ),
+              },
+              {
+                value: "dotted",
+                label: (
+                  <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                    <div className="w-full border-b-[3px] border-dotted border-black"></div>
+                  </div>
+                ),
+              },
+              {
+                value: "double",
+                label: (
+                  <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                    <div className="w-full border-b-4 border-double border-black"></div>
+                  </div>
+                ),
+              },
+            ]}
+          />
+          <SliderSetting
+            label="Border Width"
+            value={parseInt(borderWidth) || 0}
+            min={0}
+            max={10}
+            onChange={(val: any) =>
+              setProp((props: any) => (props.borderWidth = `${val}px`))
+            }
+          />
+          <ColorSetting
+            label="Border Color"
+            value={borderColor}
+            onChange={(val: any) =>
+              setProp((props: any) => (props.borderColor = val))
+            }
+          />
+          <SliderSetting
+            label="Cell Padding"
+            value={parseInt(cellPadding) || 0}
+            min={0}
+            max={40}
+            onChange={(val: any) =>
+              setProp((props: any) => (props.cellPadding = `${val}px`))
+            }
+          />
+        </div>
+      </SettingsSection>
+    </div>
+  );
+};

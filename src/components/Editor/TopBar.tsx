@@ -12,14 +12,25 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useEditor } from "@craftjs/core";
 
-export const Topbar = () => {
+type TopbarProps = {
+  viewMode: "desktop" | "mobile";
+  setViewMode: (mode: "desktop" | "mobile") => void;
+};
+
+export const Topbar = ({ viewMode, setViewMode }: TopbarProps) => {
   const navigate = useNavigate();
   const { actions, query, enabled } = useEditor((state, query) => ({
     canUndo: query.history.canUndo(),
     canRedo: query.history.canRedo(),
     enabled: state.options.enabled,
   }));
+
+  
+  
   const togglePreview = () => {
+    const jsonState = query.serialize()
+  
+    console.log(JSON.parse(jsonState));
     // 1. Nếu đang chuẩn bị vào chế độ Preview -> Bỏ chọn tất cả item
     if (enabled) {
       actions.selectNode([]);
@@ -58,10 +69,24 @@ export const Topbar = () => {
       </div>
 
       <div className="flex bg-gray-100 p-1 rounded-md">
-        <button className="p-1.5 bg-white shadow-sm rounded text-blue-600">
+        <button
+          onClick={() => setViewMode("desktop")}
+          className={`p-1.5 rounded transition-all ${
+            viewMode === "desktop"
+              ? "bg-white shadow-sm text-blue-600"
+              : "text-gray-500 hover:text-blue-600"
+          }`}
+        >
           <Monitor size={18} />
         </button>
-        <button className="p-1.5 text-gray-500 hover:text-blue-600">
+        <button
+          onClick={() => setViewMode("mobile")}
+          className={`p-1.5 rounded transition-all ${
+            viewMode === "mobile"
+              ? "bg-white shadow-sm text-blue-600"
+              : "text-gray-500 hover:text-blue-600"
+          }`}
+        >
           <Smartphone size={18} />
         </button>
       </div>

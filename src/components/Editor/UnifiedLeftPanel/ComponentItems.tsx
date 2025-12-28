@@ -9,6 +9,7 @@ import { Video as VideoComp } from "../../Tools/Video/Video";
 import { Shape } from "../../Tools/Shape/Shape";
 import { Modal } from "../../Tools/Modal/Modal";
 import { Container } from "../../Tools/Container/Container";
+import { Table as TableComp } from "../../Tools/Table/Table";
 import {
   LayoutTemplate,
   Type,
@@ -19,6 +20,7 @@ import {
   Star,
   Circle,
   Square,
+  Table as TableIcon,
 } from "lucide-react";
 
 interface ComponentItemProps {
@@ -118,6 +120,11 @@ const ComponentItems = () => {
           icon={Video}
           label="Video"
           component={<VideoComp isNew={true} />}
+        />
+        <ComponentCard
+          icon={TableIcon}
+          label="Table"
+          component={<TableComp />}
         />
         <ComponentCard
           icon={Square}
