@@ -1,11 +1,12 @@
 import { InputNumber, Tooltip, Typography } from "antd";
 import { Link2, Link2Off } from "lucide-react";
 import { useState, useEffect } from "react";
+import { SliderSetting } from "./SliderSetting";
 
 const { Text } = Typography;
 
 interface RadiusSettingProps {
-  label?: string; // Thêm prop label
+  label?: string;
   values: {
     tl: number;
     tr: number;
@@ -31,15 +32,13 @@ export const RadiusSetting = ({
       values.br === values.bl
   );
 
-  // Auto detect link mode khi values thay đổi từ bên ngoài (Undo/Redo)
   useEffect(() => {
     if (
       values.tl !== values.tr ||
       values.tr !== values.br ||
       values.br !== values.bl
-    ) {
+    )
       setIsLinked(false);
-    }
   }, [values]);
 
   const handleCommonChange = (val: number | null) => {
@@ -58,81 +57,112 @@ export const RadiusSetting = ({
   const toggleLink = () => {
     const newLinkState = !isLinked;
     setIsLinked(newLinkState);
+    // Khi bấm link, đồng bộ tất cả theo giá trị của Top-Left
     if (newLinkState) {
       handleCommonChange(values.tl);
     }
   };
 
-  // Render input helper
-  const renderInput = (
-    key: keyof typeof values | "all",
-    label: string,
-    val: number,
-    handler: (v: number | null) => void
+  
+  // ---- HELPER RENDER 
+  // render input ở góc
+  const renderCornerInput = (
+    key: keyof typeof values,
+    labelStr: string
   ) => (
-    <div className="flex-1 flex flex-col items-center">
+    <div className="flex flex-col items-center w-[60px]">
       <InputNumber
-        value={val}
-        onChange={handler}
-        className="w-full text-center text-xs px-0"
+        value={values[key]}
+        onChange={(v) => handleIndividualChange(key, v)}
+        className="w-full text-center text-xs px-0 !bg-white shadow-sm border-gray-200"
         size="small"
         controls={false}
         placeholder="0"
+        min={0}
       />
-      <span className="text-[9px] text-gray-400 mt-1 uppercase font-medium tracking-wider">
-        {label}
+      <span className="text-[9px] text-gray-400 mt-1 font-medium tracking-wider">
+        {labelStr}
       </span>
+    </div>
+  );
+
+  // component box ở chính giữa
+  const PreviewBox = () => (
+    <div
+      className="flex-1 h-16 mx-2 bg-blue-50 border-2 border-blue-400 flex items-center justify-center transition-all duration-300 ease-in-out"
+      style={{
+        borderRadius: `${values.tl}px ${values.tr}px ${values.br}px ${values.bl}px`,
+      }}
+    >
+      <div className="w-6 h-6 rounded-full bg-blue-200 opacity-30"></div>
+    </div>
+  );
+
+  // render box model view 
+  const renderBoxModelView = () => (
+    <div className="bg-gray-100 p-3 rounded-lg border border-gray-200 mt-2">
+      {/* Hàng trên: TL - TR */}
+      <div className="flex justify-between">
+        {renderCornerInput("tl", "TL")}
+        {renderCornerInput("tr", "TR")}
+      </div>
+
+      {/* Hàng giữa: Preview Box */}
+      <div className="flex my-1">
+        <PreviewBox />
+      </div>
+
+      {/* Hàng dưới: BL - BR */}
+      <div className="flex justify-between">
+        {renderCornerInput("bl", "BL")}
+        {renderCornerInput("br", "BR")}
+      </div>
     </div>
   );
 
   return (
     <div className="mb-4">
-      <div className="flex justify-between items-center mb-1.5">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-1">
         {label && (
-          <Text className="text-xs font-semibold text-gray-700 min-w-[80px] flex-shrink-0">
-            {label}
-          </Text>
+          <Text className="text-xs font-semibold text-gray-700">{label}</Text>
         )}
 
-        <Tooltip title={isLinked ? "Hủy liên kết" : "Liên kết các góc"}>
+        <Tooltip
+          title={
+            isLinked
+              ? "Hủy liên kết (Chỉnh từng góc)"
+              : "Liên kết (Chỉnh tất cả)"
+          }
+        >
           <button
             onClick={toggleLink}
             className={`p-1 rounded transition-colors ${
               isLinked
-                ? "bg-blue-100 text-blue-600"
+                ? "bg-blue-50 text-blue-600"
                 : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
             }`}
           >
-            {isLinked ? <Link2 size={14} /> : <Link2Off size={14} />}
+            {isLinked ? <Link2 size={16} /> : <Link2Off size={16} />}
           </button>
         </Tooltip>
       </div>
 
-      <div className="flex gap-1">
+      <div>
         {isLinked ? (
-          /* CASE 1: LINKED */
-          <>
-            {renderInput("all", "TL", values.tl, handleCommonChange)}
-            {renderInput("all", "TR", values.tr, handleCommonChange)}
-            {renderInput("all", "BR", values.br, handleCommonChange)}
-            {renderInput("all", "BL", values.bl, handleCommonChange)}
-          </>
+          /*  LINKED  */
+          <div className="mt-1">
+            <SliderSetting
+              value={values.tl} 
+              onChange={handleCommonChange}
+              min={0}
+              max={100} 
+              unit="px"
+            />
+          </div>
         ) : (
-          /* CASE 2: UNLINKED (4 ô riêng biệt) */
-          <>
-            {renderInput("tl", "TL", values.tl, (v) =>
-              handleIndividualChange("tl", v)
-            )}
-            {renderInput("tr", "TR", values.tr, (v) =>
-              handleIndividualChange("tr", v)
-            )}
-            {renderInput("br", "BR", values.br, (v) =>
-              handleIndividualChange("br", v)
-            )}
-            {renderInput("bl", "BL", values.bl, (v) =>
-              handleIndividualChange("bl", v)
-            )}
-          </>
+          /*  UNLINKED */
+          renderBoxModelView()
         )}
       </div>
     </div>

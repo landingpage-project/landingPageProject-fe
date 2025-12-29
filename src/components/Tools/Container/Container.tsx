@@ -1,9 +1,5 @@
 import { useNode } from "@craftjs/core";
-import {
-  ColorSetting,
-  SliderSetting,
-  InputSetting,
-} from "../../Settings/Controls";
+import { ContainerSettings } from "./ContainerSettings";
 
 export const Container = ({
   children,
@@ -25,7 +21,10 @@ export const Container = ({
       className="border border-dashed border-transparent hover:border-blue-400"
       style={{
         background,
-        padding: `${padding}px`,
+        padding:
+          typeof padding === "object"
+            ? `${padding.top}px ${padding.right}px ${padding.bottom}px ${padding.left}px`
+            : `${padding}px`,
         width: width || "100%",
         height: height || "auto",
 
@@ -34,55 +33,6 @@ export const Container = ({
       }}
     >
       {children}
-    </div>
-  );
-};
-
-export const ContainerSettings = () => {
-  const {
-    background,
-    padding,
-    width,
-    height,
-    actions: { setProp },
-  } = useNode((node) => ({
-    background: node.data.props.background,
-    padding: node.data.props.padding,
-    width: node.data.props.width,
-    height: node.data.props.height,
-  }));
-
-  return (
-    <div className="space-y-4">
-      <ColorSetting
-        label="Màu nền"
-        value={background}
-        onChange={(val) => setProp((props: any) => (props.background = val))}
-      />
-
-      {width !== "100%" && (
-        <div>
-          <div className="text-xs font-bold text-gray-500 mb-2 uppercase">
-            Size
-          </div>
-          <InputSetting
-            label="Width"
-            value={width}
-            onChange={(val) => setProp((p: any) => (p.width = val))}
-          />
-          <InputSetting
-            label="Height"
-            value={height}
-            onChange={(val) => setProp((p: any) => (p.height = val))}
-          />
-        </div>
-      )}
-
-      <SliderSetting
-        label="Padding"
-        value={padding}
-        onChange={(val) => setProp((props: any) => (props.padding = val))}
-      />
     </div>
   );
 };
