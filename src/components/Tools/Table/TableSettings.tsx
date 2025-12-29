@@ -8,58 +8,131 @@ import {
   Layout,
   Component,
   Maximize,
+  Image as ImageIcon,
+  Layers,
 } from "lucide-react";
 
 import {
   ColorSetting,
   SliderSetting,
   SelectSetting,
+  ImageUploadSetting,
+  VerticalAlignSetting,
+  LayerSettings,
 } from "../../Settings/Controls";
 import { TextAlignSetting } from "../../Settings/Controls/TextAlignSetting";
 import { SettingsSection } from "../../Settings/Common/SettingsSection";
+import { SettingsTabWrapper } from "../../Settings/Common/SettingsTabWrapper";
+import { useDevice } from "../../../contexts/DeviceContext";
+import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
 
 const { Text } = Typography;
 
 export const TableSettings = () => {
   const {
-    color,
-    borderColor,
-    borderWidth,
-    borderStyle,
-    textAlign,
-    headerBgColor,
-    evenRowColor,
-    oddRowColor,
-    cellPadding,
+    data,
     hasHeader,
     activeCell,
-    fontWeight,
+    zIndex,
     actions: { setProp },
   } = useNode((node) => ({
-    color: node.data.props.color,
-    borderColor: node.data.props.borderColor,
-    borderWidth: node.data.props.borderWidth,
-    borderStyle: node.data.props.borderStyle,
-    textAlign: node.data.props.textAlign,
-    headerBgColor: node.data.props.headerBgColor,
-    evenRowColor: node.data.props.evenRowColor,
-    oddRowColor: node.data.props.oddRowColor,
-    cellPadding: node.data.props.cellPadding,
+    data: node.data.props.data,
     hasHeader: node.data.props.hasHeader,
     activeCell: node.data.props.activeCell,
-    fontWeight: node.data.props.fontWeight,
+    zIndex: node.data.props.zIndex,
   }));
 
-  // hàm  thêm hàng
+  const { propValue: color, setValue: setColor } = useResponsiveProp("color");
+  const { propValue: borderColor, setValue: setBorderColor } =
+    useResponsiveProp("borderColor");
+  const { propValue: borderWidth, setValue: setBorderWidth } =
+    useResponsiveProp("borderWidth");
+  const { propValue: borderStyle, setValue: setBorderStyle } =
+    useResponsiveProp("borderStyle");
+  const { propValue: textAlign, setValue: setTextAlign } =
+    useResponsiveProp("textAlign");
+  const { propValue: headerBgColor, setValue: setHeaderBgColor } =
+    useResponsiveProp("headerBgColor");
+  const { propValue: evenRowColor, setValue: setEvenRowColor } =
+    useResponsiveProp("evenRowColor");
+  const { propValue: oddRowColor, setValue: setOddRowColor } =
+    useResponsiveProp("oddRowColor");
+  const { propValue: cellPadding, setValue: setCellPadding } =
+    useResponsiveProp("cellPadding");
+  const { propValue: fontWeight, setValue: setFontWeight } =
+    useResponsiveProp("fontWeight");
+  const { propValue: verticalAlign, setValue: setVerticalAlign } =
+    useResponsiveProp("verticalAlign");
+
+  // check device
+  const { device } = useDevice();
+
+  // Helper to resolve active cell data based on device
+  const getActiveCellData = () => {
+    if (!activeCell) return null;
+    const cell = data[activeCell.row][activeCell.col];
+    if (!cell) return null;
+
+    if (typeof cell === "string") {
+      return { value: cell, rowSpan: 1, colSpan: 1, visible: true };
+    }
+
+    // Default object
+    let cellData = { ...cell };
+
+    // Merge mobile props
+    if (device === "mobile" && cell.mobile) {
+      if (cell.mobile.image !== undefined) cellData.image = cell.mobile.image;
+      if (cell.mobile.imageWidth !== undefined)
+        cellData.imageWidth = cell.mobile.imageWidth;
+      if (cell.mobile.layout !== undefined)
+        cellData.layout = cell.mobile.layout;
+    }
+
+    return cellData;
+  };
+
+  const activeCellData = getActiveCellData();
+
+  const hasImage =
+    activeCellData &&
+    typeof activeCellData === "object" &&
+    activeCellData.image;
+
+  // helper update cell
+  const updateCellProp = (key: string, value: any) => {
+    if (!activeCell) return;
+    const { row, col } = activeCell;
+
+    setProp((props: any) => {
+      let cell = props.data[row][col];
+
+      const contentValue = ["value", "image"];
+
+      if (contentValue.includes(key)) {
+        cell[key] = value;
+      } else {
+        // logic Responsive
+        if (device === "mobile") {
+          if (!cell.mobile) cell.mobile = {};
+          cell.mobile[key] = value;
+        } else {
+          cell[key] = value;
+        }
+      }
+    });
+  };
+
+  // hàm thêm hàng
   const handleAddRow = () => {
     setProp((props: any) => {
       const cols = props.data[0].length;
-      const newRow = Array(cols).fill({
+      const newRow = Array.from({ length: cols }, () => ({
         value: "New Cell",
         rowSpan: 1,
         colSpan: 1,
         visible: true,
-      });
+      }));
       props.data.push(newRow);
     });
   };
@@ -191,7 +264,32 @@ export const TableSettings = () => {
     });
   };
 
-  return (
+  // hàm chèn ảnh vào ô
+  const handleInsertImage = (url: string) => {
+    // set url ảnh
+    updateCellProp("image", url);
+    // set kích thước ảnh
+    updateCellProp("imageWidth", "100px");
+  };
+
+  // hàm xóa ảnh
+  const handleRemoveImage = () => {
+    updateCellProp("image", null);
+    updateCellProp("imageWidth", "");
+  };
+
+  // hàm thay đổi kích thước ảnh
+  const handleImageWidthChange = (width: number) => {
+    updateCellProp("imageWidth", `${width}px`);
+  };
+
+  // hàm thay đổi bố cục ảnh
+  const handleImageLayoutChange = (layout: string) => {
+    updateCellProp("layout", layout);
+  };
+
+  // CONTENT TAB
+  const contentTab = (
     <div className="space-y-2">
       <SettingsSection title="Structure" icon={<Layout size={16} />}>
         <div className="space-y-4">
@@ -263,6 +361,58 @@ export const TableSettings = () => {
         </div>
       </SettingsSection>
 
+      {activeCell && (
+        <SettingsSection title="Cell Content" icon={<ImageIcon size={16} />}>
+          {hasImage ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Text className="text-xs text-gray-600">Image Settings</Text>
+                <button
+                  onClick={handleRemoveImage}
+                  className="text-red-500 hover:text-red-700 text-xs flex items-center gap-1"
+                >
+                  <Trash2 size={12} /> Remove
+                </button>
+              </div>
+
+              <SelectSetting
+                label="Layout"
+                value={activeCellData.layout || "vertical"}
+                options={[
+                  { value: "vertical", label: "Vertical" },
+                  { value: "horizontal", label: "Horizontal" },
+                ]}
+                onChange={handleImageLayoutChange}
+              />
+
+              <SliderSetting
+                label="Image Width"
+                value={parseInt(activeCellData.imageWidth) || 100}
+                min={20}
+                max={500}
+                onChange={handleImageWidthChange}
+              />
+            </div>
+          ) : (
+            <>
+              <ImageUploadSetting
+                label="Insert Image"
+                value=""
+                onChange={handleInsertImage}
+              />
+              <Text className="text-xs text-gray-500 italic">
+                Image will be appended to current cell content.
+              </Text>
+            </>
+          )}
+        </SettingsSection>
+      )}
+    </div>
+  );
+
+  // STYLE TAB
+  const styleTab = (
+    <div className="space-y-2">
       <SettingsSection title="Appearance" icon={<Component size={16} />}>
         <div className="flex items-center justify-between mb-4">
           <Text className="text-xs font-semibold text-gray-700 min-w-[80px] flex-shrink-0">
@@ -281,7 +431,7 @@ export const TableSettings = () => {
         <ColorSetting
           label="Text Color"
           value={color}
-          onChange={(val: any) => setProp((props: any) => (props.color = val))}
+          onChange={(val: any) => setColor(val)}
         />
 
         <SelectSetting
@@ -292,33 +442,25 @@ export const TableSettings = () => {
             { value: "500", label: "Medium" },
             { value: "bold", label: "Bold" },
           ]}
-          onChange={(val: any) =>
-            setProp((props: any) => (props.fontWeight = val))
-          }
+          onChange={(val: any) => setFontWeight(val)}
         />
 
         <ColorSetting
           label="Header Background"
           value={headerBgColor}
-          onChange={(val: any) =>
-            setProp((props: any) => (props.headerBgColor = val))
-          }
+          onChange={(val: any) => setHeaderBgColor(val)}
         />
 
         <ColorSetting
           label="Even Row Background"
           value={evenRowColor}
-          onChange={(val: any) =>
-            setProp((props: any) => (props.evenRowColor = val))
-          }
+          onChange={(val: any) => setEvenRowColor(val)}
         />
 
         <ColorSetting
           label="Odd Row Background"
           value={oddRowColor}
-          onChange={(val: any) =>
-            setProp((props: any) => (props.oddRowColor = val))
-          }
+          onChange={(val: any) => setOddRowColor(val)}
         />
       </SettingsSection>
 
@@ -326,16 +468,16 @@ export const TableSettings = () => {
         <div className="space-y-4">
           <TextAlignSetting
             value={textAlign}
-            onChange={(val: any) =>
-              setProp((props: any) => (props.textAlign = val))
-            }
+            onChange={(val: any) => setTextAlign(val)}
+          />
+          <VerticalAlignSetting
+            value={verticalAlign || "flex-start"}
+            onChange={(val: any) => setVerticalAlign(val)}
           />
           <SelectSetting
             label="Border Style"
             value={borderStyle}
-            onChange={(val: any) =>
-              setProp((props: any) => (props.borderStyle = val))
-            }
+            onChange={(val: any) => setBorderStyle(val)}
             options={[
               {
                 value: "solid",
@@ -376,28 +518,40 @@ export const TableSettings = () => {
             value={parseInt(borderWidth) || 0}
             min={0}
             max={10}
-            onChange={(val: any) =>
-              setProp((props: any) => (props.borderWidth = `${val}px`))
-            }
+            onChange={(val: any) => setBorderWidth(`${val}px`)}
           />
           <ColorSetting
             label="Border Color"
             value={borderColor}
-            onChange={(val: any) =>
-              setProp((props: any) => (props.borderColor = val))
-            }
+            onChange={(val: any) => setBorderColor(val)}
           />
           <SliderSetting
             label="Cell Padding"
             value={parseInt(cellPadding) || 0}
             min={0}
             max={40}
-            onChange={(val: any) =>
-              setProp((props: any) => (props.cellPadding = `${val}px`))
-            }
+            onChange={(val: any) => setCellPadding(`${val}px`)}
+            unit="px"
           />
         </div>
       </SettingsSection>
     </div>
+  );
+
+  // ADVANCED TAB
+  const advancedTab = (
+    <div className="space-y-2">
+      <SettingsSection title="Layer" icon={<Layers size={16} />}>
+        <LayerSettings zIndex={zIndex} />
+      </SettingsSection>
+    </div>
+  );
+
+  return (
+    <SettingsTabWrapper
+      content={contentTab}
+      style={styleTab}
+      advanced={advancedTab}
+    />
   );
 };

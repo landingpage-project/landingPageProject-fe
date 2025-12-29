@@ -67,234 +67,241 @@ export const ButtonSettings = () => {
 
   const fontWeightOptions = getFontWeightOptions(fontFamily);
 
-  return (
-    <SettingsTabWrapper
-      content={
-        <div className="space-y-5">
-          <InputSetting
-            label="Text"
-            value={text}
-            onChange={(val) => setProp((props: any) => (props.text = val))}
-          />
-          <TextAlignSetting value={textAlign} onChange={setTextAlign} />
-        </div>
-      }
-      style={
-        <div className="space-y-5">
-          {/* Typography Section */}
-          <SettingsSection
-            title="Typography"
-            icon={<Type size={14} />}
-            defaultExpanded={true}
-          >
-            <SelectSetting
-              label="Font Family"
-              value={fontFamily}
-              type="font"
-              options={fontsList}
-              onChange={setFontFamily}
-            />
-            <SliderSetting
-              label="Font Size"
-              value={fontSize}
-              onChange={setFontSize}
-              min={10}
-              max={50}
-              defaultValue={16}
-            />
-            <SelectSetting
-              label="Font Weight"
-              value={fontWeight}
-              options={fontWeightOptions}
-              onChange={setFontWeight}
-            />
-          </SettingsSection>
+  // CONTENT TAB
+  const contentTab = (
+    <div className="space-y-5">
+      <InputSetting
+        label="Text"
+        value={text}
+        onChange={(val) => setProp((props: any) => (props.text = val))}
+      />
+      <TextAlignSetting value={textAlign} onChange={setTextAlign} />
+    </div>
+  );
+  // STYLE TAB //
+  const styleTab = (
+    <div className="space-y-5">
+      {/* Typography Section */}
+      <SettingsSection
+        title="Typography"
+        icon={<Type size={14} />}
+        defaultExpanded={true}
+      >
+        <SelectSetting
+          label="Font Family"
+          value={fontFamily}
+          type="font"
+          options={fontsList}
+          onChange={setFontFamily}
+        />
+        <SliderSetting
+          label="Font Size"
+          value={fontSize}
+          onChange={setFontSize}
+          min={10}
+          max={50}
+          defaultValue={16}
+        />
+        <SelectSetting
+          label="Font Weight"
+          value={fontWeight}
+          options={fontWeightOptions}
+          onChange={setFontWeight}
+        />
+      </SettingsSection>
 
-          {/* Normal/Hover States Section */}
-          <SettingsSection
-            title="Colors"
-            icon={<Palette size={14} />}
-            defaultExpanded={true}
-          >
-            <Tabs
-              defaultActiveKey="normal"
-              size="small"
-              items={[
-                {
-                  key: "normal",
-                  label: "Normal",
-                  children: (
-                    <div className="space-y-4 pt-2">
-                      <ColorSetting
-                        label="Text Color"
-                        value={color}
-                        onChange={setColor}
-                      />
+      {/* Normal/Hover States Section */}
+      <SettingsSection
+        title="Colors"
+        icon={<Palette size={14} />}
+        defaultExpanded={true}
+      >
+        <Tabs
+          defaultActiveKey="normal"
+          size="small"
+          items={[
+            {
+              key: "normal",
+              label: "Normal",
+              children: (
+                <div className="space-y-4 pt-2">
+                  <ColorSetting
+                    label="Text Color"
+                    value={color}
+                    onChange={setColor}
+                  />
 
-                      <ColorSetting
-                        label="Background Color"
-                        value={background}
-                        onChange={setBackground}
-                      />
-                      <div className="mb-4">
-                        <Segmented
-                          block
-                          options={[
-                            { label: "Màu đơn", value: "solid" },
-                            { label: "Gradient", value: "gradient" },
-                          ]}
-                          value={backgroundType || "solid"}
-                          onChange={setBackgroundType}
+                  <ColorSetting
+                    label="Background Color"
+                    value={background}
+                    onChange={setBackground}
+                  />
+                  <div className="mb-4">
+                    <Segmented
+                      block
+                      options={[
+                        { label: "Màu đơn", value: "solid" },
+                        { label: "Gradient", value: "gradient" },
+                      ]}
+                      value={backgroundType || "solid"}
+                      onChange={setBackgroundType}
+                    />
+
+                    {backgroundType === "gradient" ? (
+                      <div className="space-y-3 p-3 bg-gray-50 rounded border border-gray-200">
+                        {/* Gradient Controls */}
+                        <ColorSetting
+                          label="Màu bắt đầu (Start)"
+                          value={gradientColor1 || "#3b82f6"}
+                          onChange={setGradientColor1}
                         />
 
-                        {backgroundType === "gradient" ? (
-                          <div className="space-y-3 p-3 bg-gray-50 rounded border border-gray-200">
-                            {/* Gradient Controls */}
-                            <ColorSetting
-                              label="Màu bắt đầu (Start)"
-                              value={gradientColor1 || "#3b82f6"}
-                              onChange={setGradientColor1}
-                            />
+                        <ColorSetting
+                          label="Màu kết thúc (End)"
+                          value={gradientColor2 || "#9333ea"}
+                          onChange={setGradientColor2}
+                        />
 
-                            <ColorSetting
-                              label="Màu kết thúc (End)"
-                              value={gradientColor2 || "#9333ea"}
-                              onChange={setGradientColor2}
-                            />
-
-                            <SliderSetting
-                              label="Góc xoay (Angle)"
-                              value={gradientAngle || 90}
-                              min={0}
-                              max={360}
-                              unit="deg"
-                              showUnitSelector={false}
-                              onChange={setGradientAngle}
-                            />
-                          </div>
-                        ) : (
-                          /* Solid Control */
-                          <ColorSetting
-                            label="Màu nền"
-                            value={background || "#3b82f6"}
-                            onChange={setBackground}
-                          />
-                        )}
+                        <SliderSetting
+                          label="Góc xoay (Angle)"
+                          value={gradientAngle || 90}
+                          min={0}
+                          max={360}
+                          unit="deg"
+                          showUnitSelector={false}
+                          onChange={setGradientAngle}
+                        />
                       </div>
-
-                      <BoxShadowSetting
-                        label="Box Shadow"
-                        value={boxShadow || "none"}
-                        onChange={setBoxShadow}
+                    ) : (
+                      /* Solid Control */
+                      <ColorSetting
+                        label="Màu nền"
+                        value={background || "#3b82f6"}
+                        onChange={setBackground}
                       />
-                    </div>
-                  ),
-                },
-                {
-                  key: "hover",
-                  label: "Hover",
-                  children: (
-                    <div className="space-y-4 pt-2">
-                      <p className="text-xs text-gray-500 italic">
-                        TODO: Hover Text Color
-                      </p>
-                      <p className="text-xs text-gray-500 italic">
-                        TODO: Hover Background (Color/Gradient)
-                      </p>
-                      <p className="text-xs text-gray-500 italic">
-                        TODO: Hover Border Color
-                      </p>
-                      <p className="text-xs text-gray-500 italic">
-                        TODO: Hover Box Shadow
-                      </p>
-                      <p className="text-xs text-gray-400 mt-3">
-                        Note: CSS :hover pseudo-class cần implement riêng
-                      </p>
-                    </div>
-                  ),
-                },
-              ]}
-            />
-          </SettingsSection>
+                    )}
+                  </div>
 
-          {/* Border Type & Radius */}
-          <SettingsSection
-            title="Border & Radius"
-            icon={<Square size={14} />}
-            defaultExpanded={false}
-          >
-            <SliderSetting
-              label="Border Width"
-              value={borderWidth}
-              min={0}
-              max={10}
-              defaultValue={0}
-              onChange={setBorderWidth}
-            />
-            <SelectSetting
-              label="Border Style"
-              value={borderStyle}
-              options={[
-                {
-                  value: "solid",
-                  label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
-                      <div className="w-full border-b-2 border-solid border-black"></div>
-                    </div>
-                  ),
-                },
-                {
-                  value: "dashed",
-                  label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
-                      <div className="w-full border-b-2 border-dashed border-black"></div>
-                    </div>
-                  ),
-                },
-                {
-                  value: "dotted",
-                  label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
-                      <div className="w-full border-b-[3px] border-dotted border-black"></div>
-                    </div>
-                  ),
-                },
-                {
-                  value: "double",
-                  label: (
-                    <div className="flex justify-center items-center w-full min-w-[100px] h-6">
-                      <div className="w-full border-b-4 border-double border-black"></div>
-                    </div>
-                  ),
-                },
-              ]}
-              onChange={setBorderStyle}
-            />
-            <ColorSetting
-              label="Border Color"
-              value={borderColor}
-              onChange={setBorderColor}
-            />
-            <RadiusSetting
-              label="Border Radius"
-              values={borderRadius}
-              onChange={setBorderRadius}
-            />
-          </SettingsSection>
-        </div>
-      }
-      advanced={
-        <div className="space-y-5">
-          {/* Z-Index / ID / Classes */}
-          <LayerSettings zIndex={zIndex} />
+                  <BoxShadowSetting
+                    label="Box Shadow"
+                    value={boxShadow || "none"}
+                    onChange={setBoxShadow}
+                  />
+                </div>
+              ),
+            },
+            {
+              key: "hover",
+              label: "Hover",
+              children: (
+                <div className="space-y-4 pt-2">
+                  <p className="text-xs text-gray-500 italic">
+                    TODO: Hover Text Color
+                  </p>
+                  <p className="text-xs text-gray-500 italic">
+                    TODO: Hover Background (Color/Gradient)
+                  </p>
+                  <p className="text-xs text-gray-500 italic">
+                    TODO: Hover Border Color
+                  </p>
+                  <p className="text-xs text-gray-500 italic">
+                    TODO: Hover Box Shadow
+                  </p>
+                  <p className="text-xs text-gray-400 mt-3">
+                    Note: CSS :hover pseudo-class cần implement riêng
+                  </p>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </SettingsSection>
 
-          {/* Actions */}
-          <ActionsSetting
-            value={elementActions}
-            onChange={(val) => setProp((props: any) => (props.actions = val))}
-          />
-        </div>
-      }
+      {/* Border Type & Radius */}
+      <SettingsSection
+        title="Border & Radius"
+        icon={<Square size={14} />}
+        defaultExpanded={false}
+      >
+        <SliderSetting
+          label="Border Width"
+          value={borderWidth}
+          min={0}
+          max={10}
+          defaultValue={0}
+          onChange={setBorderWidth}
+        />
+        <SelectSetting
+          label="Border Style"
+          value={borderStyle}
+          options={[
+            {
+              value: "solid",
+              label: (
+                <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                  <div className="w-full border-b-2 border-solid border-black"></div>
+                </div>
+              ),
+            },
+            {
+              value: "dashed",
+              label: (
+                <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                  <div className="w-full border-b-2 border-dashed border-black"></div>
+                </div>
+              ),
+            },
+            {
+              value: "dotted",
+              label: (
+                <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                  <div className="w-full border-b-[3px] border-dotted border-black"></div>
+                </div>
+              ),
+            },
+            {
+              value: "double",
+              label: (
+                <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+                  <div className="w-full border-b-4 border-double border-black"></div>
+                </div>
+              ),
+            },
+          ]}
+          onChange={setBorderStyle}
+        />
+        <ColorSetting
+          label="Border Color"
+          value={borderColor}
+          onChange={setBorderColor}
+        />
+        <RadiusSetting
+          label="Border Radius"
+          values={borderRadius}
+          onChange={setBorderRadius}
+        />
+      </SettingsSection>
+    </div>
+  );
+  // ADVANCED TAB
+  const advancedTab = (
+    <div className="space-y-5">
+      {/* Z-Index / ID / Classes */}
+      <LayerSettings zIndex={zIndex} />
+
+      {/* Actions */}
+      <ActionsSetting
+        value={elementActions}
+        onChange={(val) => setProp((props: any) => (props.actions = val))}
+      />
+    </div>
+  );
+
+  return (
+    <SettingsTabWrapper
+      content={contentTab}
+      style={styleTab}
+      advanced={advancedTab}
     />
   );
 };
