@@ -51,7 +51,7 @@ const EditorLayout = () => {
             className={`
               craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 ${
                 device === "mobile"
-                  ? "w-[375px] my-8 border-8 border-gray-800 rounded-[30px]"
+                  ? "w-[375px] my-8 border-8 border-gray-800 rounded-[30px] overflow-hidden"
                   : "w-full"
               } ${enabled ? "min-h-[800px]" : "min-h-screen"}`}
           >
