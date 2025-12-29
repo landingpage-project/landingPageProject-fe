@@ -1,5 +1,4 @@
 import { useNode } from "@craftjs/core";
-import { getFontWeightOptions } from "../../../helper/getFontWeight";
 import { Switch } from "antd";
 import { PenTool, Sparkles, Type } from "lucide-react";
 
@@ -20,6 +19,7 @@ import { getUnitConfig } from "../../../utils/unitConfig";
 import { TextShadowSetting } from "../../Settings/Controls/TextShadowSetting";
 import { TextStrokeSetting } from "../../Settings/Controls/StrokeSetting";
 import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
+import { getFontWeightOptions } from "../../../helper/getFontWeight";
 
 export const TextSettings = () => {
   const {

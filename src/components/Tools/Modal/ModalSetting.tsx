@@ -1,167 +1,197 @@
 import { useNode } from "@craftjs/core";
-import { Divider, Typography } from "antd";
-import {
-  Square,
-  Maximize,
-  Palette,
-  Settings as SettingsIcon,
-} from "lucide-react";
+import { Square, Maximize, Palette, Type, XCircle } from "lucide-react";
+import { Typography, Switch } from "antd";
 
 import {
   InputSetting,
   ColorSetting,
   BorderSetting,
   LayerSettings,
+  SettingsSection,
+  SettingsTabWrapper,
+  SliderSetting,
+  SelectSetting,
 } from "../../Settings/Controls";
+import { fontsList } from "../../../assets/data";
+import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
 
 const { Text } = Typography;
 
 export const ModalSettings = () => {
+  // Props nội dung (Dùng chung - Content)
   const {
     actions: { setProp },
     title,
-    width,
-    background,
-    headerBg,
-    titleColor,
-    fontFamily,
-    borderRadius,
-    borderWidth,
-    borderStyle,
-    borderColor,
-    zIndex,
+    showCloseBtn, // Thêm prop này
   } = useNode((node) => ({
     title: node.data.props.title,
-    width: node.data.props.width,
-    background: node.data.props.background,
-    headerBg: node.data.props.headerBg,
-    titleColor: node.data.props.titleColor,
-    fontFamily: node.data.props.fontFamily,
-    borderRadius: node.data.props.borderRadius,
-    borderWidth: node.data.props.borderWidth,
-    borderStyle: node.data.props.borderStyle,
-    borderColor: node.data.props.borderColor,
-    zIndex: node.data.props.zIndex,
+    showCloseBtn: node.data.props.showCloseBtn,
   }));
 
-  return (
-    <div className="space-y-4">
-      {/* 1. CONTENT */}
-      <div>
-        <div className="flex items-center gap-2">
-          <Square size={14} className="text-blue-500" />
-          <Text strong className="text-xs uppercase text-gray-600">
-            Content
-          </Text>
-        </div>
-        <Divider className="my-2" />
-        <InputSetting
-          label="Title"
-          value={title}
-          onChange={(val) => setProp((props: any) => (props.title = val))}
-        />
-      </div>
+  // 1. Size & Layout
+  const { propValue: width, setValue: setWidth } = useResponsiveProp("width");
+  const { propValue: contentPadding, setValue: setContentPadding } =
+    useResponsiveProp("contentPadding");
 
-      {/* 2. SIZE */}
-      <div>
-        <div className="flex items-center gap-2">
-          <Maximize size={14} className="text-green-500" />
-          <Text strong className="text-xs uppercase text-gray-600">
-            Size
-          </Text>
-        </div>
-        <Divider className="my-2" />
-        <InputSetting
-          label="Width (px or %)"
-          value={width}
-          onChange={(val) => setProp((props: any) => (props.width = val))}
-          placeholder="520"
-        />
-      </div>
+  // 2. Colors
+  const { propValue: background, setValue: setBackground } =
+    useResponsiveProp("background");
+  const { propValue: overlayColor, setValue: setOverlayColor } =
+    useResponsiveProp("overlayColor");
 
-      {/* 3. HEADER */}
-      <div>
-        <div className="flex items-center gap-2">
-          <Square size={14} className="text-purple-500" />
-          <Text strong className="text-xs uppercase text-gray-600">
-            Header
-          </Text>
-        </div>
-        <Divider className="my-2" />
+  // 3. Header
+  const { propValue: headerBg, setValue: setHeaderBg } =
+    useResponsiveProp("headerBg");
+  const { propValue: titleColor, setValue: setTitleColor } =
+    useResponsiveProp("titleColor");
+  const { propValue: fontFamily, setValue: setFontFamily } =
+    useResponsiveProp("fontFamily");
+
+  // 4. Borders
+  const { propValue: borderRadius, setValue: setBorderRadius } =
+    useResponsiveProp("borderRadius");
+  const { propValue: borderWidth, setValue: setBorderWidth } =
+    useResponsiveProp("borderWidth");
+  const { propValue: borderStyle, setValue: setBorderStyle } =
+    useResponsiveProp("borderStyle");
+  const { propValue: borderColor, setValue: setBorderColor } =
+    useResponsiveProp("borderColor");
+
+  // 5. Close Button Color
+  const { propValue: closeBtnColor, setValue: setCloseBtnColor } =
+    useResponsiveProp("closeBtnColor");
+
+  const { propValue: zIndex } = useResponsiveProp("zIndex");
+
+  // --- CONTENT TAB ---
+  const contentTab = (
+    <div className="space-y-5">
+      <InputSetting
+        label="Modal Title"
+        value={title}
+        onChange={(val) => setProp((props: any) => (props.title = val))}
+      />
+    </div>
+  );
+
+  // --- STYLE TAB ---
+  const styleTab = (
+    <div className="space-y-5">
+      {/* 1. Size & Spacing */}
+      <SettingsSection
+        title="Size & Spacing"
+        icon={<Maximize size={14} />}
+        defaultExpanded
+      >
+        <SliderSetting
+          label="Width"
+          value={parseInt(width) || 520}
+          unit="px"
+          min={300}
+          max={1200}
+          onChange={(val) => setWidth(`${val}px`)}
+        />
+        <SliderSetting
+          label="Content Padding"
+          value={parseInt(contentPadding) || 20}
+          unit="px"
+          min={0}
+          max={100}
+          onChange={(val) => setContentPadding(`${val}px`)}
+        />
+      </SettingsSection>
+
+      {/* 2. Header Style */}
+      <SettingsSection
+        title="Header Style"
+        icon={<Type size={14} />}
+        defaultExpanded
+      >
         <ColorSetting
           label="Header Background"
           value={headerBg}
-          onChange={(val) => setProp((props: any) => (props.headerBg = val))}
+          onChange={setHeaderBg}
         />
         <ColorSetting
           label="Title Color"
           value={titleColor}
-          onChange={(val) => setProp((props: any) => (props.titleColor = val))}
+          onChange={setTitleColor}
         />
-        <InputSetting
+        <SelectSetting
           label="Font Family"
           value={fontFamily}
-          onChange={(val) => setProp((props: any) => (props.fontFamily = val))}
-          placeholder="inherit, Arial, etc."
+          type="font"
+          options={fontsList}
+          onChange={setFontFamily}
         />
-      </div>
+      </SettingsSection>
 
-      {/* 4. BACKGROUND */}
-      <div>
-        <div className="flex items-center gap-2">
-          <Palette size={14} className="text-pink-500" />
-          <Text strong className="text-xs uppercase text-gray-600">
-            Background
-          </Text>
-        </div>
-        <Divider className="my-2" />
+      {/* 3. Background & Overlay */}
+      <SettingsSection
+        title="Background & Overlay"
+        icon={<Palette size={14} />}
+      >
         <ColorSetting
           label="Modal Background"
           value={background}
-          onChange={(val) => setProp((props: any) => (props.background = val))}
+          onChange={setBackground}
         />
-      </div>
+        <ColorSetting
+          label="Overlay Color"
+          value={overlayColor || "rgba(0,0,0,0.5)"}
+          onChange={setOverlayColor}
+        />
+      </SettingsSection>
 
-      {/* 5. BORDER & STYLE */}
-      <div>
-        <div className="flex items-center gap-2">
-          <Palette size={14} className="text-teal-500" />
-          <Text strong className="text-xs uppercase text-gray-600">
-            Border & Style
+      {/* 4. Close Button Style */}
+      <SettingsSection title="Close Button" icon={<XCircle size={14} />}>
+        <div className="flex items-center justify-between mb-2">
+          <Text className="text-xs font-semibold text-gray-700 min-w-[80px] flex-shrink-0">
+            Show Close Button
           </Text>
+          <Switch
+            size="small"
+            checked={showCloseBtn !== false}
+            onChange={(checked) =>
+              setProp((p: any) => (p.showCloseBtn = checked))
+            }
+          />
         </div>
-        <Divider className="my-2" />
+        <ColorSetting
+          label="Close Icon Color"
+          value={closeBtnColor || "#000000"}
+          onChange={setCloseBtnColor}
+        />
+      </SettingsSection>
+
+      {/* 5. Border & Style */}
+      <SettingsSection title="Border & Radius" icon={<Square size={14} />}>
         <BorderSetting
           borderWidth={borderWidth}
           borderStyle={borderStyle}
           borderColor={borderColor}
           borderRadius={borderRadius}
-          onBorderWidthChange={(val) =>
-            setProp((props: any) => (props.borderWidth = val))
-          }
-          onBorderStyleChange={(val) =>
-            setProp((props: any) => (props.borderStyle = val))
-          }
-          onBorderColorChange={(val) =>
-            setProp((props: any) => (props.borderColor = val))
-          }
-          onBorderRadiusChange={(val) =>
-            setProp((props: any) => (props.borderRadius = val))
-          }
+          onBorderWidthChange={setBorderWidth}
+          onBorderStyleChange={setBorderStyle}
+          onBorderColorChange={setBorderColor}
+          onBorderRadiusChange={setBorderRadius}
         />
-      </div>
-
-      {/* 6. ADVANCED */}
-      <div>
-        <div className="flex items-center gap-2">
-          <SettingsIcon size={14} className="text-gray-500" />
-          <Text strong className="text-xs uppercase text-gray-600">
-            Advanced
-          </Text>
-        </div>
-        <Divider className="my-2" />
-        <LayerSettings zIndex={zIndex} />
-      </div>
+      </SettingsSection>
     </div>
+  );
+
+  // ADVANCED TAB
+  const advancedTab = (
+    <div className="space-y-5">
+      <LayerSettings zIndex={zIndex} />
+    </div>
+  );
+
+  return (
+    <SettingsTabWrapper
+      content={contentTab}
+      style={styleTab}
+      advanced={advancedTab}
+    />
   );
 };

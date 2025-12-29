@@ -1,6 +1,11 @@
 import { message } from "antd";
 
-export type ActionType = "navigate" | "scroll" | "openModal" | "custom";
+export type ActionType =
+  | "navigate"
+  | "scroll"
+  | "openModal"
+  | "closeModal"
+  | "custom";
 export type EventType = "onClick" | "onHover" | "onDoubleClick";
 
 export interface Action {
@@ -46,11 +51,18 @@ export const executeAction = (action: Action) => {
 
       case "openModal":
         if (!action.target) return;
-        // Import ModalContext and call openModal
+        const modalId = action.target.startsWith("#")
+          ? action.target.substring(1)
+          : action.target;
         const modalEvent = new CustomEvent("openModal", {
-          detail: { modalId: action.target },
+          detail: { modalId },
         });
         window.dispatchEvent(modalEvent);
+        break;
+
+      case "closeModal":
+        const closeModalEvent = new CustomEvent("closeModal");
+        window.dispatchEvent(closeModalEvent);
         break;
 
       case "custom":

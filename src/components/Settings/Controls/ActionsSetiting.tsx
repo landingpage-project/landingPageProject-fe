@@ -15,13 +15,9 @@ import type { MenuProps } from "antd";
 import {
   Plus,
   Trash2,
-  ExternalLink,
-  MousePointer,
-  Link,
   Edit,
   ArrowUp,
   ArrowDown,
-  Zap,
   MoreVertical,
   ChevronLeft,
 } from "lucide-react";
@@ -32,6 +28,7 @@ import type {
   EventType,
 } from "../../../utils/actionExecutor";
 import { InputSetting } from "../Controls/InputSetting";
+import { getActionIcon } from "../../../helper/getActionIcon";
 
 const { Text } = Typography;
 
@@ -69,13 +66,13 @@ export const ActionsSetting = ({
   };
 
   const validateAction = (): string | null => {
-    if (!formData.target?.trim()) {
+    if (!formData.target?.trim() && formData.actionType !== "closeModal") {
       return "Target is required";
     }
 
     if (formData.actionType === "navigate") {
       try {
-        new URL(formData.target);
+        new URL(formData.target || "");
       } catch {
         return "Please enter a valid URL (e.g., https://example.com)";
       }
@@ -85,7 +82,7 @@ export const ActionsSetting = ({
       formData.actionType === "scroll" ||
       formData.actionType === "openModal"
     ) {
-      if (!formData.target.startsWith("#")) {
+      if (!formData.target?.startsWith("#")) {
         return "Target ID must start with # (e.g., #section-1)";
       }
     }
@@ -104,7 +101,10 @@ export const ActionsSetting = ({
       id: editingId || Date.now().toString(),
       event: formData.event as EventType,
       actionType: formData.actionType as ActionType,
-      target: formData.target!,
+      target:
+        formData.actionType === "closeModal"
+          ? "active_modal"
+          : formData.target!,
       label: getActionLabel(formData as Action),
       openInNewTab: formData.openInNewTab,
       smoothScroll: formData.smoothScroll,
@@ -168,25 +168,15 @@ export const ActionsSetting = ({
       navigate: "Navigate to",
       scroll: "Scroll to",
       openModal: "Open Modal",
+      closeModal: "Close Modal",
       custom: "Custom",
     };
 
-    return `${eventLabels[action.event]} → ${actionLabels[action.actionType]}`;
-  };
-
-  const getActionIcon = (actionType: ActionType) => {
-    switch (actionType) {
-      case "navigate":
-        return <ExternalLink size={14} />;
-      case "scroll":
-        return <MousePointer size={14} />;
-      case "openModal":
-        return <Link size={14} />;
-      case "custom":
-        return <Zap size={14} />;
-      default:
-        return <Link size={14} />;
+    if (action.actionType === "closeModal") {
+      return `${eventLabels[action.event]} → Close Modal`;
     }
+
+    return `${eventLabels[action.event]} → ${actionLabels[action.actionType]}`;
   };
 
   const getMenuProps = (action: Action): MenuProps => ({
@@ -240,7 +230,7 @@ export const ActionsSetting = ({
         )}
       </div>
 
-      {/* VIEW 1: List of existing actions (Show only when NOT adding/editing) */}
+      {/* List of existing actions */}
       {!isAdding && value.length > 0 && (
         <div className="space-y-2 mb-3">
           {value.map((action, index) => (
@@ -329,7 +319,7 @@ export const ActionsSetting = ({
         </div>
       )}
 
-      {/* VIEW 2: Add/Edit action form (Show only when adding/editing) */}
+      {/* Add/Edit action form  */}
       {isAdding && (
         <Card size="small" className="mb-3 bg-blue-50/30 border-blue-100">
           <Space direction="vertical" className="w-full" size="small">
@@ -363,6 +353,7 @@ export const ActionsSetting = ({
                   { value: "navigate", label: "Navigate to URL" },
                   { value: "scroll", label: "Scroll to Section" },
                   { value: "openModal", label: "Open Modal" },
+                  { value: "closeModal", label: "Close Modal" },
                   { value: "custom", label: "Custom JavaScript" },
                 ]}
               />
@@ -375,47 +366,53 @@ export const ActionsSetting = ({
                 {formData.actionType === "openModal" && "Modal ID"}
                 {formData.actionType === "custom" && "JavaScript Code"}
               </Text>
-              {formData.actionType === "custom" ? (
-                <InputSetting
-                  rows={3}
-                  placeholder="console.log('Hello World');"
-                  type="textarea"
-                  value={formData.target}
-                  onChange={(val) => setFormData({ ...formData, target: val })}
-                />
-              ) : (
-                <Input
-                  size="small"
-                  placeholder={
-                    formData.actionType === "navigate"
-                      ? "https://example.com"
-                      : formData.actionType === "scroll"
-                      ? "section-id"
-                      : "modal-id"
-                  }
-                  prefix={
-                    formData.actionType === "scroll" ||
-                    formData.actionType === "openModal" ? (
-                      <span className="text-gray-400 font-bold">#</span>
-                    ) : null
-                  }
-                  value={
-                    formData.actionType === "scroll" ||
-                    formData.actionType === "openModal"
-                      ? formData.target?.replace("#", "")
-                      : formData.target
-                  }
-                  onChange={(e) => {
-                    let val = e.target.value;
-                    if (
-                      formData.actionType === "scroll" ||
-                      formData.actionType === "openModal"
-                    ) {
-                      val = `#${val.replace("#", "")}`;
-                    }
-                    setFormData({ ...formData, target: val });
-                  }}
-                />
+              {formData.actionType !== "closeModal" && (
+                <>
+                  {formData.actionType === "custom" ? (
+                    <InputSetting
+                      rows={3}
+                      placeholder="console.log('Hello World');"
+                      type="textarea"
+                      value={formData.target}
+                      onChange={(val) =>
+                        setFormData({ ...formData, target: val })
+                      }
+                    />
+                  ) : (
+                    <Input
+                      size="small"
+                      placeholder={
+                        formData.actionType === "navigate"
+                          ? "https://example.com"
+                          : formData.actionType === "scroll"
+                          ? "section-id"
+                          : "modal-id"
+                      }
+                      prefix={
+                        formData.actionType === "scroll" ||
+                        formData.actionType === "openModal" ? (
+                          <span className="text-gray-400 font-bold">#</span>
+                        ) : null
+                      }
+                      value={
+                        formData.actionType === "scroll" ||
+                        formData.actionType === "openModal"
+                          ? formData.target?.replace("#", "")
+                          : formData.target
+                      }
+                      onChange={(e) => {
+                        let val = e.target.value;
+                        if (
+                          formData.actionType === "scroll" ||
+                          formData.actionType === "openModal"
+                        ) {
+                          val = `#${val.replace("#", "")}`;
+                        }
+                        setFormData({ ...formData, target: val });
+                      }}
+                    />
+                  )}
+                </>
               )}
             </div>
 
@@ -470,7 +467,10 @@ export const ActionsSetting = ({
                 size="small"
                 type="primary"
                 onClick={handleSaveAction}
-                disabled={!formData.target?.trim()}
+                disabled={
+                  !formData.target?.trim() &&
+                  formData.actionType !== "closeModal"
+                }
               >
                 {editingId ? "Update" : "Add"}
               </Button>

@@ -31,35 +31,47 @@ export const BorderSetting = ({
   onBorderRadiusChange,
 }: BorderSettingProps) => {
   const borderStyleOptions = [
-    "none",
-    "solid",
-    "dashed",
-    "dotted",
-    "double",
-  ].map((style) => ({
-    value: style,
-    label: (
-      <div className="flex items-center gap-2 w-full h-full">
-        <span className="text-xs capitalize w-12 text-gray-500">{style}</span>
-
-        <div className="flex-1 flex items-center h-4">
-          {style === "none" ? (
-            <Ban size={12} className="text-gray-300" />
-          ) : (
-            <div
-              style={{
-                width: "100%",
-                height: "0px",
-                borderBottomWidth: style === "double" ? "3px" : "2px",
-                borderStyle: style,
-                borderColor: "#9ca3af", // gray-400
-              }}
-            />
-          )}
+    {
+      value: "none",
+      label: (
+        <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+          <Ban size={14} className="text-gray-400" />
         </div>
-      </div>
-    ),
-  }));
+      ),
+    },
+    {
+      value: "solid",
+      label: (
+        <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+          <div className="w-full border-b-2 border-solid border-black"></div>
+        </div>
+      ),
+    },
+    {
+      value: "dashed",
+      label: (
+        <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+          <div className="w-full border-b-2 border-dashed border-black"></div>
+        </div>
+      ),
+    },
+    {
+      value: "dotted",
+      label: (
+        <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+          <div className="w-full border-b-[3px] border-dotted border-black"></div>
+        </div>
+      ),
+    },
+    {
+      value: "double",
+      label: (
+        <div className="flex justify-center items-center w-full min-w-[100px] h-6">
+          <div className="w-full border-b-4 border-double border-black"></div>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-4">
