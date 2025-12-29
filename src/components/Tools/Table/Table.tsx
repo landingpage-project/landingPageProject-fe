@@ -306,9 +306,9 @@ export const Table = (props: any) => {
     <TableWrapper
       ref={(ref: any) => connect(ref)}
       id={elementId || undefined}
-      className={`p-2 border border-transparent hover:border-blue-500 transition-colors ${
-        selected ? "selected" : ""
-      } ${className || ""}`}
+      className={`p-2 border border-transparent ${
+        enabled ? "hover:border-blue-500" : ""
+      } transition-colors ${selected ? "selected" : ""} ${className || ""}`}
       style={{
         top: resolvedTop,
         left: resolvedLeft,

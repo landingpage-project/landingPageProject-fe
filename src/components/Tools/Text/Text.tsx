@@ -139,7 +139,7 @@ Text.craft = {
   props: {
     isNew: false,
     text: "This is a text paragraph. You can edit this content.",
-    fontSize: 16,
+    fontSize: "16px",
     color: "#000000",
     fontWeight: "Normal",
     fontFamily: "Inter, sans-serif",
