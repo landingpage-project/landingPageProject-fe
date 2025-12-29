@@ -84,224 +84,228 @@ export const TextSettings = () => {
 
   const fontWeightOptions = getFontWeightOptions(fontFamily);
 
+  // CONTENT TAB
+  const contentTab = (
+    <div className="space-y-5">
+      {/* Text Editor (Textarea) */}
+      <InputSetting
+        label="Text Content"
+        value={text}
+        type="textarea"
+        rows={6}
+        onChange={(val) => setProp((props: any) => (props.text = val))}
+      />
+    </div>
+  );
+
+  // STYLE TAB
+  const styleTab = (
+    <div className="space-y-5">
+      {/* Alignment */}
+      <TextAlignSetting value={textAlign} onChange={setTextAlign} />
+
+      <VerticalAlignSetting value={verticalAlign} onChange={setVerticalAlign} />
+
+      {/* Text Color */}
+      <ColorSetting label="Text Color" value={color} onChange={setColor} />
+
+      {/* Typography (Accordion) */}
+      <SettingsSection
+        title="Typography"
+        icon={<Type size={14} />}
+        defaultExpanded={true}
+      >
+        <SelectSetting
+          label="Font Family"
+          value={fontFamily}
+          type="font"
+          options={fontsList}
+          onChange={setFontFamily}
+        />
+        <SliderSetting
+          label="Font Size"
+          value={fontSizeData.value}
+          onChange={(val) => {
+            setFontSize(`${val}${fontSizeData.unit}`);
+          }}
+          min={currentFsConfig.min}
+          max={currentFsConfig.max}
+          step={currentFsConfig.step}
+          defaultValue={fontSizeData.value}
+          unit={fontSizeData.unit as any}
+          showUnitSelector={true}
+          availableUnits={["px", "em", "rem"]}
+          onUnitChange={(newUnit) => {
+            const newRange = getUnitConfig("size", newUnit as any);
+            const newValue = newRange.min;
+            setFontSize(`${newValue}${newUnit}`);
+          }}
+        />
+        <SelectSetting
+          label="Font Weight"
+          value={fontWeight}
+          options={fontWeightOptions}
+          onChange={setFontWeight}
+        />
+        <SelectSetting
+          label="Font Style"
+          value={fontStyle}
+          options={[
+            {
+              label: <span style={{ fontStyle: "normal" }}>Normal</span>,
+              value: "normal",
+            },
+            {
+              label: <span style={{ fontStyle: "italic" }}>Italic</span>,
+              value: "italic",
+            },
+            {
+              label: <span style={{ fontStyle: "oblique" }}>Oblique</span>,
+              value: "oblique",
+            },
+          ]}
+          onChange={setFontStyle}
+        />
+        <SliderSetting
+          label="Line Height"
+          value={lineHeightData.value}
+          onChange={(val) => {
+            setLineHeight(`${val}${lineHeightData.unit}`);
+          }}
+          min={currentLhConfig.min}
+          max={currentLhConfig.max}
+          step={currentLhConfig.step}
+          defaultValue={lineHeightData.value}
+          unit={lineHeightData.unit as any}
+          showUnitSelector={true}
+          availableUnits={["px", "em", "rem"]}
+          onUnitChange={(newUnit) => {
+            const newRange = getUnitConfig("lineHeight", newUnit as any);
+            const newValue = newRange.min;
+            setLineHeight(`${newValue}${newUnit}`);
+          }}
+        />
+
+        <SliderSetting
+          label="Letter Spacing"
+          value={letterSpacingData.value}
+          onChange={(val) => {
+            setLetterSpacing(`${val}${letterSpacingData.unit}`);
+          }}
+          min={currentLsConfig.min}
+          max={currentLsConfig.max}
+          step={currentLsConfig.step}
+          defaultValue={letterSpacingData.value}
+          unit={letterSpacingData.unit as any}
+          showUnitSelector={true}
+          availableUnits={["px", "em"]}
+          onUnitChange={(newUnit) => {
+            const newRange = getUnitConfig("letterSpacing", newUnit as any);
+            const newValue = newRange.min;
+            setLetterSpacing(`${newValue}${newUnit}`);
+          }}
+        />
+        <SelectSetting
+          label="Text Transform"
+          value={textTransform}
+          type="font"
+          options={[
+            { label: "None", value: "none" },
+            { label: "Uppercase", value: "uppercase" },
+            { label: "Lowercase", value: "lowercase" },
+            { label: "Capitalize", value: "capitalize" },
+          ]}
+          onChange={setTextTransform}
+        />
+      </SettingsSection>
+
+      {/* Drop Cap Style (Only when Drop Cap is enabled) */}
+      <SettingsSection
+        title="Drop Cap Style"
+        icon={<Sparkles size={14} />}
+        defaultExpanded={false}
+      >
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-xs font-semibold text-gray-600">Kích hoạt</span>
+          <Switch size="small" checked={dropCap} onChange={setDropCap} />
+        </div>
+
+        {dropCap && (
+          <>
+            <ColorSetting
+              label="Drop Cap Color"
+              value={dropCapColor || color}
+              onChange={setDropCapColor}
+            />
+            <SelectSetting
+              label="Drop Cap Font"
+              type="font"
+              value={dropCapFont || fontFamily}
+              options={fontsList}
+              onChange={setDropCapFont}
+            />
+            <SliderSetting
+              label="Drop Cap Size"
+              value={dropCapSize || parseInt(fontSize) * 3}
+              onChange={setDropCapSize}
+              min={20}
+              max={200}
+              defaultValue={48}
+            />
+            <SliderSetting
+              label="Drop Cap Spacing"
+              value={dropCapSpacing || 8}
+              onChange={setDropCapSpacing}
+              min={0}
+              max={30}
+              defaultValue={8}
+              unit="px"
+            />
+          </>
+        )}
+      </SettingsSection>
+
+      {/* Text Shadow */}
+      <SettingsSection
+        title="Text Shadow"
+        icon={<Sparkles size={14} />}
+        defaultExpanded={false}
+      >
+        <TextShadowSetting
+          label="Text Shadow"
+          value={textShadow || "none"}
+          onChange={setTextShadow}
+        />
+      </SettingsSection>
+
+      {/* Stroke (Optional) */}
+      <SettingsSection
+        title="Stroke"
+        icon={<PenTool size={14} />}
+        defaultExpanded={false}
+      >
+        <TextStrokeSetting
+          label="Text Stroke"
+          value={textStroke}
+          onChange={setTextStroke}
+        />
+      </SettingsSection>
+    </div>
+  );
+  
+  // ADVANCED TAB
+  const advancedTab = (
+    <div className="space-y-5">
+      {/* Z-Index / ID / Classes */}
+      <LayerSettings zIndex={zIndex} />
+    </div>
+  );
+
   return (
     <SettingsTabWrapper
-      content={
-        <div className="space-y-5">
-          {/* Text Editor (Textarea) */}
-          <InputSetting
-            label="Text Content"
-            value={text}
-            type="textarea"
-            rows={6}
-            onChange={(val) => setProp((props: any) => (props.text = val))}
-          />
-        </div>
-      }
-      style={
-        <div className="space-y-5">
-          {/* Alignment */}
-          <TextAlignSetting value={textAlign} onChange={setTextAlign} />
-
-          <VerticalAlignSetting
-            value={verticalAlign}
-            onChange={setVerticalAlign}
-          />
-
-          {/* Text Color */}
-          <ColorSetting label="Text Color" value={color} onChange={setColor} />
-
-          {/* Typography (Accordion) */}
-          <SettingsSection
-            title="Typography"
-            icon={<Type size={14} />}
-            defaultExpanded={true}
-          >
-            <SelectSetting
-              label="Font Family"
-              value={fontFamily}
-              type="font"
-              options={fontsList}
-              onChange={setFontFamily}
-            />
-            <SliderSetting
-              label="Font Size"
-              value={fontSizeData.value}
-              onChange={(val) => {
-                setFontSize(`${val}${fontSizeData.unit}`);
-              }}
-              min={currentFsConfig.min}
-              max={currentFsConfig.max}
-              step={currentFsConfig.step}
-              defaultValue={fontSizeData.value}
-              unit={fontSizeData.unit as any}
-              showUnitSelector={true}
-              availableUnits={["px", "em", "rem"]}
-              onUnitChange={(newUnit) => {
-                const newRange = getUnitConfig("size", newUnit as any);
-                const newValue = newRange.min;
-                setFontSize(`${newValue}${newUnit}`);
-              }}
-            />
-            <SelectSetting
-              label="Font Weight"
-              value={fontWeight}
-              options={fontWeightOptions}
-              onChange={setFontWeight}
-            />
-            <SelectSetting
-              label="Font Style"
-              value={fontStyle}
-              options={[
-                {
-                  label: <span style={{ fontStyle: "normal" }}>Normal</span>,
-                  value: "normal",
-                },
-                {
-                  label: <span style={{ fontStyle: "italic" }}>Italic</span>,
-                  value: "italic",
-                },
-                {
-                  label: <span style={{ fontStyle: "oblique" }}>Oblique</span>,
-                  value: "oblique",
-                },
-              ]}
-              onChange={setFontStyle}
-            />
-            <SliderSetting
-              label="Line Height"
-              value={lineHeightData.value}
-              onChange={(val) => {
-                setLineHeight(`${val}${lineHeightData.unit}`);
-              }}
-              min={currentLhConfig.min}
-              max={currentLhConfig.max}
-              step={currentLhConfig.step}
-              defaultValue={lineHeightData.value}
-              unit={lineHeightData.unit as any}
-              showUnitSelector={true}
-              availableUnits={["px", "em", "rem"]}
-              onUnitChange={(newUnit) => {
-                const newRange = getUnitConfig("lineHeight", newUnit as any);
-                const newValue = newRange.min;
-                setLineHeight(`${newValue}${newUnit}`);
-              }}
-            />
-
-            <SliderSetting
-              label="Letter Spacing"
-              value={letterSpacingData.value}
-              onChange={(val) => {
-                setLetterSpacing(`${val}${letterSpacingData.unit}`);
-              }}
-              min={currentLsConfig.min}
-              max={currentLsConfig.max}
-              step={currentLsConfig.step}
-              defaultValue={letterSpacingData.value}
-              unit={letterSpacingData.unit as any}
-              showUnitSelector={true}
-              availableUnits={["px", "em"]}
-              onUnitChange={(newUnit) => {
-                const newRange = getUnitConfig("letterSpacing", newUnit as any);
-                const newValue = newRange.min;
-                setLetterSpacing(`${newValue}${newUnit}`);
-              }}
-            />
-            <SelectSetting
-              label="Text Transform"
-              value={textTransform}
-              type="font"
-              options={[
-                { label: "None", value: "none" },
-                { label: "Uppercase", value: "uppercase" },
-                { label: "Lowercase", value: "lowercase" },
-                { label: "Capitalize", value: "capitalize" },
-              ]}
-              onChange={setTextTransform}
-            />
-          </SettingsSection>
-
-          {/* Drop Cap Style (Only when Drop Cap is enabled) */}
-          <SettingsSection
-            title="Drop Cap Style"
-            icon={<Sparkles size={14} />}
-            defaultExpanded={false}
-          >
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-xs font-semibold text-gray-600">
-                Kích hoạt
-              </span>
-              <Switch size="small" checked={dropCap} onChange={setDropCap} />
-            </div>
-
-            {dropCap && (
-              <>
-                <ColorSetting
-                  label="Drop Cap Color"
-                  value={dropCapColor || color}
-                  onChange={setDropCapColor}
-                />
-                <SelectSetting
-                  label="Drop Cap Font"
-                  type="font"
-                  value={dropCapFont || fontFamily}
-                  options={fontsList}
-                  onChange={setDropCapFont}
-                />
-                <SliderSetting
-                  label="Drop Cap Size"
-                  value={dropCapSize || parseInt(fontSize) * 3}
-                  onChange={setDropCapSize}
-                  min={20}
-                  max={200}
-                  defaultValue={48}
-                />
-                <SliderSetting
-                  label="Drop Cap Spacing"
-                  value={dropCapSpacing || 8}
-                  onChange={setDropCapSpacing}
-                  min={0}
-                  max={30}
-                  defaultValue={8}
-                  unit="px"
-                />
-              </>
-            )}
-          </SettingsSection>
-
-          {/* Text Shadow */}
-          <SettingsSection
-            title="Text Shadow"
-            icon={<Sparkles size={14} />}
-            defaultExpanded={false}
-          >
-            <TextShadowSetting
-              label="Text Shadow"
-              value={textShadow || "none"}
-              onChange={setTextShadow}
-            />
-          </SettingsSection>
-
-          {/* Stroke (Optional) */}
-          <SettingsSection
-            title="Stroke"
-            icon={<PenTool size={14} />}
-            defaultExpanded={false}
-          >
-            <TextStrokeSetting
-              label="Text Stroke"
-              value={textStroke}
-              onChange={setTextStroke}
-            />
-          </SettingsSection>
-        </div>
-      }
-      advanced={
-        <div className="space-y-5">
-          {/* Z-Index / ID / Classes */}
-          <LayerSettings zIndex={zIndex} />
-        </div>
-      }
+      content={contentTab}
+      style={styleTab}
+      advanced={advancedTab}
     />
   );
 };
