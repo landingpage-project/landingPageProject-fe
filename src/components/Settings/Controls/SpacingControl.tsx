@@ -1,10 +1,9 @@
-import { InputNumber, Tooltip, Typography } from "antd";
+import { InputNumber, Tooltip, Typography, Slider, Row, Col } from "antd";
 import { Link2, Link2Off } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const { Text } = Typography;
 
-// Định nghĩa kiểu dữ liệu cho 4 phía
 export type SpacingValues = {
   top: number;
   right: number;
@@ -25,9 +24,8 @@ export const SpacingControl = ({
   values,
   onChange,
   min = 0,
-  max = 1000,
+  max = 100,
 }: SpacingControlProps) => {
-  // kiểm tra 4 phía có bằng nhau không
   const isUniform =
     values.top === values.right &&
     values.right === values.bottom &&
@@ -41,13 +39,11 @@ export const SpacingControl = ({
     }
   }, [values]);
 
-  // Handle link
   const handleCommonChange = (val: number | null) => {
     const value = val || 0;
     onChange({ top: value, right: value, bottom: value, left: value });
   };
 
-  // Handle unlink
   const handleIndividualChange = (
     key: keyof SpacingValues,
     val: number | null
@@ -56,7 +52,6 @@ export const SpacingControl = ({
     onChange(newValues);
   };
 
-  // Toggle Link
   const toggleLink = () => {
     const newLinkState = !isLinked;
     setIsLinked(newLinkState);
@@ -65,44 +60,42 @@ export const SpacingControl = ({
     }
   };
 
-  // Render input
-  const renderInput = (
-    key: keyof SpacingValues | "all",
-    label: string,
-    val: number,
-    handler: (v: number | null) => void
-  ) => (
-    <div className="flex-1 flex flex-col items-center">
-      <InputNumber
-        value={val}
-        onChange={handler}
-        min={min}
-        max={max}
-        className="w-full text-center text-xs px-0 spacing-input"
-        size="small"
-        controls={false} // Tắt nút tăng giảm mặc định cho gọn
-        placeholder="0"
-      />
-      <span className="text-[9px] text-gray-400 mt-1 uppercase font-medium tracking-wider">
-        {label}
-      </span>
-    </div>
+  // Input nhỏ gọn cho Box Model
+  const BoxInput = ({
+    val,
+    handler,
+    placeholder = "-",
+  }: {
+    val: number;
+    handler: (v: number | null) => void;
+    placeholder?: string;
+  }) => (
+    <InputNumber
+      value={val}
+      onChange={handler}
+      min={min}
+      max={max}
+      size="small"
+      controls={false}
+      className="w-full text-center text-xs !bg-white shadow-sm border-gray-200"
+      placeholder={placeholder}
+      style={{ padding: 0 }}
+    />
   );
 
   return (
     <div className="mb-4">
-      {/* HEADER  */}
-      <div className="flex justify-between items-center mb-1.5">
-        <Text className="text-xs font-semibold text-gray-700 min-w-[80px] flex-shrink-0">
+      {/* HEADER */}
+      <div className="flex justify-between items-center mb-2">
+        <Text className="text-xs font-semibold text-gray-700 min-w-[80px]">
           {label}
         </Text>
-
-        <Tooltip title={isLinked ? "Hủy liên kết giá trị" : "Liên kết giá trị"}>
+        <Tooltip title={isLinked ? "Hủy liên kết" : "Liên kết tất cả"}>
           <button
             onClick={toggleLink}
             className={`p-1 rounded transition-colors ${
               isLinked
-                ? "bg-blue-100 text-blue-600"
+                ? "bg-blue-50 text-blue-600"
                 : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
             }`}
           >
@@ -112,31 +105,85 @@ export const SpacingControl = ({
       </div>
 
       {/* BODY */}
-      <div className="flex gap-1">
+      <div>
         {isLinked ? (
-          // CASE 1: LINKED
-          <>
-            {renderInput("all", "Top", values.top, handleCommonChange)}
-            {renderInput("all", "Right", values.right, handleCommonChange)}
-            {renderInput("all", "Bottom", values.bottom, handleCommonChange)}
-            {renderInput("all", "Left", values.left, handleCommonChange)}
-          </>
+          // === MODE 1: LINKED (Slider) ===
+          <Row gutter={8} align="middle">
+            <Col flex="auto">
+              <Slider
+                min={min}
+                max={max}
+                value={values.top}
+                onChange={handleCommonChange}
+                tooltip={{ formatter: (value) => `${value}px` }}
+              />
+            </Col>
+            <Col flex="50px">
+              <InputNumber
+                min={min}
+                max={max}
+                value={values.top}
+                onChange={handleCommonChange}
+                size="small"
+                controls={false}
+                className="w-full text-center"
+              />
+            </Col>
+          </Row>
         ) : (
-          // CASE 2: UNLINKED (4 ô riêng biệt)
-          <>
-            {renderInput("top", "Top", values.top, (v) =>
-              handleIndividualChange("top", v)
-            )}
-            {renderInput("right", "Right", values.right, (v) =>
-              handleIndividualChange("right", v)
-            )}
-            {renderInput("bottom", "Bottom", values.bottom, (v) =>
-              handleIndividualChange("bottom", v)
-            )}
-            {renderInput("left", "Left", values.left, (v) =>
-              handleIndividualChange("left", v)
-            )}
-          </>
+          // === MODE 2: UNLINKED (Box Model Visualizer) ===
+          <div className="relative bg-[#F9FAFB] border border-gray-200 rounded-md p-3 select-none">
+            {/* Grid 3x3 Layout */}
+            <div className="grid grid-cols-3 gap-2 items-center justify-items-center relative z-10">
+              {/* Row 1: Top */}
+              <div className="col-start-2 w-full flex flex-col items-center">
+                <div className="text-[9px] text-gray-400 mb-0.5 font-medium uppercase tracking-wide">
+                  Top
+                </div>
+                <BoxInput
+                  val={values.top}
+                  handler={(v) => handleIndividualChange("top", v)}
+                />
+              </div>
+
+              {/* Row 2: Left - Center - Right */}
+              <div className="col-start-1 w-full flex flex-col items-center">
+                <div className="text-[9px] text-gray-400 mb-0.5 font-medium uppercase tracking-wide">
+                  Left
+                </div>
+                <BoxInput
+                  val={values.left}
+                  handler={(v) => handleIndividualChange("left", v)}
+                />
+              </div>
+
+              {/* CENTER BOX (Visual Content) */}
+              <div className="w-full h-10 bg-white border border-dashed border-gray-300 rounded shadow-sm flex items-center justify-center">
+                <div className="w-3/4 h-1/2 bg-gray-50 rounded-sm border border-gray-100"></div>
+              </div>
+
+              <div className="col-start-3 w-full flex flex-col items-center">
+                <div className="text-[9px] text-gray-400 mb-0.5 font-medium uppercase tracking-wide">
+                  Right
+                </div>
+                <BoxInput
+                  val={values.right}
+                  handler={(v) => handleIndividualChange("right", v)}
+                />
+              </div>
+
+              {/* Row 3: Bottom */}
+              <div className="col-start-2 w-full flex flex-col items-center">
+                <BoxInput
+                  val={values.bottom}
+                  handler={(v) => handleIndividualChange("bottom", v)}
+                />
+                <div className="text-[9px] text-gray-400 mt-0.5 font-medium uppercase tracking-wide">
+                  Bottom
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

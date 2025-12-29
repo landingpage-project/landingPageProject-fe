@@ -13,3 +13,4 @@ export * from "./ActionsSetiting";
 export * from "./RadiusSetting";
 export * from "../Common/SettingsTabWrapper";
 export * from "../Common/SettingsSection";
+export * from "./SpacingControl";

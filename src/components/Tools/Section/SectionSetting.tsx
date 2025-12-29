@@ -26,62 +26,69 @@ export const SectionSettings = () => {
     zIndex: node.data.props.zIndex,
   }));
 
+  // CONTENT TAB
+  const contentTab = (
+    <div className="space-y-5">
+      <ImageUploadSetting
+        label="Background Image"
+        value={imageUrl || ""}
+        onChange={(val) => setProp((props: any) => (props.imageUrl = val))}
+      />
+    </div>
+  );
+
+  // STYLE TAB
+  const styleTab = (
+    <div className="space-y-5">
+      <SettingsSection
+        title="Layout & Spacing"
+        icon={<Square size={14} />}
+        defaultExpanded={true}
+      >
+        <SliderSetting
+          label="Padding"
+          value={padding}
+          min={0}
+          max={200}
+          defaultValue={20}
+          onChange={(val) => setProp((props: any) => (props.padding = val))}
+        />
+        <SliderSetting
+          label="Height"
+          value={height}
+          min={0}
+          max={1000}
+          defaultValue={0}
+          onChange={(val) => setProp((props: any) => (props.height = val))}
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        title="Background & Colors"
+        icon={<Palette size={14} />}
+        defaultExpanded={false}
+      >
+        <ColorSetting
+          label="Background Color"
+          value={background}
+          onChange={(val) => setProp((props: any) => (props.background = val))}
+        />
+      </SettingsSection>
+    </div>
+  );
+
+  // ADVANCED TAB
+  const advancedTab = (
+    <div className="space-y-5">
+      <LayerSettings zIndex={zIndex} />
+    </div>
+  );
+
   return (
     <SettingsTabWrapper
-      content={
-        <div className="space-y-5">
-          <ImageUploadSetting
-            label="Background Image"
-            value={imageUrl || ""}
-            onChange={(val) => setProp((props: any) => (props.imageUrl = val))}
-          />
-        </div>
-      }
-      style={
-        <div className="space-y-5">
-          <SettingsSection
-            title="Layout & Spacing"
-            icon={<Square size={14} />}
-            defaultExpanded={true}
-          >
-            <SliderSetting
-              label="Padding"
-              value={padding}
-              min={0}
-              max={200}
-              defaultValue={20}
-              onChange={(val) => setProp((props: any) => (props.padding = val))}
-            />
-            <SliderSetting
-              label="Height"
-              value={height}
-              min={0}
-              max={1000}
-              defaultValue={0}
-              onChange={(val) => setProp((props: any) => (props.height = val))}
-            />
-          </SettingsSection>
-
-          <SettingsSection
-            title="Background & Colors"
-            icon={<Palette size={14} />}
-            defaultExpanded={false}
-          >
-            <ColorSetting
-              label="Background Color"
-              value={background}
-              onChange={(val) =>
-                setProp((props: any) => (props.background = val))
-              }
-            />
-          </SettingsSection>
-        </div>
-      }
-      advanced={
-        <div className="space-y-5">
-          <LayerSettings zIndex={zIndex} />
-        </div>
-      }
+      content={contentTab}
+      style={styleTab}
+      advanced={advancedTab}
     />
   );
 };

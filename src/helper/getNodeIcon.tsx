@@ -10,6 +10,10 @@ import {
   FileQuestion,
   File,
   Heading,
+  AppWindow,
+  PanelBottom,
+  Layout,
+  Table as TableIcon,
 } from "lucide-react";
 
 export const getNodeIcon = (name: string) => {
@@ -36,6 +40,14 @@ export const getNodeIcon = (name: string) => {
       return <Star {...props} />;
     case "Video":
       return <Video {...props} />;
+    case "Table":
+      return <TableIcon {...props} />;
+    case "Modal":
+      return <AppWindow {...props} />;
+    case "Modal Body":
+      return <Layout {...props} />;
+    case "Modal Footer":
+      return <PanelBottom {...props} />;
     default:
       return <FileQuestion {...props} />;
   }

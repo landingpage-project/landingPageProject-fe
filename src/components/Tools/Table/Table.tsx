@@ -1,7 +1,9 @@
-import { useNode } from "@craftjs/core";
+import { useEditor, useNode } from "@craftjs/core";
 import styled from "styled-components";
-import ContentEditableComponent from "../../Settings/ContentEditable";
+
 import { TableSettings } from "./TableSettings";
+import { useDevice } from "../../../contexts/DeviceContext";
+import ContentEditableComponent from "../../Settings/ContentEditable";
 
 // Styled Components
 const TableWrapper = styled.div`
@@ -20,6 +22,51 @@ const TableWrapper = styled.div`
     opacity: 1;
     pointer-events: all;
   }
+`;
+
+const CellContent = styled.div<{
+  $textAlign: string;
+  $layout: string;
+  $verticalAlign: string;
+}>`
+  display: flex;
+  // hướng sắp xếp
+  flex-direction: ${(p) => (p.$layout === "horizontal" ? "row" : "column")};
+  width: 100%;
+  height: 100%;
+  gap: 5px;
+
+  /* Căn chỉnh theo textAlign và layout và verticalAlign */
+  ${(p) =>
+    p.$layout === "horizontal"
+      ? `
+      align-items: ${p.$verticalAlign}; 
+      justify-content: ${
+        p.$textAlign === "center"
+          ? "center"
+          : p.$textAlign === "right"
+          ? "flex-end"
+          : "flex-start"
+      };
+    `
+      : `
+      align-items: ${
+        p.$textAlign === "center"
+          ? "center"
+          : p.$textAlign === "right"
+          ? "flex-end"
+          : "flex-start"
+      };
+      justify-content: ${p.$verticalAlign};
+    `}
+`;
+
+const CellImage = styled.img`
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  display: block;
+  object-fit: contain;
 `;
 
 const StyledTable = styled.table<{
@@ -48,6 +95,7 @@ const StyledTable = styled.table<{
     text-align: ${(p) => p.$textAlign};
     min-width: 50px;
     position: relative;
+    vertical-align: top;
   }
 
   thead th {
@@ -80,21 +128,7 @@ const StyledTable = styled.table<{
   }
 `;
 
-export const Table = ({
-  data,
-  hasHeader,
-  color,
-  borderColor,
-  borderWidth,
-  borderStyle,
-  textAlign,
-  headerBgColor,
-  evenRowColor,
-  oddRowColor,
-  cellPadding,
-  activeCell,
-  fontWeight,
-}: any) => {
+export const Table = (props: any) => {
   const {
     connectors: { connect },
     selected,
@@ -103,17 +137,91 @@ export const Table = ({
     selected: state.events.selected,
   }));
 
-  // Helper to normalize cell data
+  const { enabled } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const { device } = useDevice();
+
+  // Destructure props
+  const { mobile, ...rest } = props;
+  const activeProps =
+    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
+
+  const {
+    data,
+    hasHeader,
+    activeCell,
+    color,
+    borderColor,
+    borderWidth,
+    borderStyle,
+    textAlign,
+    headerBgColor,
+    evenRowColor,
+    oddRowColor,
+    cellPadding,
+    fontWeight,
+    verticalAlign,
+    top,
+    left,
+    width,
+    height,
+    // Layer props
+    zIndex,
+    elementId,
+    className,
+  } = activeProps;
+
+  const resolvedTop =
+    device === "mobile" && (!mobile || mobile.top === undefined) ? "auto" : top;
+
+  const resolvedLeft =
+    device === "mobile" && (!mobile || mobile.left === undefined)
+      ? "auto"
+      : left;
+
+  // xác định position
+  const positionType =
+    resolvedTop === "auto" || resolvedTop === undefined
+      ? "relative"
+      : "absolute";
+
+  // helper normalize cell data
   const getCell = (cell: any) => {
     if (typeof cell === "string") {
-      return { value: cell, rowSpan: 1, colSpan: 1, visible: true };
+      return {
+        value: cell,
+        rowSpan: 1,
+        colSpan: 1,
+        visible: true,
+        image: null,
+        imageWidth: "100px",
+        layout: "vertical",
+      };
     }
-    return {
+
+    // cell data mặc định
+    let cellData = {
       value: cell.value || "",
+      image: cell.image || null, // trường chứa URL ảnh
+      imageWidth: cell.imageWidth || "100px", // trường chứa size ảnh
+      layout: cell.layout || "vertical", // bố cục: vertical | horizontal
       rowSpan: cell.rowSpan || 1,
       colSpan: cell.colSpan || 1,
       visible: cell.visible !== undefined ? cell.visible : true,
     };
+
+    // merge mobile props if device is mobile
+    if (device === "mobile" && cell.mobile) {
+      if (cell.mobile.image !== undefined) cellData.image = cell.mobile.image;
+      if (cell.mobile.imageWidth !== undefined)
+        cellData.imageWidth = cell.mobile.imageWidth;
+      if (cell.mobile.layout !== undefined)
+        cellData.layout = cell.mobile.layout;
+    }
+
+    return cellData;
   };
 
   const handleCellChange = (
@@ -122,11 +230,12 @@ export const Table = ({
     value: string
   ) => {
     setProp((p: any) => {
-      // Ensure data structure is object-based
       const currentCell = p.data[rowIndex][colIndex];
       if (typeof currentCell === "string") {
         p.data[rowIndex][colIndex] = {
           value,
+          image: null,
+          layout: "vertical",
           rowSpan: 1,
           colSpan: 1,
           visible: true,
@@ -141,12 +250,73 @@ export const Table = ({
     setProp((p: any) => (p.activeCell = { row, col }));
   };
 
+  // helper render cell
+  const renderCell = (
+    rawCell: any,
+    rIndex: number,
+    cIndex: number,
+    isHeader: boolean
+  ) => {
+    const cell = getCell(rawCell);
+    if (!cell.visible) return null;
+
+    const isActive = activeCell?.row === rIndex && activeCell?.col === cIndex;
+    const CellTag = isHeader ? "th" : "td";
+
+    return (
+      <CellTag
+        key={`${rIndex}-${cIndex}`}
+        colSpan={cell.colSpan}
+        rowSpan={cell.rowSpan}
+        onClick={(e) => {
+          e.stopPropagation();
+          setActive(rIndex, cIndex);
+        }}
+        style={{
+          border: isActive && enabled ? "2px solid #abdcff" : undefined,
+        }}
+      >
+        <CellContent
+          $textAlign={textAlign}
+          $layout={cell.layout}
+          $verticalAlign={verticalAlign || "flex-start"}
+        >
+          {/* hiển thị ảnh nếu có */}
+          {cell.image && (
+            <CellImage
+              src={cell.image}
+              alt="cell-img"
+              style={{ width: cell.imageWidth }}
+            />
+          )}
+
+          {/* hiển thị text */}
+          <ContentEditableComponent
+            className="editable-cell"
+            html={cell.value}
+            onChange={(val) => handleCellChange(rIndex, cIndex, val)}
+            tagName="div"
+          />
+        </CellContent>
+      </CellTag>
+    );
+  };
+
   return (
     <TableWrapper
       ref={(ref: any) => connect(ref)}
-      className={`p-2 border border-transparent hover:border-blue-500 transition-colors ${
-        selected ? "selected" : ""
-      }`}
+      id={elementId || undefined}
+      className={`p-2 border border-transparent ${
+        enabled ? "hover:border-blue-500" : ""
+      } transition-colors ${selected ? "selected" : ""} ${className || ""}`}
+      style={{
+        top: resolvedTop,
+        left: resolvedLeft,
+        position: positionType,
+        width: width,
+        height: height,
+        zIndex: zIndex || 0,
+      }}
     >
       <StyledTable
         $color={color}
@@ -164,35 +334,9 @@ export const Table = ({
         {hasHeader && data.length > 0 && (
           <thead>
             <tr>
-              {data[0].map((rawCell: any, colIndex: number) => {
-                const cell = getCell(rawCell);
-                if (!cell.visible) return null;
-
-                const isActive =
-                  activeCell?.row === 0 && activeCell?.col === colIndex;
-
-                return (
-                  <th
-                    key={`head-${colIndex}`}
-                    colSpan={cell.colSpan}
-                    rowSpan={cell.rowSpan}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActive(0, colIndex);
-                    }}
-                    style={{
-                      border: isActive ? "2px solid #abdcff" : undefined,
-                    }}
-                  >
-                    <ContentEditableComponent
-                      className="editable-cell"
-                      html={cell.value}
-                      onChange={(val) => handleCellChange(0, colIndex, val)}
-                      tagName="div"
-                    />
-                  </th>
-                );
-              })}
+              {data[0].map((rawCell: any, colIndex: number) =>
+                renderCell(rawCell, 0, colIndex, true)
+              )}
             </tr>
           </thead>
         )}
@@ -200,41 +344,12 @@ export const Table = ({
         {/* Render Body */}
         <tbody>
           {data.slice(hasHeader ? 1 : 0).map((row: any[], rIndex: number) => {
-            const actualRowIndex = hasHeader ? rIndex + 1 : rIndex;
+            const actualRow = hasHeader ? rIndex + 1 : rIndex;
             return (
-              <tr key={`row-${actualRowIndex}`}>
-                {row.map((rawCell: any, colIndex: number) => {
-                  const cell = getCell(rawCell);
-                  if (!cell.visible) return null;
-
-                  const isActive =
-                    activeCell?.row === actualRowIndex &&
-                    activeCell?.col === colIndex;
-
-                  return (
-                    <td
-                      key={`cell-${actualRowIndex}-${colIndex}`}
-                      colSpan={cell.colSpan}
-                      rowSpan={cell.rowSpan}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActive(actualRowIndex, colIndex);
-                      }}
-                      style={{
-                        border: isActive ? "2px solid #abdcff" : undefined,
-                      }}
-                    >
-                      <ContentEditableComponent
-                        className="editable-cell"
-                        html={cell.value}
-                        onChange={(val) =>
-                          handleCellChange(actualRowIndex, colIndex, val)
-                        }
-                        tagName="div"
-                      />
-                    </td>
-                  );
-                })}
+              <tr key={actualRow}>
+                {row.map((cell: any, cIdx: number) =>
+                  renderCell(cell, actualRow, cIdx, false)
+                )}
               </tr>
             );
           })}
@@ -270,12 +385,17 @@ Table.craft = {
     borderWidth: "1px",
     borderStyle: "solid",
     textAlign: "left",
+    verticalAlign: "flex-start",
     fontWeight: "normal",
     headerBgColor: "#f3f4f6",
     evenRowColor: "#ffffff",
     oddRowColor: "#f9fafb",
     cellPadding: "12px",
     activeCell: null,
+    mobile: {},
+    zIndex: 0,
+    elementId: "",
+    className: "",
   },
   related: {
     settings: TableSettings,

@@ -3,7 +3,7 @@ import { useId } from "react";
 import type { Unit } from "../../../utils/unitConfig";
 
 interface SliderSettingProps {
-  label: string;
+  label?: string;
   value: number;
   onChange: (value: number) => void;
   min?: number;

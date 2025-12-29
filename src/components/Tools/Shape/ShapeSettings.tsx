@@ -20,7 +20,6 @@ export const ShapeSettings = () => {
     strokeColor,
     strokeWidth,
     opacity,
-    rotation,
     width,
     height,
     zIndex,
@@ -38,99 +37,104 @@ export const ShapeSettings = () => {
     zIndex: node.data.props.zIndex,
   }));
 
+  // CONTENT TAB
+  const contentTab = (
+    <div className="space-y-5">
+      {/* Shape Type */}
+      <SelectSetting
+        label="Shape Type"
+        value={shapeName}
+        options={SHAPE_OPTIONS}
+        onChange={(val) => setProp((props: any) => (props.shapeName = val))}
+      />
+      <ImageUploadSetting
+        label="Fill with Image"
+        value={imageUrl}
+        onChange={(val) => setProp((props: any) => (props.imageUrl = val))}
+      />
+    </div>
+  );
+
+  // STYLE TAB
+  const styleTab = (
+    <div className="space-y-5">
+      {/* Size Section */}
+      <SettingsSection
+        title="Size & Transform"
+        icon={<RotateCw size={14} />}
+        defaultExpanded={true}
+      >
+        <SliderSetting
+          label="Width"
+          value={parseInt(width)}
+          min={20}
+          max={500}
+          defaultValue={100}
+          onChange={(val) =>
+            setProp((props: any) => (props.width = `${val}px`))
+          }
+        />
+        <SliderSetting
+          label="Height"
+          value={parseInt(height)}
+          min={20}
+          max={500}
+          defaultValue={100}
+          onChange={(val) =>
+            setProp((props: any) => (props.height = `${val}px`))
+          }
+        />
+      </SettingsSection>
+
+      {/* Colors Section */}
+      <SettingsSection
+        title="Colors"
+        icon={<Palette size={14} />}
+        defaultExpanded={true}
+      >
+        <ColorSetting
+          label="Fill Color"
+          value={color}
+          onChange={(val) => setProp((props: any) => (props.color = val))}
+        />
+        <ColorSetting
+          label="Stroke Color"
+          value={strokeColor || "transparent"}
+          onChange={(val) => setProp((props: any) => (props.strokeColor = val))}
+        />
+        <SliderSetting
+          label="Stroke Width"
+          value={strokeWidth || 0}
+          min={0}
+          max={10}
+          defaultValue={0}
+          onChange={(val) => setProp((props: any) => (props.strokeWidth = val))}
+        />
+        <SliderSetting
+          label="Opacity"
+          value={opacity || 100}
+          min={0}
+          max={100}
+          defaultValue={100}
+          onChange={(val) => setProp((props: any) => (props.opacity = val))}
+        />
+      </SettingsSection>
+    </div>
+  );
+
+  // ADVANCED TAB
+  const advancedTab = (
+    <div className="space-y-5">
+      {/* Z-Index / ID / Classes */}
+      <LayerSettings zIndex={zIndex} />
+    </div>
+  );
+
   return (
     <SettingsTabWrapper
-      content={
-        <div className="space-y-5">
-          {/* Shape Type */}
-          <SelectSetting
-            label="Shape Type"
-            value={shapeName}
-            options={SHAPE_OPTIONS}
-            onChange={(val) => setProp((props: any) => (props.shapeName = val))}
-          />
-          <ImageUploadSetting
-            label="Fill with Image"
-            value={imageUrl}
-            onChange={(val) => setProp((props: any) => (props.imageUrl = val))}
-          />
-        </div>
-      }
-      style={
-        <div className="space-y-5">
-          {/* Size Section */}
-          <SettingsSection
-            title="Size & Transform"
-            icon={<RotateCw size={14} />}
-            defaultExpanded={true}
-          >
-            <SliderSetting
-              label="Width"
-              value={parseInt(width)}
-              min={20}
-              max={500}
-              defaultValue={100}
-              onChange={(val) =>
-                setProp((props: any) => (props.width = `${val}px`))
-              }
-            />
-            <SliderSetting
-              label="Height"
-              value={parseInt(height)}
-              min={20}
-              max={500}
-              defaultValue={100}
-              onChange={(val) =>
-                setProp((props: any) => (props.height = `${val}px`))
-              }
-            />
-          </SettingsSection>
-
-          {/* Colors Section */}
-          <SettingsSection
-            title="Colors"
-            icon={<Palette size={14} />}
-            defaultExpanded={true}
-          >
-            <ColorSetting
-              label="Fill Color"
-              value={color}
-              onChange={(val) => setProp((props: any) => (props.color = val))}
-            />
-            <ColorSetting
-              label="Stroke Color"
-              value={strokeColor || "transparent"}
-              onChange={(val) =>
-                setProp((props: any) => (props.strokeColor = val))
-              }
-            />
-            <SliderSetting
-              label="Stroke Width"
-              value={strokeWidth || 0}
-              min={0}
-              max={10}
-              defaultValue={0}
-              onChange={(val) =>
-                setProp((props: any) => (props.strokeWidth = val))
-              }
-            />
-            <SliderSetting
-              label="Opacity"
-              value={opacity || 100}
-              min={0}
-              max={100}
-              defaultValue={100}
-              onChange={(val) => setProp((props: any) => (props.opacity = val))}
-            />
-          </SettingsSection>
-        </div>
-      }
-      advanced={
-        <div className="space-y-5">
-          {/* Z-Index / ID / Classes */}
-          <LayerSettings zIndex={zIndex} />
-        </div>
-      }
+      content={contentTab}
+      style={styleTab}
+      advanced={advancedTab}
     />
   );
 };

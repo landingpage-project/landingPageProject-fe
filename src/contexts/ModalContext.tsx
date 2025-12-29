@@ -32,7 +32,11 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     };
 
     window.addEventListener("openModal", handleOpenModal);
-    return () => window.removeEventListener("openModal", handleOpenModal);
+    window.addEventListener("closeModal", closeModal);
+    return () => {
+      window.removeEventListener("openModal", handleOpenModal);
+      window.removeEventListener("closeModal", closeModal);
+    };
   }, []);
 
   return (
