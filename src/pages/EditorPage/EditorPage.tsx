@@ -25,6 +25,7 @@ import { Table } from "../../components/Tools/Table/Table";
 import { CursorProvider } from "../../contexts/CursorContext";
 import { ModalProvider } from "../../contexts/ModalContext";
 import { DeviceProvider, useDevice } from "../../contexts/DeviceContext";
+import { DataProvider } from "../../contexts/DataContext";
 
 const EditorLayout = () => {
   const { enabled } = useEditor((state) => ({
@@ -68,34 +69,42 @@ const EditorLayout = () => {
   );
 };
 
-const EditorPage = () => {
+interface EdiotrPageProps {
+  userData?: any; // dữ liệu của sale truyền vào
+  enabled?: boolean; // enable editor
+  onSave?: (json: string) => void; // callback khi save
+}
+
+const EditorPage = ({ userData, enabled = true }: EdiotrPageProps) => {
   return (
-    <CursorProvider>
-      <ModalProvider>
-        <DeviceProvider>
-          <Editor
-            resolver={{
-              Container,
-              Button,
-              Text,
-              Image,
-              Icon,
-              Section,
-              Title,
-              Video,
-              Shape,
-              Page,
-              Modal,
-              Table,
-            }}
-            onRender={RenderNode}
-          >
-            <EditorLayout />
-          </Editor>
-        </DeviceProvider>
-      </ModalProvider>
-    </CursorProvider>
+    <DataProvider initialData={userData}>
+      <CursorProvider>
+        <ModalProvider>
+          <DeviceProvider>
+            <Editor
+              enabled={enabled}
+              resolver={{
+                Container,
+                Button,
+                Text,
+                Image,
+                Icon,
+                Section,
+                Title,
+                Video,
+                Shape,
+                Page,
+                Modal,
+                Table,
+              }}
+              onRender={RenderNode}
+            >
+              <EditorLayout />
+            </Editor>
+          </DeviceProvider>
+        </ModalProvider>
+      </CursorProvider>
+    </DataProvider>
   );
 };
-
 export default EditorPage;

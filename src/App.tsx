@@ -41,10 +41,26 @@ const MainLayout = () => {
 };
 
 function App() {
+  const mockSaleData = {
+    user: {
+      name: "Nguyễn Văn Sale",
+      phone: "0999.888.777",
+      email: "sale.vip@bds.com",
+      zalo: "https://zalo.me/0999888777",
+      avatar: "https://i.pravatar.cc/150?u=sale",
+    },
+    project: {
+      name: "Vinhomes Ocean Park",
+      code: "VHOP-01",
+    },
+  };
   return (
     <>
       <Routes>
-        <Route path="/editor/:id" element={<EditorPage />} />
+        <Route
+          path="/editor/:id"
+          element={<EditorPage userData={mockSaleData} />}
+        />
 
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
