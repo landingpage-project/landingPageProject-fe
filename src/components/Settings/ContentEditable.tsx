@@ -115,16 +115,16 @@ const ContentEditableComponent = ({
       id={id || undefined}
       className={`
         ${className || ""} 
+        border border-transparent transition-colors box-border
         ${
           enabled
             ? editable
-              ? "cursor-text outline-none"
-              : "cursor-move hover:outline hover:outline-blue-300" // Chỉ hiện hover khi đang Edit
+              ? "cursor-text outline-none !border-dashed !border-blue-500" // khi đang gõ text
+              : "cursor-move hover:border-blue-500" // khi hover
             : "cursor-pointer"
         }
       `}
       style={{
-        border: editable ? "1px dashed blue" : "1px dashed transparent",
         display: "flex",
         minWidth: "50px",
         minHeight: "1em",
