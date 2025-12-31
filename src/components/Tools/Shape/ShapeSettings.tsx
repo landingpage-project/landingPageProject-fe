@@ -7,6 +7,7 @@ import {
   SliderSetting,
   LayerSettings,
   ImageUploadSetting,
+  ActionsSetting,
   SettingsTabWrapper,
   SettingsSection,
 } from "../../Settings/Controls";
@@ -23,6 +24,7 @@ export const ShapeSettings = () => {
     width,
     height,
     zIndex,
+    elementActions,
     actions: { setProp },
   } = useNode((node) => ({
     shapeName: node.data.props.shapeName,
@@ -35,6 +37,7 @@ export const ShapeSettings = () => {
     width: node.data.props.width,
     height: node.data.props.height,
     zIndex: node.data.props.zIndex,
+    elementActions: node.data.props.actions,
   }));
 
   // CONTENT TAB
@@ -127,6 +130,12 @@ export const ShapeSettings = () => {
     <div className="space-y-5">
       {/* Z-Index / ID / Classes */}
       <LayerSettings zIndex={zIndex} />
+
+      {/* Actions */}
+      <ActionsSetting
+        value={elementActions}
+        onChange={(val) => setProp((props: any) => (props.actions = val))}
+      />
     </div>
   );
 

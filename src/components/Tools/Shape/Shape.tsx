@@ -1,10 +1,11 @@
 import React, { useId } from "react";
-import { useNode } from "@craftjs/core";
+import { useNode, useEditor } from "@craftjs/core";
 
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { SVGShapes, SHAPE_OPTIONS } from "../../../utils/SVGShapes";
 
 import { ShapeSettings } from "./ShapeSettings";
+import { useActionHandler } from "../../../hooks/useActionHandler";
 
 export const Shape = ({
   isNew = false,
@@ -21,8 +22,10 @@ export const Shape = ({
   left,
   elementId,
   zIndex,
+  actions,
 }: any) => {
   const {
+    id,
     connectors: { connect, drag },
     actions: { setProp },
   } = useNode();
@@ -47,6 +50,21 @@ export const Shape = ({
     e.preventDefault(); // Bắt buộc để cho phép Drop
   };
 
+  const { enabled, actions: editorActions } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const mode = enabled ? "edit" : "preview";
+  const onSelect = () => {
+    if (enabled) editorActions.selectNode(id);
+  };
+
+  const { style: actionStyle, ...events } = useActionHandler(
+    actions || [],
+    mode,
+    onSelect
+  );
+
   const fillColor = imageUrl ? `url(#${patternId})` : color;
 
   return (
@@ -55,7 +73,11 @@ export const Shape = ({
         if (ref) connect(drag(ref));
       }}
       id={elementId || undefined}
-      className="absolute inline-block cursor-move "
+      className={`absolute inline-block cursor-move ${
+        enabled
+          ? "hover:border-blue-500 hover:border-dashed border border-transparent"
+          : ""
+      }`}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       style={{
@@ -66,7 +88,9 @@ export const Shape = ({
         zIndex: zIndex || 10,
         transform: `rotate(${rotation || 0}deg)`,
         opacity: opacity ? opacity / 100 : 1,
+        ...actionStyle,
       }}
+      {...events}
     >
       <svg
         width="100%"
@@ -104,7 +128,6 @@ export const Shape = ({
   );
 };
 
-
 Shape.craft = {
   props: {
     isNew: false,
@@ -118,6 +141,7 @@ Shape.craft = {
     width: "100px",
     height: "100px",
     zIndex: 10,
+    actions: [],
   },
   related: { settings: ShapeSettings },
 };

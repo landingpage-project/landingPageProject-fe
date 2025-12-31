@@ -1,4 +1,4 @@
-import { useNode } from "@craftjs/core";
+import { useNode, useEditor } from "@craftjs/core";
 import ContentEditableComponent from "../../Settings/ContentEditable";
 
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
@@ -7,6 +7,8 @@ import { useFontLoader } from "../../../hooks/useFontLoader";
 import { TitleSettings } from "./TitleSettings";
 import type React from "react";
 import { useDevice } from "../../../contexts/DeviceContext";
+
+import { useActionHandler } from "../../../hooks/useActionHandler";
 
 export const Title = (props: any) => {
   const { device } = useDevice();
@@ -29,20 +31,36 @@ export const Title = (props: any) => {
     textAlign,
     verticalAlign,
     elementId,
-    href,
     top,
     left,
     width,
     zIndex,
     textShadow,
+    actions,
   } = activeProps;
 
   const {
+    id,
     connectors: { connect, drag },
     actions: { setProp },
   } = useNode();
   useDropAutoPosition(isNew);
   useFontLoader(fontFamily);
+
+  const { enabled, actions: editorActions } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const mode = enabled ? "edit" : "preview";
+  const onSelect = () => {
+    if (enabled) editorActions.selectNode(id);
+  };
+
+  const { style: actionStyle, ...events } = useActionHandler(
+    actions || [],
+    mode,
+    onSelect
+  );
 
   const style = {
     fontSize,
@@ -69,7 +87,12 @@ export const Title = (props: any) => {
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
     WebkitTextStrokeColor: textStroke?.color || "transparent",
     position: "relative",
+    ...actionStyle, // Merge cursor style
   };
+
+  const commonClasses = `border border-transparent ${
+    enabled ? "hover:border-blue-500" : ""
+  } transition-colors`;
 
   const titleElement = (
     <ContentEditableComponent
@@ -80,24 +103,10 @@ export const Title = (props: any) => {
       onChange={(val) => setProp((props: any) => (props.text = val))}
       id={elementId || undefined}
       style={style as React.CSSProperties}
+      className={commonClasses}
+      {...events}
     />
   );
-
-  // Wrap with link if href is provided
-  if (href) {
-    return (
-      <a
-        href={href}
-        style={{
-          textDecoration: "none",
-          color: "inherit",
-          display: "inline-block",
-        }}
-      >
-        {titleElement}
-      </a>
-    );
-  }
 
   return titleElement;
 };
@@ -114,7 +123,6 @@ Title.craft = {
     textDecoration: "none",
     textAlign: "left",
     verticalAlign: "center",
-    href: "",
     width: "200px",
     height: "auto",
     zIndex: 10,
@@ -122,6 +130,7 @@ Title.craft = {
     letterSpacing: "0px",
     textShadow: "none",
     textStroke: { width: 0, color: "transparent" },
+    actions: [],
     mobile: {},
   },
   related: { settings: TitleSettings },

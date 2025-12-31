@@ -163,3 +163,14 @@ export const fontsList: fontsProps[] = [
     label: "System Default",
   },
 ];
+
+
+export const SYSTEM_VARIABLES = [
+  { label: "Tên nhân viên", value: "{{user.name}}", type: "text" },
+  { label: "Số điện thoại", value: "{{user.phone}}", type: "phone" },
+  { label: "Zalo Link", value: "{{user.zalo}}", type: "url" },
+  { label: "Facebook Link", value: "{{user.facebook}}", type: "url" },
+  { label: "Email", value: "{{user.email}}", type: "email" },
+  { label: "Avatar", value: "{{user.avatar}}", type: "image" },
+  { label: "Tên dự án", value: "{{project.name}}", type: "text" },
+];

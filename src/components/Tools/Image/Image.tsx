@@ -1,8 +1,9 @@
-import { useNode } from "@craftjs/core";
+import { useNode, useEditor } from "@craftjs/core";
 
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { ImageSettings } from "./ImageSetting";
 import { useDevice } from "../../../contexts/DeviceContext";
+import { useActionHandler } from "../../../hooks/useActionHandler";
 
 export const Image = (props: any) => {
   const { device } = useDevice();
@@ -27,14 +28,31 @@ export const Image = (props: any) => {
     borderWidth,
     borderStyle,
     borderColor,
+    actions,
   } = activeProps;
 
   const {
+    id,
     connectors: { connect, drag },
     actions: { setProp },
   } = useNode();
 
   useDropAutoPosition(isNew);
+
+  const { enabled, actions: editorActions } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const mode = enabled ? "edit" : "preview";
+  const onSelect = () => {
+    if (enabled) editorActions.selectNode(id);
+  };
+
+  const { style: actionStyle, ...events } = useActionHandler(
+    actions || [],
+    mode,
+    onSelect
+  );
 
   return (
     <div
@@ -43,7 +61,11 @@ export const Image = (props: any) => {
       }}
       className={`${
         device === "mobile" ? "relative" : "absolute"
-      } inline-block cursor-move`}
+      } inline-block cursor-move ${
+        enabled
+          ? "hover:border-blue-500 hover:border-dashed border border-transparent"
+          : ""
+      }`}
       id={elementId || undefined}
       style={{
         top:
@@ -57,7 +79,9 @@ export const Image = (props: any) => {
         width,
         height,
         zIndex: zIndex || 10,
+        ...actionStyle,
       }}
+      {...events}
     >
       {src ? (
         <img

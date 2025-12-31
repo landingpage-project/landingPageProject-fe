@@ -9,6 +9,7 @@ import {
   TextAlignSetting,
   LayerSettings,
   VerticalAlignSetting,
+  ActionsSetting,
   SettingsTabWrapper,
   SettingsSection,
 } from "../../Settings/Controls";
@@ -25,12 +26,12 @@ export const TitleSettings = () => {
   const {
     actions: { setProp },
     level,
-    href,
     text,
+    elementActions,
   } = useNode((node) => ({
     level: node.data.props.level,
-    href: node.data.props.href,
     text: node.data.props.text,
+    elementActions: node.data.props.actions,
   }));
 
   // Responsive props
@@ -106,14 +107,6 @@ export const TitleSettings = () => {
         type="textarea"
         rows={3}
         onChange={(val) => setProp((props: any) => (props.text = val))}
-      />
-
-      {/* Link URL */}
-      <InputSetting
-        label="Link URL"
-        value={href || ""}
-        placeholder="https://example.com"
-        onChange={(val) => setProp((props: any) => (props.href = val))}
       />
 
       {/* HTML Tag (H1-H6, important for SEO) */}
@@ -258,12 +251,18 @@ export const TitleSettings = () => {
       </SettingsSection>
     </div>
   );
-  
+
   // ADVANCED TAB
   const advancedTab = (
     <div className="space-y-5">
       {/* Z-Index / ID / Classes */}
       <LayerSettings zIndex={zIndex} />
+
+      {/* Actions */}
+      <ActionsSetting
+        value={elementActions}
+        onChange={(val) => setProp((props: any) => (props.actions = val))}
+      />
     </div>
   );
 
