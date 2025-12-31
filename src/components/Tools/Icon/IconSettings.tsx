@@ -92,11 +92,6 @@ export const IconSettings = () => {
           setProp((props: any) => (props.textAlign = val))
         }
       />
-
-      <ActionsSetting
-        value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
-      />
     </div>
   );
 
@@ -239,9 +234,15 @@ export const IconSettings = () => {
 
       {/* Z-Index / ID / Classes */}
       <LayerSettings zIndex={zIndex} />
+
+      {/* Actions */}
+      <ActionsSetting
+        value={elementActions}
+        onChange={(val) => setProp((props: any) => (props.actions = val))}
+      />
     </div>
   );
-  
+
   return (
     <SettingsTabWrapper
       content={contentTab}

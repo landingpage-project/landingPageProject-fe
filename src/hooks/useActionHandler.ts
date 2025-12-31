@@ -1,11 +1,15 @@
 import type React from "react";
 import { executeAction, type Action } from "../utils/actionExecutor";
+import { useData } from "../contexts/DataContext";
 
 export const useActionHandler = (
   actions: Action[],
   mode: "edit" | "preview",
   onSelect?: () => void
 ) => {
+  // lấy data từ context
+  const { userData } = useData();
+
   const handleEvent = (e: React.SyntheticEvent, eventType: string) => {
     // logic cho chế độ edit
     if (mode === "edit") {
@@ -20,7 +24,7 @@ export const useActionHandler = (
     }
     const relevantActions = actions.filter((a) => a.event === eventType);
     relevantActions.forEach((action) => {
-      executeAction(action);
+      executeAction(action, userData);
     });
   };
   return {

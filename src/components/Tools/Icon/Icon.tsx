@@ -1,8 +1,9 @@
-import { useNode } from "@craftjs/core";
+import { useNode, useEditor } from "@craftjs/core";
 import * as Icons from "lucide-react";
 
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { IconSettings } from "./IconSettings";
+import { useActionHandler } from "../../../hooks/useActionHandler";
 
 export const Icon = ({
   isNew = false,
@@ -23,12 +24,29 @@ export const Icon = ({
   elementId,
   zIndex,
   textAlign,
+  actions,
 }: any) => {
   const {
+    id,
     connectors: { connect, drag },
   } = useNode();
   useDropAutoPosition(isNew);
   const IconComponent = (Icons as any)[iconName] || Icons.Star;
+
+  const { enabled, actions: editorActions } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const mode = enabled ? "edit" : "preview";
+  const onSelect = () => {
+    if (enabled) editorActions.selectNode(id);
+  };
+
+  const { style: actionStyle, ...events } = useActionHandler(
+    actions || [],
+    mode,
+    onSelect
+  );
 
   // Calculate styles based on view mode
   const getContainerStyle = () => {
@@ -46,6 +64,7 @@ export const Icon = ({
           : textAlign === "right"
           ? "flex-end"
           : "center", // Handle alignment
+      ...actionStyle, // Merge cursor style
     };
 
     if (viewMode === "stacked") {
@@ -95,8 +114,13 @@ export const Icon = ({
         if (ref) connect(drag(ref));
       }}
       id={elementId || undefined}
-      className="inline-flex items-center cursor-move absolute" // Removed justify-center
+      className={`inline-flex items-center cursor-move absolute ${
+        enabled
+          ? "hover:border-blue-500 hover:border-dashed border border-transparent"
+          : ""
+      }`}
       style={getContainerStyle()}
+      {...events}
     >
       <IconComponent
         size={size}

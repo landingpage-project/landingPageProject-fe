@@ -27,7 +27,7 @@ import type {
   ActionType,
   EventType,
 } from "../../../utils/actionExecutor";
-import { InputSetting } from "../Controls/InputSetting";
+import { VariableInputSetting } from "../Controls/VariableInputSetting";
 import { getActionIcon } from "../../../helper/getActionIcon";
 
 const { Text } = Typography;
@@ -360,59 +360,58 @@ export const ActionsSetting = ({
             </div>
 
             <div>
-              <Text className="text-xs text-gray-500 block mb-1">
-                {formData.actionType === "navigate" && "URL"}
-                {formData.actionType === "scroll" && "Section ID"}
-                {formData.actionType === "openModal" && "Modal ID"}
-                {formData.actionType === "custom" && "JavaScript Code"}
-              </Text>
               {formData.actionType !== "closeModal" && (
-                <>
-                  {formData.actionType === "custom" ? (
-                    <InputSetting
-                      rows={3}
-                      placeholder="console.log('Hello World');"
-                      type="textarea"
-                      value={formData.target}
-                      onChange={(val) =>
-                        setFormData({ ...formData, target: val })
-                      }
-                    />
-                  ) : (
-                    <Input
-                      size="small"
-                      placeholder={
-                        formData.actionType === "navigate"
-                          ? "https://example.com"
-                          : formData.actionType === "scroll"
-                          ? "section-id"
-                          : "modal-id"
-                      }
-                      prefix={
-                        formData.actionType === "scroll" ||
-                        formData.actionType === "openModal" ? (
-                          <span className="text-gray-400 font-bold">#</span>
-                        ) : null
-                      }
-                      value={
-                        formData.actionType === "scroll" ||
-                        formData.actionType === "openModal"
-                          ? formData.target?.replace("#", "")
-                          : formData.target
-                      }
-                      onChange={(e) => {
-                        let val = e.target.value;
-                        if (
-                          formData.actionType === "scroll" ||
-                          formData.actionType === "openModal"
-                        ) {
-                          val = `#${val.replace("#", "")}`;
-                        }
-                        setFormData({ ...formData, target: val });
-                      }}
-                    />
-                  )}
-                </>
+                <VariableInputSetting
+                  layout="vertical"
+                  labelStyle={{
+                    fontSize: "12px",
+                    color: "#6b7280", 
+                    fontWeight: "400",
+                  }}
+                  label={
+                    formData.actionType === "navigate"
+                      ? "URL"
+                      : formData.actionType === "scroll"
+                      ? "Section ID"
+                      : formData.actionType === "openModal"
+                      ? "Modal ID"
+                      : formData.actionType === "custom"
+                      ? "JavaScript Code"
+                      : "Target"
+                  }
+                  type={formData.actionType === "custom" ? "textarea" : "text"}
+                  rows={3}
+                  placeholder={
+                    formData.actionType === "navigate"
+                      ? "https://example.com"
+                      : formData.actionType === "scroll"
+                      ? "section-id"
+                      : formData.actionType === "openModal"
+                      ? "modal-id"
+                      : "console.log('Hello World');"
+                  }
+                  prefix={
+                    formData.actionType === "scroll" ||
+                    formData.actionType === "openModal" ? (
+                      <span className="text-gray-400 font-bold">#</span>
+                    ) : null
+                  }
+                  value={
+                    formData.actionType === "scroll" ||
+                    formData.actionType === "openModal"
+                      ? formData.target?.replace("#", "")
+                      : formData.target
+                  }
+                  onChange={(val) => {
+                    if (
+                      formData.actionType === "scroll" ||
+                      formData.actionType === "openModal"
+                    ) {
+                      val = `#${val.replace("#", "")}`;
+                    }
+                    setFormData({ ...formData, target: val });
+                  }}
+                />
               )}
             </div>
 

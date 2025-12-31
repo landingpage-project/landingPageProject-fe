@@ -1,4 +1,5 @@
 import { message } from "antd";
+import { parseText } from "./textParser";
 
 export type ActionType =
   | "navigate"
@@ -19,30 +20,32 @@ export interface Action {
   delay?: number;
 }
 
-export const executeAction = (action: Action) => {
+export const executeAction = (action: Action, data?: any) => {
+  const realTarget = parseText(action.target, data);
+
   const run = () => {
     switch (action.actionType) {
       case "navigate":
         if (!action.target) return;
         if (action.openInNewTab) {
-          window.open(action.target, "_blank");
+          window.open(realTarget, "_blank");
         } else {
-          window.location.href = action.target;
+          window.location.href = realTarget;
         }
         break;
 
       case "scroll":
         if (!action.target) return;
         try {
-          const element = document.querySelector(action.target);
+          const element = document.querySelector(realTarget);
           if (element) {
             element.scrollIntoView({
               behavior: action.smoothScroll ? "smooth" : "auto",
               block: "start",
             });
           } else {
-            console.warn(`Không tìm thấy phần tử: ${action.target}`);
-            message.warning(`Không tìm thấy section: ${action.target}`);
+            console.warn(`Không tìm thấy phần tử: ${realTarget}`);
+            message.warning(`Không tìm thấy section: ${realTarget}`);
           }
         } catch (e) {
           console.error("Lỗi scroll:", e);
@@ -51,9 +54,9 @@ export const executeAction = (action: Action) => {
 
       case "openModal":
         if (!action.target) return;
-        const modalId = action.target.startsWith("#")
-          ? action.target.substring(1)
-          : action.target;
+        const modalId = realTarget.startsWith("#")
+          ? realTarget.substring(1)
+          : realTarget;
         const modalEvent = new CustomEvent("openModal", {
           detail: { modalId },
         });

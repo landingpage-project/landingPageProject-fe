@@ -1,17 +1,17 @@
-import { useNode } from "@craftjs/core";
 import { Switch } from "antd";
 import { PenTool, Sparkles, Type } from "lucide-react";
 
 import {
   ColorSetting,
   SliderSetting,
-  InputSetting,
   SelectSetting,
   TextAlignSetting,
   LayerSettings,
   VerticalAlignSetting,
+  ActionsSetting,
   SettingsTabWrapper,
   SettingsSection,
+  VariableInputSetting,
 } from "../../Settings/Controls";
 import { fontsList } from "../../../assets/data";
 import { parseUnit } from "../../../utils/textParser";
@@ -20,13 +20,16 @@ import { TextShadowSetting } from "../../Settings/Controls/TextShadowSetting";
 import { TextStrokeSetting } from "../../Settings/Controls/StrokeSetting";
 import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
 import { getFontWeightOptions } from "../../../helper/getFontWeight";
+import { useNode } from "@craftjs/core";
 
 export const TextSettings = () => {
   const {
     actions: { setProp },
     text,
+    elementActions,
   } = useNode((node) => ({
     text: node.data.props.text,
+    elementActions: node.data.props.actions,
   }));
 
   // ------ Responsive props  ----- //
@@ -87,8 +90,8 @@ export const TextSettings = () => {
   // CONTENT TAB
   const contentTab = (
     <div className="space-y-5">
-      {/* Text Editor (Textarea) */}
-      <InputSetting
+      {/* Text Editor (Textarea) with Variable Selector */}
+      <VariableInputSetting
         label="Text Content"
         value={text}
         type="textarea"
@@ -292,12 +295,18 @@ export const TextSettings = () => {
       </SettingsSection>
     </div>
   );
-  
+
   // ADVANCED TAB
   const advancedTab = (
     <div className="space-y-5">
       {/* Z-Index / ID / Classes */}
       <LayerSettings zIndex={zIndex} />
+
+      {/* Actions */}
+      <ActionsSetting
+        value={elementActions}
+        onChange={(val) => setProp((props: any) => (props.actions = val))}
+      />
     </div>
   );
 
