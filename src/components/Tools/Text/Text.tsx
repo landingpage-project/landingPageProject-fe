@@ -1,5 +1,5 @@
 import type React from "react";
-import { useNode } from "@craftjs/core";
+import { useEditor, useNode } from "@craftjs/core";
 import styled, { css } from "styled-components";
 
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
@@ -7,6 +7,9 @@ import { useFontLoader } from "../../../hooks/useFontLoader";
 import { TextSettings } from "./TextSettings";
 import ContentEditableComponent from "../../Settings/ContentEditable";
 import { useDevice } from "../../../contexts/DeviceContext";
+import { useData } from "../../../contexts/DataContext";
+import { parseText } from "../../../utils/textParser";
+import { useActionHandler } from "../../../hooks/useActionHandler";
 
 const StyledContentEditable = styled(ContentEditableComponent)<{
   $dropCap?: boolean;
@@ -38,11 +41,16 @@ const StyledContentEditable = styled(ContentEditableComponent)<{
 
 export const Text = (props: any) => {
   const { device } = useDevice();
-  const { mobile, ...rest } = props;
+  const { mobile, text, ...rest } = props; // Lấy text ra từ props luôn cho gọn
+
+  const { enabled, actions: editorActions } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const userData = useData();
+
   const activeProps =
     device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
-
-  const text = props.text;
 
   const {
     isNew = false,
@@ -68,12 +76,24 @@ export const Text = (props: any) => {
     dropCapFont,
     dropCapSize,
     dropCapSpacing,
+    actions,
   } = activeProps;
 
+  // logic hiển thị biến động
+  const displayText = enabled ? text : parseText(text, userData);
+
   const {
+    id,
     connectors: { connect, drag },
     actions: { setProp },
   } = useNode();
+  const mode = enabled ? "edit" : "preview";
+  const onSelect = () => {
+    if (enabled) editorActions.selectNode(id);
+  };
+
+  const actionHandlers = useActionHandler(actions || [], mode, onSelect);
+
   useDropAutoPosition(isNew);
   useFontLoader(fontFamily);
 
@@ -113,11 +133,12 @@ export const Text = (props: any) => {
         connect={connect}
         drag={drag}
         tagName="p"
-        html={text}
-        onChange={(e: any) =>
-          setProp((props: any) => (props.text = e.target.value))
+        html={displayText}
+        onChange={(value: string) =>
+          setProp((props: any) => (props.text = value))
         }
         id={elementId || undefined}
+        {...actionHandlers}
         style={style as React.CSSProperties}
         $dropCap={dropCap}
         $dcColor={dropCapColor || color}
@@ -157,6 +178,7 @@ Text.craft = {
     dropCapFont: "",
     dropCapSize: 48,
     dropCapSpacing: 8,
+    actions: [],
     mobile: {},
   },
   related: { settings: TextSettings },

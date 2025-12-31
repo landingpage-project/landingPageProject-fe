@@ -9,7 +9,6 @@ import {
   InputNumber,
   message,
   Dropdown,
-  Input,
 } from "antd";
 import type { MenuProps } from "antd";
 import {
@@ -27,7 +26,7 @@ import type {
   ActionType,
   EventType,
 } from "../../../utils/actionExecutor";
-import { InputSetting } from "../Controls/InputSetting";
+import { VariableInputSetting } from "../Controls/VariableInputSetting";
 import { getActionIcon } from "../../../helper/getActionIcon";
 
 const { Text } = Typography;
@@ -69,12 +68,21 @@ export const ActionsSetting = ({
     if (!formData.target?.trim() && formData.actionType !== "closeModal") {
       return "Target is required";
     }
+    const target = formData.target || "";
+
+    const isVariable = target.includes("{") || target.includes("}");
+
+    if (isVariable) {
+      return null; // cho qua không check url
+    }
 
     if (formData.actionType === "navigate") {
+      if (target.startsWith("/")) return null;
+
       try {
-        new URL(formData.target || "");
+        new URL(target);
       } catch {
-        return "Please enter a valid URL (e.g., https://example.com)";
+        return "Vui lòng nhập URL hợp lệ (https://...) hoặc dùng biến {{...}}";
       }
     }
 
@@ -170,6 +178,10 @@ export const ActionsSetting = ({
       openModal: "Open Modal",
       closeModal: "Close Modal",
       custom: "Custom",
+      call: "Call",
+      zalo: "Call with Zalo",
+      copy: "Copy",
+      email: "Send Email",
     };
 
     if (action.actionType === "closeModal") {
@@ -347,73 +359,97 @@ export const ActionsSetting = ({
                 className="w-full"
                 value={formData.actionType}
                 onChange={(val) =>
-                  setFormData({ ...formData, actionType: val })
+                  setFormData({ ...formData, actionType: val, target: "" })
                 }
                 options={[
                   { value: "navigate", label: "Navigate to URL" },
                   { value: "scroll", label: "Scroll to Section" },
                   { value: "openModal", label: "Open Modal" },
                   { value: "closeModal", label: "Close Modal" },
+                  { value: "call", label: "Call" },
+                  { value: "zalo", label: "Call with Zalo" },
+                  { value: "copy", label: "Copy" },
+                  { value: "email", label: "Send Email" },
                   { value: "custom", label: "Custom JavaScript" },
                 ]}
               />
             </div>
 
             <div>
-              <Text className="text-xs text-gray-500 block mb-1">
-                {formData.actionType === "navigate" && "URL"}
-                {formData.actionType === "scroll" && "Section ID"}
-                {formData.actionType === "openModal" && "Modal ID"}
-                {formData.actionType === "custom" && "JavaScript Code"}
-              </Text>
-              {formData.actionType !== "closeModal" && (
-                <>
-                  {formData.actionType === "custom" ? (
-                    <InputSetting
-                      rows={3}
-                      placeholder="console.log('Hello World');"
-                      type="textarea"
-                      value={formData.target}
-                      onChange={(val) =>
-                        setFormData({ ...formData, target: val })
-                      }
-                    />
-                  ) : (
-                    <Input
-                      size="small"
-                      placeholder={
-                        formData.actionType === "navigate"
-                          ? "https://example.com"
-                          : formData.actionType === "scroll"
-                          ? "section-id"
-                          : "modal-id"
-                      }
-                      prefix={
-                        formData.actionType === "scroll" ||
-                        formData.actionType === "openModal" ? (
-                          <span className="text-gray-400 font-bold">#</span>
-                        ) : null
-                      }
-                      value={
-                        formData.actionType === "scroll" ||
-                        formData.actionType === "openModal"
-                          ? formData.target?.replace("#", "")
-                          : formData.target
-                      }
-                      onChange={(e) => {
-                        let val = e.target.value;
-                        if (
-                          formData.actionType === "scroll" ||
-                          formData.actionType === "openModal"
-                        ) {
-                          val = `#${val.replace("#", "")}`;
-                        }
-                        setFormData({ ...formData, target: val });
-                      }}
-                    />
-                  )}
-                </>
-              )}
+              <VariableInputSetting
+                layout="vertical"
+                label={
+                  formData.actionType === "navigate"
+                    ? "URL"
+                    : formData.actionType === "scroll"
+                    ? "Section ID"
+                    : formData.actionType === "openModal"
+                    ? "Modal ID"
+                    : formData.actionType === "call"
+                    ? "Phone Number"
+                    : formData.actionType === "zalo"
+                    ? "Phone Number"
+                    : formData.actionType === "copy"
+                    ? "Text to copy"
+                    : formData.actionType === "email"
+                    ? "Email Address"
+                    : formData.actionType === "custom"
+                    ? "JavaScript Code"
+                    : "Target"
+                }
+                type={formData.actionType === "custom" ? "textarea" : "text"}
+                rows={3}
+                placeholder={
+                  formData.actionType === "navigate"
+                    ? "https://example.com"
+                    : formData.actionType === "scroll"
+                    ? "section-id"
+                    : formData.actionType === "openModal"
+                    ? "modal-id"
+                    : formData.actionType === "call"
+                    ? "123456789"
+                    : formData.actionType === "zalo"
+                    ? "123456789"
+                    : formData.actionType === "copy"
+                    ? "Text to copy"
+                    : formData.actionType === "email"
+                    ? "email@example.com"
+                    : "console.log('Hello World');"
+                }
+                prefix={
+                  formData.actionType === "scroll" ||
+                  formData.actionType === "openModal" ? (
+                    <span className="text-gray-400 font-bold">#</span>
+                  ) : formData.actionType === "call" ? (
+                    <span className="text-gray-400 font-bold">tel:</span>
+                  ) : formData.actionType === "email" ? (
+                    <span className="text-gray-400 font-bold">mailto:</span>
+                  ) : formData.actionType === "zalo" ? (
+                    <span className="text-gray-400 font-bold">https://zalo.me/</span>
+                  ) : null
+                }
+                value={
+                  formData.actionType === "scroll" ||
+                  formData.actionType === "openModal"
+                    ? formData.target?.replace("#", "")
+                    : formData.actionType === "call"
+                    ? formData.target?.replace("tel:", "")
+                    : formData.target
+                }
+                onChange={(val: string) => {
+                  let finalVal = val;
+                  if (
+                    formData.actionType === "scroll" ||
+                    formData.actionType === "openModal"
+                  ) {
+                    finalVal = `#${val.replace("#", "")}`;
+                  }
+                  if (formData.actionType === "call") {
+                    finalVal = `tel:${val.replace("tel:", "")}`;
+                  }
+                  setFormData({ ...formData, target: finalVal });
+                }}
+              />
             </div>
 
             {/* Navigate options */}

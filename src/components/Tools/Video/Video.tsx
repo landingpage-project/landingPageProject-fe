@@ -1,9 +1,10 @@
-import { useNode } from "@craftjs/core";
+import { useNode, useEditor } from "@craftjs/core";
 import { Video as VideoIcon } from "lucide-react";
 
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { useState } from "react";
 import { VideoSettings } from "./VideoSettings";
+import { useActionHandler } from "../../../hooks/useActionHandler";
 
 export const Video = ({
   isNew = false,
@@ -25,9 +26,26 @@ export const Video = ({
   actions,
 }: any) => {
   const {
+    id,
     connectors: { connect, drag },
   } = useNode();
   useDropAutoPosition(isNew);
+
+  // Layout mode check
+  const { enabled, actions: editorActions } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const mode = enabled ? "edit" : "preview";
+  const onSelect = () => {
+    if (enabled) editorActions.selectNode(id);
+  };
+
+  const { style: actionStyle, ...events } = useActionHandler(
+    actions || [],
+    mode,
+    onSelect
+  );
 
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -66,14 +84,20 @@ export const Video = ({
         if (ref) connect(drag(ref));
       }}
       id={elementId || undefined}
-      className="absolute cursor-move"
+      className={`absolute cursor-move ${
+        enabled
+          ? "hover:border-blue-500 hover:border-dashed border border-transparent"
+          : ""
+      }`}
       style={{
         top,
         left,
         width: width || "100%",
         aspectRatio: aspectRatio || "16/9",
         zIndex: zIndex || 10,
+        ...actionStyle,
       }}
+      {...events}
     >
       <div
         className="relative w-full h-full overflow-hidden"
@@ -142,7 +166,6 @@ export const Video = ({
     </div>
   );
 };
-
 
 Video.craft = {
   props: {

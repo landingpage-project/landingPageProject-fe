@@ -41,10 +41,42 @@ const MainLayout = () => {
 };
 
 function App() {
+  const mockSaleData = {
+    // thông tin khách hàng
+    user: {
+      name: "Tran Xuan Phat",
+      position: "Trưởng phòng Kinh doanh",
+      phone: "0935047403",
+      email: "phattran052004@gmail.com",
+      website: "https://www.facebook.com/phat.tran.306106",
+      avatar: "https://i.pravatar.cc/150?u=sale",
+    },
+    // thông tin về dự án
+    project: {
+      name: "Vinhomes Ocean Park 3",
+      address: "Văn Giang, Hưng Yên",
+
+      code: "VHOP3-CL-01",
+
+      virtual_tour: "https://360.vinhomes.vn/ocean-park",
+    },
+    // thông tin về thanh toán
+    payment: {
+      bank_name: "Techcombank",
+      bank_owner: "CONG TY CP VINHOMES",
+
+      account_number: "19033333333333",
+
+      transfer_content: "CK COC VHOP3-CL-01",
+    },
+  };
   return (
     <>
       <Routes>
-        <Route path="/editor/:id" element={<EditorPage />} />
+        <Route
+          path="/editor/:id"
+          element={<EditorPage userData={mockSaleData} />}
+        />
 
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
