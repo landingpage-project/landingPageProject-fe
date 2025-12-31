@@ -14,8 +14,7 @@ type VariableInputSettingProps = React.ComponentProps<typeof InputSetting> & {
 };
 
 export const VariableInputSetting = (props: VariableInputSettingProps) => {
-  const { label, value, onChange, placeholder, labelStyle, ...rest } =
-    props;
+  const { label, value, onChange, placeholder, labelStyle, ...rest } = props;
 
   const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement>(null);
 
@@ -96,6 +95,7 @@ export const VariableInputSetting = (props: VariableInputSettingProps) => {
       value={value}
       onChange={onChange}
       placeholder={placeholder}
+      ref={inputRef}
     />
   );
 };

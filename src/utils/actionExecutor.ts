@@ -6,6 +6,10 @@ export type ActionType =
   | "scroll"
   | "openModal"
   | "closeModal"
+  | "call"
+  | "zalo"
+  | "copy"
+  | "email"
   | "custom";
 export type EventType = "onClick" | "onHover" | "onDoubleClick";
 
@@ -20,13 +24,18 @@ export interface Action {
   delay?: number;
 }
 
-export const executeAction = (action: Action, data?: any) => {
-  const realTarget = parseText(action.target, data);
+export const executeAction = async (action: Action, data?: any) => {
+  const realTarget = parseText(action.target, data)?.trim();
 
-  const run = () => {
+  const run = async () => {
+    if (action.actionType !== "closeModal" && !realTarget) {
+      console.warn("Action target is empty after parsing");
+      return;
+    }
+
     switch (action.actionType) {
+      // navigate to url
       case "navigate":
-        if (!action.target) return;
         if (action.openInNewTab) {
           window.open(realTarget, "_blank");
         } else {
@@ -34,8 +43,8 @@ export const executeAction = (action: Action, data?: any) => {
         }
         break;
 
+      // scroll to section
       case "scroll":
-        if (!action.target) return;
         try {
           const element = document.querySelector(realTarget);
           if (element) {
@@ -52,8 +61,8 @@ export const executeAction = (action: Action, data?: any) => {
         }
         break;
 
+      // open modal
       case "openModal":
-        if (!action.target) return;
         const modalId = realTarget.startsWith("#")
           ? realTarget.substring(1)
           : realTarget;
@@ -63,17 +72,63 @@ export const executeAction = (action: Action, data?: any) => {
         window.dispatchEvent(modalEvent);
         break;
 
+      // close modal
       case "closeModal":
         const closeModalEvent = new CustomEvent("closeModal");
         window.dispatchEvent(closeModalEvent);
         break;
 
+      // call phone
+      case "call":
+        if (!realTarget) return;
+        const phoneNumber = realTarget.startsWith("tel:")
+          ? realTarget
+          : `tel:${realTarget}`;
+        window.location.href = phoneNumber;
+        break;
+
+      // send email
+      case "email":
+        // lấy địa chỉ email (malto:abc@gmail.com)
+        const emailTo = realTarget.replace("mailto:", "").trim();
+
+        // check mobile / desktop
+        const isMobile =
+          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+            navigator.userAgent
+          );
+
+        if (isMobile) {
+          window.location.href = `mailto:${emailTo}`;
+        } else {
+          const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${emailTo}`;
+          window.open(gmailUrl, "_blank");
+        }
+        break;
+
+      // call with zalo
+      case "zalo":
+        window.open(`https://zalo.me/${realTarget}`, "_blank");
+        break;
+
+      // copy text
+      case "copy":
+        try {
+          await navigator.clipboard.writeText(realTarget);
+          message.success("Đã sao chép: " + realTarget);
+        } catch (err) {
+          console.error("Copy failed", err);
+          message.error("Không thể sao chép");
+        }
+        break;
+
+      // custom event
       case "custom":
         try {
           // Nguy hiểm: Chỉ dùng nếu bạn tin tưởng người nhập code (Admin)
           // new Function giúp chạy string như code JS
           // eslint-disable-next-line no-new-func
-          const func = new Function(action.target);
+          const func = new Function(realTarget);
           func();
         } catch (error) {
           console.error("Lỗi chạy custom script:", error);

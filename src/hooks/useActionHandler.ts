@@ -8,7 +8,7 @@ export const useActionHandler = (
   onSelect?: () => void
 ) => {
   // lấy data từ context
-  const { userData } = useData();
+  const userData = useData();
 
   const handleEvent = (e: React.SyntheticEvent, eventType: string) => {
     // logic cho chế độ edit
