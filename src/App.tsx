@@ -42,16 +42,32 @@ const MainLayout = () => {
 
 function App() {
   const mockSaleData = {
+    // thông tin khách hàng
     user: {
-      name: "Nguyễn Văn Sale",
-      phone: "0999.888.777",
-      email: "sale.vip@bds.com",
-      zalo: "https://zalo.me/0999888777",
+      name: "Tran Xuan Phat",
+      position: "Trưởng phòng Kinh doanh",
+      phone: "0935047403",
+      email: "phattran052004@gmail.com",
+      website: "https://www.facebook.com/phat.tran.306106",
       avatar: "https://i.pravatar.cc/150?u=sale",
     },
+    // thông tin về dự án
     project: {
-      name: "Vinhomes Ocean Park",
-      code: "VHOP-01",
+      name: "Vinhomes Ocean Park 3",
+      address: "Văn Giang, Hưng Yên",
+
+      code: "VHOP3-CL-01",
+
+      virtual_tour: "https://360.vinhomes.vn/ocean-park",
+    },
+    // thông tin về thanh toán
+    payment: {
+      bank_name: "Techcombank",
+      bank_owner: "CONG TY CP VINHOMES",
+
+      account_number: "19033333333333",
+
+      transfer_content: "CK COC VHOP3-CL-01",
     },
   };
   return (

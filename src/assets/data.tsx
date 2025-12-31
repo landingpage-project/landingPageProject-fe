@@ -94,6 +94,7 @@ export type ProjectDataType = {
   conversions: number;
   revenue: string;
 };
+
 export const commonIcons = [
   { value: "Star", label: "Star" },
   { value: "Heart", label: "Heart" },
@@ -163,14 +164,70 @@ export const fontsList: fontsProps[] = [
     label: "System Default",
   },
 ];
-
-
 export const SYSTEM_VARIABLES = [
-  { label: "Tên nhân viên", value: "{{user.name}}", type: "text" },
-  { label: "Số điện thoại", value: "{{user.phone}}", type: "phone" },
-  { label: "Zalo Link", value: "{{user.zalo}}", type: "url" },
-  { label: "Facebook Link", value: "{{user.facebook}}", type: "url" },
-  { label: "Email", value: "{{user.email}}", type: "email" },
-  { label: "Avatar", value: "{{user.avatar}}", type: "image" },
-  { label: "Tên dự án", value: "{{project.name}}", type: "text" },
+  // --- NHÓM THÔNG TIN SALE (USER) ---
+  {
+    label: "Tên nhân viên",
+    value: "{{user.name}}",
+    type: "text",
+  },
+  {
+    label: "Số điện thoại (Hotline/Zalo)",
+    value: "{{user.phone}}",
+    type: "phone", // Dùng cho action Call & Zalo
+  },
+  {
+    label: "Email nhân viên",
+    value: "{{user.email}}",
+    type: "email", // Dùng cho action Email
+  },
+  {
+    label: "Website/Facebook cá nhân",
+    value: "{{user.website}}",
+    type: "url", // Dùng cho action Navigate
+  },
+  {
+    label: "Ảnh đại diện (Avatar)",
+    value: "{{user.avatar}}",
+    type: "image", // Dùng cho src của thẻ img
+  },
+
+  // --- NHÓM DỰ ÁN (PROJECT) ---
+  {
+    label: "Tên dự án",
+    value: "{{project.name}}",
+    type: "text",
+  },
+  {
+    label: "Mã dự án/Mã căn",
+    value: "{{project.code}}",
+    type: "text", // Dùng cho action Copy hoặc tiêu đề
+  },
+  {
+    label: "Link Sa bàn ảo (360)",
+    value: "{{project.virtual_tour}}",
+    type: "url", // Dùng cho action Navigate
+  },
+
+  // --- NHÓM THANH TOÁN (PAYMENT) ---
+  {
+    label: "Tên Ngân hàng",
+    value: "{{payment.bank_name}}",
+    type: "text",
+  },
+  {
+    label: "Số Tài Khoản",
+    value: "{{payment.account_number}}",
+    type: "text", // Dùng cho action Copy (Quan trọng)
+  },
+  {
+    label: "Chủ Tài Khoản",
+    value: "{{payment.bank_owner}}",
+    type: "text",
+  },
+  {
+    label: "Nội dung chuyển khoản",
+    value: "{{payment.transfer_content}}",
+    type: "text", // Dùng cho action Copy
+  },
 ];
