@@ -6,17 +6,18 @@ import { useModal } from "../../../contexts/ModalContext";
 import { ModalSettings } from "./ModalSetting";
 import { useDevice } from "../../../contexts/DeviceContext";
 
+import { resolveStyles } from "../../../utils/styleResolver";
+
 export const Modal = (props: any) => {
   const { device } = useDevice();
-  const { mobile, ...rest } = props;
-  const activeProps =
-    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
-
+  const activeProps = resolveStyles(props, device, false);
   const {
     title = "Modal Title",
     width,
     elementId,
     zIndex,
+    top,
+    left,
     background,
     borderRadius,
     borderWidth,
@@ -62,6 +63,8 @@ export const Modal = (props: any) => {
         style={{
           width: width || "700px",
           zIndex: zIndex || 10,
+          top: top || 0,
+          left: left || 0,
           backgroundColor: background || "#ffffff",
           borderRadius: radiusString,
           borderWidth: `${borderWidth || 1}px`,
@@ -173,23 +176,35 @@ export const Modal = (props: any) => {
 Modal.craft = {
   displayName: "Popup / Modal",
   props: {
-    title: "Tiêu đề Modal",
-    width: "700px",
-    background: "#fff",
-    headerBg: "#fff",
-    titleColor: "#000000",
-    fontFamily: "Inter, sans-serif",
-    fontWeight: "normal",
-    borderColor: "#e5e7eb",
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderRadius: { tl: 8, tr: 8, bl: 8, br: 8 },
-    zIndex: 1000,
-    showCloseBtn: true,
-    contentPadding: "20px",
-    overlayColor: "rgba(0,0,0,0.5)",
-    closeBtnColor: "#000000",
-    mobile: {}, // Initialize mobile prop
+    content: {
+      title: "Modal Title",
+      showCloseBtn: true,
+      actions: [],
+    },
+    layout: {
+      width: "700px",
+      height: "auto",
+      mobile: {},
+    },
+    style: {
+      default: {
+        background: "#ffffff",
+        headerBg: "#ffffff",
+        titleColor: "#000000",
+        fontFamily: "Inter, sans-serif",
+        fontWeight: "normal",
+        borderColor: "#e5e7eb",
+        borderWidth: 1,
+        borderStyle: "solid",
+        borderRadius: { tl: 8, tr: 8, bl: 8, br: 8 },
+        contentPadding: "20px",
+        overlayColor: "rgba(0,0,0,0.5)",
+        closeBtnColor: "#000000",
+        zIndex: 1000,
+      },
+      hover: {},
+      active: {},
+    },
   },
   custom: {
     displayName: "Modal",

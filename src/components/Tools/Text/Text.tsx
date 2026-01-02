@@ -10,6 +10,7 @@ import { useDevice } from "../../../contexts/DeviceContext";
 import { useData } from "../../../contexts/DataContext";
 import { parseText } from "../../../utils/textParser";
 import { useActionHandler } from "../../../hooks/useActionHandler";
+import { resolveStyles } from "../../../utils/styleResolver";
 
 const StyledContentEditable = styled(ContentEditableComponent)<{
   $dropCap?: boolean;
@@ -41,7 +42,6 @@ const StyledContentEditable = styled(ContentEditableComponent)<{
 
 export const Text = (props: any) => {
   const { device } = useDevice();
-  const { mobile, text, ...rest } = props; // Lấy text ra từ props luôn cho gọn
 
   const { enabled, actions: editorActions } = useEditor((state) => ({
     enabled: state.options.enabled,
@@ -49,10 +49,10 @@ export const Text = (props: any) => {
 
   const userData = useData();
 
-  const activeProps =
-    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
+  const activeProps = resolveStyles(props, device, false); // No hover logic needed for Text yet, or maybe add later
 
   const {
+    text,
     isNew = false,
     fontSize,
     color,
@@ -112,14 +112,8 @@ export const Text = (props: any) => {
     lineHeight,
     letterSpacing,
     textTransform,
-    top:
-      device === "mobile" && (!mobile || mobile.top === undefined)
-        ? "auto"
-        : top,
-    left:
-      device === "mobile" && (!mobile || mobile.left === undefined)
-        ? "auto"
-        : left,
+    top: top === undefined ? "auto" : top,
+    left: left === undefined ? "auto" : left,
     zIndex: zIndex || 10,
     textShadow,
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
@@ -135,7 +129,10 @@ export const Text = (props: any) => {
         tagName="p"
         html={displayText}
         onChange={(value: string) =>
-          setProp((props: any) => (props.text = value))
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.text = value;
+          })
         }
         id={elementId || undefined}
         {...actionHandlers}
@@ -158,28 +155,38 @@ export const Text = (props: any) => {
 
 Text.craft = {
   props: {
-    isNew: false,
-    text: "This is a text paragraph. You can edit this content.",
-    fontSize: "16px",
-    color: "#000000",
-    fontWeight: "Normal",
-    fontFamily: "Inter, sans-serif",
-    textAlign: "left",
-    verticalAlign: "center",
-    width: "300px",
-    height: "auto",
-    zIndex: 10,
-    textTransform: "none",
-    fontStyle: "Normal",
-    textShadow: "none",
-    textStroke: { width: 0, color: "transparent" },
-    dropCap: false,
-    dropCapColor: "",
-    dropCapFont: "",
-    dropCapSize: 48,
-    dropCapSpacing: 8,
-    actions: [],
-    mobile: {},
+    content: {
+      text: "",
+      actions: [],
+      isNew: false,
+    },
+    layout: {
+      width: "300px",
+      height: "auto",
+      mobile: {},
+    },
+    style: {
+      default: {
+        fontSize: "16px",
+        color: "#000000",
+        fontWeight: "Normal",
+        fontFamily: "Inter, sans-serif",
+        textAlign: "left",
+        verticalAlign: "center",
+        zIndex: 10,
+        textTransform: "none",
+        fontStyle: "Normal",
+        textShadow: "none",
+        textStroke: { width: 0, color: "transparent" },
+        dropCap: false,
+        dropCapColor: "",
+        dropCapFont: "",
+        dropCapSize: 48,
+        dropCapSpacing: 8,
+      },
+      hover: {},
+      active: {},
+    },
   },
   related: { settings: TextSettings },
 };

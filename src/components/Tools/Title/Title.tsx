@@ -7,17 +7,16 @@ import { useFontLoader } from "../../../hooks/useFontLoader";
 import { TitleSettings } from "./TitleSettings";
 import type React from "react";
 import { useDevice } from "../../../contexts/DeviceContext";
+import { resolveStyles } from "../../../utils/styleResolver";
 
 import { useActionHandler } from "../../../hooks/useActionHandler";
 
 export const Title = (props: any) => {
   const { device } = useDevice();
-  const { mobile, ...rest } = props;
-  const activeProps =
-    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
+
+  const activeProps = resolveStyles(props, device, false);
 
   const {
-    isNew = false,
     text,
     level,
     fontSize,
@@ -37,6 +36,7 @@ export const Title = (props: any) => {
     zIndex,
     textShadow,
     actions,
+    isNew,
   } = activeProps;
 
   const {
@@ -75,14 +75,8 @@ export const Title = (props: any) => {
     justifyContent: textAlign,
     alignItems: verticalAlign,
     margin: 0,
-    top:
-      device === "mobile" && (!mobile || mobile.top === undefined)
-        ? "auto"
-        : top,
-    left:
-      device === "mobile" && (!mobile || mobile.left === undefined)
-        ? "auto"
-        : left,
+    top: top || "auto",
+    left: left || "auto",
     zIndex: zIndex || 10,
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
     WebkitTextStrokeColor: textStroke?.color || "transparent",
@@ -100,7 +94,12 @@ export const Title = (props: any) => {
       drag={drag}
       tagName={`h${level}`}
       html={text}
-      onChange={(val) => setProp((props: any) => (props.text = val))}
+      onChange={(val) =>
+        setProp((props: any) => {
+          if (!props.content) props.content = {};
+          props.content.text = val;
+        })
+      }
       id={elementId || undefined}
       style={style as React.CSSProperties}
       className={commonClasses}
@@ -113,25 +112,34 @@ export const Title = (props: any) => {
 
 Title.craft = {
   props: {
-    isNew: false,
-    text: "Tiêu đề",
-    level: 2,
-    fontSize: "32px",
-    color: "#000000",
-    fontWeight: "Bold",
-    fontFamily: "Inter, sans-serif",
-    textDecoration: "none",
-    textAlign: "left",
-    verticalAlign: "center",
-    width: "200px",
-    height: "auto",
-    zIndex: 10,
-    lineHeight: "1.2em",
-    letterSpacing: "0px",
-    textShadow: "none",
-    textStroke: { width: 0, color: "transparent" },
-    actions: [],
-    mobile: {},
+    content: {
+      text: "Tiêu đề",
+      level: 2,
+      actions: [],
+      isNew: false,
+    },
+    layout: {
+      width: "200px",
+      height: "auto",
+      mobile: {},
+    },
+    style: {
+      default: {
+        fontSize: "32px",
+        color: "#000000",
+        fontWeight: "Bold",
+        fontFamily: "Inter, sans-serif",
+        textDecoration: "none",
+        textAlign: "left",
+        verticalAlign: "center",
+        zIndex: 10,
+        lineHeight: "1.2em",
+        letterSpacing: "0px",
+        textShadow: "none",
+        textStroke: { width: 0, color: "transparent" },
+      },
+      hover: {},
+    },
   },
   related: { settings: TitleSettings },
 };

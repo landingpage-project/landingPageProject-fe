@@ -22,20 +22,22 @@ type InputSettingProps = {
 };
 
 export const InputSetting = forwardRef(
-  ({
-    label,
-    value,
-    placeholder,
-    ref,
-    onChange,
-    type = "text",
-    rows = 3,
-    prefix,
-    suffix,
-    addonAfter,
-    disabled = false,
-    layout = "horizontal",
-  }: InputSettingProps) => {
+  (
+    {
+      label,
+      value,
+      placeholder,
+      onChange,
+      type = "text",
+      rows = 3,
+      prefix,
+      suffix,
+      addonAfter,
+      disabled = false,
+      layout = "horizontal",
+    }: InputSettingProps,
+    ref: any
+  ) => {
     return (
       <div
         className={`mb-3 ${

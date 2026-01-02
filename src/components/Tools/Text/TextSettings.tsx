@@ -28,8 +28,8 @@ export const TextSettings = () => {
     text,
     elementActions,
   } = useNode((node) => ({
-    text: node.data.props.text,
-    elementActions: node.data.props.actions,
+    text: node.data.props.content?.text,
+    elementActions: node.data.props.content?.actions,
   }));
 
   // ------ Responsive props  ----- //
@@ -96,7 +96,12 @@ export const TextSettings = () => {
         value={text}
         type="textarea"
         rows={6}
-        onChange={(val) => setProp((props: any) => (props.text = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.text = val;
+          })
+        }
       />
     </div>
   );
@@ -305,7 +310,12 @@ export const TextSettings = () => {
       {/* Actions */}
       <ActionsSetting
         value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.actions = val;
+          })
+        }
       />
     </div>
   );

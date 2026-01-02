@@ -8,7 +8,7 @@ export const useDropAutoPosition = (isNew: boolean) => {
   const { id } = useNode();
   const { actions, query } = useEditor();
   const { cursorPos } = useCursor();
-  
+
   const hasPositioned = useRef(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export const useDropAutoPosition = (isNew: boolean) => {
 
       if (parentDom) {
         const parentRect = parentDom.getBoundingClientRect();
-        
+
         // 1. Tính tọa độ thô từ chuột (Raw Position)
         let newLeft = cursorPos.current.x - parentRect.left;
         let newTop = cursorPos.current.y - parentRect.top;
@@ -37,7 +37,6 @@ export const useDropAutoPosition = (isNew: boolean) => {
           const siblingDom = siblingNode.dom;
 
           if (siblingDom) {
-
             const sibLeft = siblingDom.offsetLeft;
             const sibTop = siblingDom.offsetTop;
             const sibWidth = siblingDom.offsetWidth;
@@ -46,10 +45,10 @@ export const useDropAutoPosition = (isNew: boolean) => {
             const sibBottom = sibTop + sibHeight;
 
             // -- XỬ LÝ SNAP CHIỀU NGANG (X) --
-            
+
             // Hít cạnh trái vào cạnh trái (Left to Left)
             if (Math.abs(newLeft - sibLeft) < SNAP_THRESHOLD) {
-              newLeft = sibLeft; 
+              newLeft = sibLeft;
             }
             // Hít cạnh trái vào cạnh phải (Left to Right - đặt sát bên cạnh)
             else if (Math.abs(newLeft - sibRight) < SNAP_THRESHOLD) {
@@ -57,7 +56,7 @@ export const useDropAutoPosition = (isNew: boolean) => {
             }
 
             // -- XỬ LÝ SNAP CHIỀU DỌC (Y) --
-            
+
             // Hít cạnh trên vào cạnh trên (Top to Top)
             if (Math.abs(newTop - sibTop) < SNAP_THRESHOLD) {
               newTop = sibTop;
@@ -71,9 +70,21 @@ export const useDropAutoPosition = (isNew: boolean) => {
 
         // 3. Cập nhật Props với tọa độ đã được "làm tròn"
         actions.setProp(id, (props: any) => {
-          props.left = `${newLeft}px`;
-          props.top = `${newTop}px`;
-          props.isNew = false;
+          // Handle Position
+          if (props.layout && typeof props.layout === "object") {
+            props.layout.left = `${newLeft}px`;
+            props.layout.top = `${newTop}px`;
+          } else {
+            props.left = `${newLeft}px`;
+            props.top = `${newTop}px`;
+          }
+
+          // Handle isNew flag
+          if (props.content && props.content.isNew !== undefined) {
+            props.content.isNew = false;
+          } else {
+            props.isNew = false;
+          }
         });
 
         hasPositioned.current = true;

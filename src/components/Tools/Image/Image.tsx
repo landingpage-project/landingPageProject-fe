@@ -5,15 +5,18 @@ import { ImageSettings } from "./ImageSetting";
 import { useDevice } from "../../../contexts/DeviceContext";
 import { useActionHandler } from "../../../hooks/useActionHandler";
 
+import { resolveStyles } from "../../../utils/styleResolver";
+
 export const Image = (props: any) => {
   const { device } = useDevice();
-  const { mobile, ...rest } = props;
-  const activeProps =
-    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
 
-  const { src, alt, caption } = props;
+  // Use helper to resolve final styles
+  const activeProps = resolveStyles(props, device, false);
 
   const {
+    src,
+    alt,
+    caption,
     isNew = false,
     width,
     height,
@@ -68,14 +71,8 @@ export const Image = (props: any) => {
       }`}
       id={elementId || undefined}
       style={{
-        top:
-          device === "mobile" && (!mobile || mobile.top === undefined)
-            ? "auto"
-            : top,
-        left:
-          device === "mobile" && (!mobile || mobile.left === undefined)
-            ? "auto"
-            : left,
+        top: top === undefined ? "auto" : top,
+        left: left === undefined ? "auto" : left,
         width,
         height,
         zIndex: zIndex || 10,
@@ -141,22 +138,32 @@ export const Image = (props: any) => {
 
 Image.craft = {
   props: {
-    isNew: false,
-    src: "",
-    alt: "Image",
-    width: "300px",
-    height: "200px",
-    borderRadius: { tl: 0, tr: 0, bl: 0, br: 0 },
-    objectFit: "cover",
-    zIndex: 10,
-    actions: [],
-    boxShadow: "none",
-    opacity: 100,
-    caption: "", // default value
-    borderWidth: 0,
-    borderStyle: "solid",
-    borderColor: "#000000",
-    mobile: {},
+    content: {
+      src: "",
+      alt: "Image",
+      caption: "",
+      actions: [],
+      isNew: false,
+    },
+    layout: {
+      width: "300px",
+      height: "200px",
+      mobile: {},
+    },
+    style: {
+      default: {
+        borderRadius: { tl: 0, tr: 0, bl: 0, br: 0 },
+        objectFit: "cover",
+        zIndex: 10,
+        boxShadow: "none",
+        opacity: 100,
+        borderWidth: 0,
+        borderStyle: "solid",
+        borderColor: "#000000",
+      },
+      hover: {},
+      active: {},
+    },
   },
   related: { settings: ImageSettings },
 };

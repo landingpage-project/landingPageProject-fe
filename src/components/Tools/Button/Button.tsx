@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNode, useEditor } from "@craftjs/core";
 
 import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
@@ -6,15 +7,32 @@ import { useActionHandler } from "../../../hooks/useActionHandler";
 import ContentEditableComponent from "../../Settings/ContentEditable";
 import { ButtonSettings } from "./ButtonSettings";
 import { useDevice } from "../../../contexts/DeviceContext";
+import { resolveStyles } from "../../../utils/styleResolver";
 
 export const Button = (props: any) => {
   const { device } = useDevice();
-  const { mobile, ...rest } = props;
-  const activeProps =
-    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
+  console.log("Content bên trong:", props.content);
+  const {
+    id,
+    actions: { setProp },
+    connectors: { connect, drag },
+  } = useNode();
+
+  const { enabled, actions: editorActions } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
+
+  const mode = enabled ? "edit" : "preview";
+  const onSelect = () => {
+    editorActions.selectNode(id);
+  };
+
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Use helper to resolve final styles
+  const activeProps = resolveStyles(props, device, isHovered);
 
   const {
-    isNew = false,
     text,
     background,
     color,
@@ -39,22 +57,10 @@ export const Button = (props: any) => {
     gradientColor1,
     gradientColor2,
     gradientAngle,
+    isNew, // Ensure isNew is handled if present
   } = activeProps;
 
-  const {
-    id,
-    actions: { setProp },
-    connectors: { connect, drag },
-  } = useNode();
-
-  const { enabled, actions: editorActions } = useEditor((state) => ({
-    enabled: state.options.enabled,
-  }));
-
-  const mode = enabled ? "edit" : "preview";
-  const onSelect = () => {
-    editorActions.selectNode(id);
-  };
+  
   const actionHandlers = useActionHandler(actions, mode, onSelect);
 
   useDropAutoPosition(isNew);
@@ -80,14 +86,8 @@ export const Button = (props: any) => {
     alignItems: verticalAlign,
     justifyContent: textAlign,
 
-    top:
-      device === "mobile" && (!mobile || mobile.top === undefined)
-        ? "auto"
-        : top,
-    left:
-      device === "mobile" && (!mobile || mobile.left === undefined)
-        ? "auto"
-        : left,
+    top: top === undefined ? "auto" : top,
+    left: left === undefined ? "auto" : left,
     boxShadow,
     zIndex: zIndex || 10,
     backgroundType,
@@ -103,9 +103,26 @@ export const Button = (props: any) => {
       tagName="p"
       className="px-6 py-2 shadow-md font-medium hover:opacity-90 inline-block"
       html={text}
-      onChange={(val) => setProp((props: any) => (props.text = val))}
+      onChange={(val) =>
+        setProp((props: any) => {
+          if (!props.content) props.content = {};
+          props.content.text = val;
+        })
+      }
       id={elementId || undefined}
       {...actionHandlers}
+      onMouseEnter={(e: any) => {
+        setIsHovered(true);
+        if (actionHandlers.onMouseEnter) {
+          actionHandlers.onMouseEnter(e);
+        }
+      }}
+      onMouseLeave={(e: any) => {
+        setIsHovered(false);
+        if (actionHandlers.onMouseLeave) {
+          actionHandlers.onMouseLeave(e);
+        }
+      }}
       style={style as React.CSSProperties}
     />
   );
@@ -113,29 +130,40 @@ export const Button = (props: any) => {
 
 Button.craft = {
   props: {
-    isNew: false,
-    text: "Click Me",
-    background: "#3b82f6",
-    color: "#ffffff",
-    fontSize: 16,
-    fontFamily: "Inter, sans-serif",
-    fontWeight: "Medium",
-    width: "130px",
-    height: "50px",
-    borderRadius: { tl: 6, tr: 6, bl: 6, br: 6 },
-    borderWidth: 0,
-    borderStyle: "solid",
-    borderColor: "#000000",
-    actions: [],
-    verticalAlign: "center",
-    textAlign: "center",
-    zIndex: 10,
-    boxShadow: "none",
-    backgroundType: "solid",
-    gradientColor1: "#3b82f6",
-    gradientColor2: "#9333ea",
-    gradientAngle: 90,
-    mobile: {},
+    content: {
+      text: "Click Me",
+      actions: [],
+      isNew: false,
+    },
+    layout: {
+      width: "130px",
+      height: "50px",
+      mobile: {},
+    },
+    style: {
+      default: {
+        background: "#3b82f6",
+        color: "#ffffff",
+        fontSize: 16,
+        fontFamily: "Inter, sans-serif",
+        fontWeight: "Medium",
+
+        borderRadius: { tl: 6, tr: 6, bl: 6, br: 6 },
+        borderWidth: 0,
+        borderStyle: "solid",
+        borderColor: "#000000",
+        verticalAlign: "center",
+        textAlign: "center",
+        zIndex: 10,
+        boxShadow: "none",
+        backgroundType: "solid",
+        gradientColor1: "#3b82f6",
+        gradientColor2: "#9333ea",
+        gradientAngle: 90,
+      },
+      hover: {},
+      active: {},
+    },
   },
   related: { settings: ButtonSettings },
 };
