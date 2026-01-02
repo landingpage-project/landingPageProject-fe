@@ -15,3 +15,5 @@ export * from "../Common/SettingsTabWrapper";
 export * from "../Common/SettingsSection";
 export * from "./SpacingControl";
 export * from "./VariableInputSetting";
+export * from "./StyleHoverSetting";
+export * from "./TransitionSetting";
