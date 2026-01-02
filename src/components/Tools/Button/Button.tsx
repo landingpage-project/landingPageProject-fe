@@ -60,7 +60,13 @@ export const Button = (props: any) => {
     isNew, // Ensure isNew is handled if present
   } = activeProps;
 
-  
+  // hover props
+  const hoverStyle = props.style?.hover || {};
+  const transitionDuration = hoverStyle.transitionDuration || "300ms";
+  const transitionDelay = hoverStyle.transitionDelay || "0ms";
+  const transitionTimingFunction =
+    hoverStyle.transitionTimingFunction || "ease";
+
   const actionHandlers = useActionHandler(actions, mode, onSelect);
 
   useDropAutoPosition(isNew);
@@ -94,6 +100,11 @@ export const Button = (props: any) => {
     gradientColor1,
     gradientColor2,
     gradientAngle,
+    transition: `${
+      enabled
+        ? `none`
+        : `all ${transitionDuration} ${transitionTimingFunction} ${transitionDelay}`
+    }`,
   };
 
   return (

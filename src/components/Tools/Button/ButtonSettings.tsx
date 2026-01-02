@@ -13,6 +13,7 @@ import {
   SettingsSection,
   RadiusSetting,
   BoxShadowSetting,
+  StyleHoverSetting,
 } from "../../Settings/Controls";
 
 import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
@@ -93,7 +94,7 @@ export const ButtonSettings = () => {
       <TextAlignSetting value={textAlign} onChange={setTextAlign} />
     </div>
   );
-  
+
   // STYLE TAB //
   const styleTab = (
     <div className="space-y-5">
@@ -210,25 +211,10 @@ export const ButtonSettings = () => {
               key: "hover",
               label: "Hover",
               children: (
-                <div className="space-y-4 pt-2">
-                  <ColorSetting
-                    label="Text Color"
-                    value={hoverStyle.color}
-                    onChange={(val) => setHoverStyle("color", val)}
-                  />
-                  <p className="text-xs text-gray-500 italic">
-                    TODO: Hover Background (Color/Gradient)
-                  </p>
-                  <p className="text-xs text-gray-500 italic">
-                    TODO: Hover Border Color
-                  </p>
-                  <p className="text-xs text-gray-500 italic">
-                    TODO: Hover Box Shadow
-                  </p>
-                  <p className="text-xs text-gray-400 mt-3">
-                    Note: CSS :hover pseudo-class cần implement riêng
-                  </p>
-                </div>
+                <StyleHoverSetting
+                  values={hoverStyle}
+                  onChange={(key, value) => setHoverStyle(key, value)}
+                />
               ),
             },
           ]}
