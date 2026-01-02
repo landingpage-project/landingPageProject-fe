@@ -541,9 +541,7 @@ export const TableSettings = () => {
   // ADVANCED TAB
   const advancedTab = (
     <div className="space-y-2">
-      <SettingsSection title="Layer" icon={<Layers size={16} />}>
-        <LayerSettings zIndex={zIndex} />
-      </SettingsSection>
+      <LayerSettings zIndex={zIndex} />
     </div>
   );
 

@@ -9,27 +9,29 @@ type ContentEditableProps = {
   drag?: any;
   tagName: string;
   html: string;
-  onChange: (value: string) => void;
   className?: string;
   style?: React.CSSProperties;
   id?: string;
+  onChange: (value: string) => void;
   // Event handlers from useActionHandler
   onClick?: (e: any) => void;
   onMouseEnter?: (e: any) => void;
   onDoubleClick?: (e: any) => void;
+  onMouseLeave?: (e: any) => void;
 };
 
 const ContentEditableComponent = ({
   connect,
   drag,
   tagName,
-  onChange,
   html,
   style,
   className,
   id,
+  onChange,
   onClick,
   onMouseEnter,
+  onMouseLeave,
   onDoubleClick: onDoubleClickAction,
 }: ContentEditableProps) => {
   const [editable, setEditable] = useState(false);
@@ -110,6 +112,12 @@ const ContentEditableComponent = ({
         // Only execute action handlers in preview mode
         if (!enabled && onMouseEnter) {
           onMouseEnter(e);
+        }
+      }}
+      onMouseLeave={(e: any) => {
+        // Only execute action handlers in preview mode
+        if (!enabled && onMouseLeave) {
+          onMouseLeave(e);
         }
       }}
       id={id || undefined}
