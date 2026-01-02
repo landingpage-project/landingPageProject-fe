@@ -1,25 +1,46 @@
-import { useNode } from "@craftjs/core";
+import { useEditor, useNode } from "@craftjs/core";
 import { ContainerSettings } from "./ContainerSettings";
 
-export const Container = ({
-  children,
-  background,
-  padding,
-  width,
-  height,
-  ...props
-}: any) => {
+import { resolveStyles } from "../../../utils/styleResolver";
+import { useDevice } from "../../../contexts/DeviceContext";
+
+export const Container = (props: any) => {
+  const { device } = useDevice();
+  const activeProps = resolveStyles(props, device, false);
+
+  const {
+    children,
+    background,
+    padding,
+    width,
+    height,
+    display,
+    flexDirection,
+    justifyContent,
+    alignItems,
+    gap,
+    ...rest
+  } = activeProps;
   const {
     connectors: { connect, drag },
   } = useNode();
+
+  const { enabled } = useEditor((state) => ({
+    enabled: state.options.enabled,
+  }));
 
   return (
     <div
       ref={(ref) => {
         if (ref) connect(drag(ref));
       }}
-      className="border border-dashed border-transparent hover:border-blue-400"
+      className={`border border-dashed border-transparent ${enabled ? "hover:border-blue-400" : ""}`}
       style={{
+        display: display || "block", // Mặc định là block nếu không set
+        flexDirection,
+        justifyContent,
+        alignItems,
+        gap,
         background,
         padding:
           typeof padding === "object"
@@ -27,9 +48,8 @@ export const Container = ({
             : `${padding}px`,
         width: width || "100%",
         height: height || "auto",
-
         position: "relative",
-        ...props.style,
+        ...rest.style,
       }}
     >
       {children}
@@ -39,10 +59,25 @@ export const Container = ({
 
 Container.craft = {
   props: {
-    background: "transparent",
-    padding: 20,
-    width: "100%",
-    height: "100px", // Mặc định là auto để co giãn theo nội dung
+    content: {},
+    layout: {
+      width: "100%",
+      height: "100px",
+      mobile: {},
+    },
+    style: {
+      default: {
+        background: "transparent",
+        padding: 20,
+        display: "block", // Mặc định là xếp dọc (block)
+        flexDirection: "row",
+        justifyContent: "flex-start",
+        alignItems: "stretch",
+        gap: 0,
+      },
+      hover: {},
+      active: {},
+    },
   },
   related: { settings: ContainerSettings },
   displayName: "Container",

@@ -36,10 +36,10 @@ export const TableSettings = () => {
     zIndex,
     actions: { setProp },
   } = useNode((node) => ({
-    data: node.data.props.data,
-    hasHeader: node.data.props.hasHeader,
-    activeCell: node.data.props.activeCell,
-    zIndex: node.data.props.zIndex,
+    data: node.data.props.content?.data,
+    hasHeader: node.data.props.content?.hasHeader,
+    activeCell: node.data.props.content?.activeCell,
+    zIndex: node.data.props.style?.default?.zIndex,
   }));
 
   const { propValue: color, setValue: setColor } = useResponsiveProp("color");
@@ -105,7 +105,10 @@ export const TableSettings = () => {
     const { row, col } = activeCell;
 
     setProp((props: any) => {
-      let cell = props.data[row][col];
+      // Ensure content.data exists
+      if (!props.content) props.content = {};
+
+      let cell = props.content.data[row][col];
 
       const contentValue = ["value", "image"];
 
@@ -126,21 +129,21 @@ export const TableSettings = () => {
   // hàm thêm hàng
   const handleAddRow = () => {
     setProp((props: any) => {
-      const cols = props.data[0].length;
+      const cols = props.content.data[0].length;
       const newRow = Array.from({ length: cols }, () => ({
         value: "New Cell",
         rowSpan: 1,
         colSpan: 1,
         visible: true,
       }));
-      props.data.push(newRow);
+      props.content.data.push(newRow);
     });
   };
 
   // hàm thêm cột
   const handleAddCol = () => {
     setProp((props: any) => {
-      props.data.forEach((row: any) => {
+      props.content.data.forEach((row: any) => {
         row.push({
           value: "New Cell",
           rowSpan: 1,
@@ -155,9 +158,9 @@ export const TableSettings = () => {
   const handleDeleteRow = () => {
     if (!activeCell) return;
     setProp((props: any) => {
-      if (props.data.length > 1) {
-        props.data.splice(activeCell.row, 1);
-        props.activeCell = null;
+      if (props.content.data.length > 1) {
+        props.content.data.splice(activeCell.row, 1);
+        props.content.activeCell = null;
       }
     });
   };
@@ -166,9 +169,9 @@ export const TableSettings = () => {
   const handleDeleteCol = () => {
     if (!activeCell) return;
     setProp((props: any) => {
-      if (props.data[0].length > 1) {
-        props.data.forEach((row: any) => row.splice(activeCell.col, 1));
-        props.activeCell = null;
+      if (props.content.data[0].length > 1) {
+        props.content.data.forEach((row: any) => row.splice(activeCell.col, 1));
+        props.content.activeCell = null;
       }
     });
   };
@@ -179,7 +182,7 @@ export const TableSettings = () => {
     const { row, col } = activeCell;
 
     setProp((props: any) => {
-      const currentRow = props.data[row];
+      const currentRow = props.content.data[row];
       const currentCell = currentRow[col];
 
       const currentSpan = currentCell.colSpan || 1;
@@ -211,13 +214,13 @@ export const TableSettings = () => {
 
     setProp((props: any) => {
       // kiểm tra xem có thể merge không
-      const currentCell = props.data[row][col];
+      const currentCell = props.content.data[row][col];
       const currentSpan = currentCell.rowSpan || 1;
 
       // index tiếp theo = index hiện tại + span
       const nextIndex = row + currentSpan;
-      if (nextIndex < props.data.length) {
-        const nextCell = props.data[nextIndex][col];
+      if (nextIndex < props.content.data.length) {
+        const nextCell = props.content.data[nextIndex][col];
 
         // logic merge xuống
         if (nextCell && nextCell.visible !== false) {
@@ -239,7 +242,7 @@ export const TableSettings = () => {
     const { row, col } = activeCell;
 
     setProp((props: any) => {
-      const currentCell = props.data[row][col];
+      const currentCell = props.content.data[row][col];
       if (currentCell.colSpan > 1 || currentCell.rowSpan > 1) {
         // logic split cell
         const originalColSpan = currentCell.colSpan || 1;
@@ -252,7 +255,7 @@ export const TableSettings = () => {
         for (let i = 0; i < originalRowSpan; i++) {
           for (let j = 0; j < originalColSpan; j++) {
             if (i === 0 && j === 0) continue;
-            const targetRow = props.data[row + i];
+            const targetRow = props.content.data[row + i];
             if (targetRow && targetRow[col + j]) {
               targetRow[col + j].visible = true;
               targetRow[col + j].colSpan = 1;
@@ -422,7 +425,9 @@ export const TableSettings = () => {
             type="checkbox"
             checked={hasHeader}
             onChange={(e) =>
-              setProp((props: any) => (props.hasHeader = e.target.checked))
+              setProp(
+                (props: any) => (props.content.hasHeader = e.target.checked)
+              )
             }
             className="toggle-checkbox"
           />
@@ -541,9 +546,7 @@ export const TableSettings = () => {
   // ADVANCED TAB
   const advancedTab = (
     <div className="space-y-2">
-      <SettingsSection title="Layer" icon={<Layers size={16} />}>
-        <LayerSettings zIndex={zIndex} />
-      </SettingsSection>
+      <LayerSettings zIndex={zIndex} />
     </div>
   );
 

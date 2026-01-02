@@ -27,33 +27,44 @@ export const ShapeSettings = () => {
     elementActions,
     actions: { setProp },
   } = useNode((node) => ({
-    shapeName: node.data.props.shapeName,
-    color: node.data.props.color,
-    imageUrl: node.data.props.imageUrl,
-    strokeColor: node.data.props.strokeColor,
-    strokeWidth: node.data.props.strokeWidth,
-    opacity: node.data.props.opacity,
-    rotation: node.data.props.rotation,
-    width: node.data.props.width,
-    height: node.data.props.height,
-    zIndex: node.data.props.zIndex,
-    elementActions: node.data.props.actions,
+    shapeName: node.data.props.content?.shapeName,
+    color: node.data.props.style?.default?.color,
+    imageUrl: node.data.props.content?.imageUrl,
+    strokeColor: node.data.props.style?.default?.strokeColor,
+    strokeWidth: node.data.props.style?.default?.strokeWidth,
+    opacity: node.data.props.style?.default?.opacity,
+    rotation: node.data.props.layout?.rotation,
+    width: node.data.props.layout?.width,
+    height: node.data.props.layout?.height,
+    zIndex: node.data.props.style?.default?.zIndex, // zIndex is sometimes in style or layout. Let's put in style.default based on Button.
+    elementActions: node.data.props.content?.actions,
   }));
 
   // CONTENT TAB
   const contentTab = (
     <div className="space-y-5">
       {/* Shape Type */}
+      {/* Shape Type */}
       <SelectSetting
         label="Shape Type"
         value={shapeName}
         options={SHAPE_OPTIONS}
-        onChange={(val) => setProp((props: any) => (props.shapeName = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.shapeName = val;
+          })
+        }
       />
       <ImageUploadSetting
         label="Fill with Image"
         value={imageUrl}
-        onChange={(val) => setProp((props: any) => (props.imageUrl = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.imageUrl = val;
+          })
+        }
       />
     </div>
   );
@@ -74,7 +85,10 @@ export const ShapeSettings = () => {
           max={500}
           defaultValue={100}
           onChange={(val) =>
-            setProp((props: any) => (props.width = `${val}px`))
+            setProp((props: any) => {
+              if (!props.layout) props.layout = {};
+              props.layout.width = `${val}px`;
+            })
           }
         />
         <SliderSetting
@@ -84,7 +98,10 @@ export const ShapeSettings = () => {
           max={500}
           defaultValue={100}
           onChange={(val) =>
-            setProp((props: any) => (props.height = `${val}px`))
+            setProp((props: any) => {
+              if (!props.layout) props.layout = {};
+              props.layout.height = `${val}px`;
+            })
           }
         />
       </SettingsSection>
@@ -98,12 +115,24 @@ export const ShapeSettings = () => {
         <ColorSetting
           label="Fill Color"
           value={color}
-          onChange={(val) => setProp((props: any) => (props.color = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.color = val;
+            })
+          }
         />
         <ColorSetting
           label="Stroke Color"
           value={strokeColor || "transparent"}
-          onChange={(val) => setProp((props: any) => (props.strokeColor = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.strokeColor = val;
+            })
+          }
         />
         <SliderSetting
           label="Stroke Width"
@@ -111,7 +140,13 @@ export const ShapeSettings = () => {
           min={0}
           max={10}
           defaultValue={0}
-          onChange={(val) => setProp((props: any) => (props.strokeWidth = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.strokeWidth = val;
+            })
+          }
         />
         <SliderSetting
           label="Opacity"
@@ -119,7 +154,13 @@ export const ShapeSettings = () => {
           min={0}
           max={100}
           defaultValue={100}
-          onChange={(val) => setProp((props: any) => (props.opacity = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.opacity = val;
+            })
+          }
         />
       </SettingsSection>
     </div>
@@ -134,7 +175,12 @@ export const ShapeSettings = () => {
       {/* Actions */}
       <ActionsSetting
         value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.actions = val;
+          })
+        }
       />
     </div>
   );

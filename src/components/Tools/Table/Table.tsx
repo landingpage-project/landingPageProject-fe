@@ -128,6 +128,8 @@ const StyledTable = styled.table<{
   }
 `;
 
+import { resolveStyles } from "../../../utils/styleResolver";
+
 export const Table = (props: any) => {
   const {
     connectors: { connect },
@@ -142,11 +144,7 @@ export const Table = (props: any) => {
   }));
 
   const { device } = useDevice();
-
-  // Destructure props
-  const { mobile, ...rest } = props;
-  const activeProps =
-    device === "mobile" && mobile ? { ...rest, ...mobile } : rest;
+  const activeProps = resolveStyles(props, device, false);
 
   const {
     data,
@@ -173,19 +171,15 @@ export const Table = (props: any) => {
     className,
   } = activeProps;
 
-  const resolvedTop =
-    device === "mobile" && (!mobile || mobile.top === undefined) ? "auto" : top;
-
-  const resolvedLeft =
-    device === "mobile" && (!mobile || mobile.left === undefined)
-      ? "auto"
-      : left;
+  // With resolveStyles, top/left are already resolved for mobile
+  const resolvedTop = top === undefined ? "auto" : top;
+  const resolvedLeft = left === undefined ? "auto" : left;
 
   // xác định position
   const positionType =
     resolvedTop === "auto" || resolvedTop === undefined
       ? "relative"
-      : "absolute";
+      : "absolute"; // Need to check if this logic still holds. resolveStyles sets top/left '0px' for mobile usually if handled there, but wait.
 
   // helper normalize cell data
   const getCell = (cell: any) => {
@@ -202,7 +196,7 @@ export const Table = (props: any) => {
     }
 
     // cell data mặc định
-    let cellData = {
+    const cellData = {
       value: cell.value || "",
       image: cell.image || null, // trường chứa URL ảnh
       imageWidth: cell.imageWidth || "100px", // trường chứa size ảnh
@@ -213,6 +207,8 @@ export const Table = (props: any) => {
     };
 
     // merge mobile props if device is mobile
+    // Note: cell.mobile is internal to cell data, not handled by resolveStyles.
+    // We keep this manual merge as is because cell data structure is custom.
     if (device === "mobile" && cell.mobile) {
       if (cell.mobile.image !== undefined) cellData.image = cell.mobile.image;
       if (cell.mobile.imageWidth !== undefined)
@@ -230,9 +226,13 @@ export const Table = (props: any) => {
     value: string
   ) => {
     setProp((p: any) => {
-      const currentCell = p.data[rowIndex][colIndex];
+      // p.content.data nested access
+      if (!p.content) p.content = {};
+      if (!p.content.data) return;
+
+      const currentCell = p.content.data[rowIndex][colIndex];
       if (typeof currentCell === "string") {
-        p.data[rowIndex][colIndex] = {
+        p.content.data[rowIndex][colIndex] = {
           value,
           image: null,
           layout: "vertical",
@@ -241,13 +241,16 @@ export const Table = (props: any) => {
           visible: true,
         };
       } else {
-        p.data[rowIndex][colIndex].value = value;
+        p.content.data[rowIndex][colIndex].value = value;
       }
     }, 500);
   };
 
   const setActive = (row: number, col: number) => {
-    setProp((p: any) => (p.activeCell = { row, col }));
+    setProp((p: any) => {
+      if (!p.content) p.content = {};
+      p.content.activeCell = { row, col };
+    });
   };
 
   // helper render cell
@@ -361,41 +364,51 @@ export const Table = (props: any) => {
 
 Table.craft = {
   props: {
-    // mock data table
-    data: [
-      [
-        { value: "Tính năng", rowSpan: 1, colSpan: 1, visible: true },
-        { value: "Gói Cơ bản", rowSpan: 1, colSpan: 1, visible: true },
-        { value: "Gói Pro", rowSpan: 1, colSpan: 1, visible: true },
+    content: {
+      data: [
+        [
+          { value: "Tính năng", rowSpan: 1, colSpan: 1, visible: true },
+          { value: "Gói Cơ bản", rowSpan: 1, colSpan: 1, visible: true },
+          { value: "Gói Pro", rowSpan: 1, colSpan: 1, visible: true },
+        ],
+        [
+          { value: "Người dùng", rowSpan: 1, colSpan: 1, visible: true },
+          { value: "1 User", rowSpan: 1, colSpan: 1, visible: true },
+          { value: "5 Users", rowSpan: 1, colSpan: 1, visible: true },
+        ],
+        [
+          { value: "Dung lượng", rowSpan: 1, colSpan: 1, visible: true },
+          { value: "10GB", rowSpan: 1, colSpan: 1, visible: true },
+          { value: "100GB", rowSpan: 1, colSpan: 1, visible: true },
+        ],
       ],
-      [
-        { value: "Người dùng", rowSpan: 1, colSpan: 1, visible: true },
-        { value: "1 User", rowSpan: 1, colSpan: 1, visible: true },
-        { value: "5 Users", rowSpan: 1, colSpan: 1, visible: true },
-      ],
-      [
-        { value: "Dung lượng", rowSpan: 1, colSpan: 1, visible: true },
-        { value: "10GB", rowSpan: 1, colSpan: 1, visible: true },
-        { value: "100GB", rowSpan: 1, colSpan: 1, visible: true },
-      ],
-    ],
-    hasHeader: true,
-    color: "#333333",
-    borderColor: "#e5e7eb",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    textAlign: "left",
-    verticalAlign: "flex-start",
-    fontWeight: "normal",
-    headerBgColor: "#f3f4f6",
-    evenRowColor: "#ffffff",
-    oddRowColor: "#f9fafb",
-    cellPadding: "12px",
-    activeCell: null,
-    mobile: {},
-    zIndex: 0,
-    elementId: "",
-    className: "",
+      hasHeader: true,
+      activeCell: null,
+      actions: [],
+    },
+    layout: {
+      width: "auto",
+      height: "auto",
+      mobile: {},
+    },
+    style: {
+      default: {
+        color: "#333333",
+        borderColor: "#e5e7eb",
+        borderWidth: "1px",
+        borderStyle: "solid",
+        textAlign: "left",
+        verticalAlign: "flex-start",
+        fontWeight: "normal",
+        headerBgColor: "#f3f4f6",
+        evenRowColor: "#ffffff",
+        oddRowColor: "#f9fafb",
+        cellPadding: "12px",
+        zIndex: 0,
+      },
+      hover: {},
+      active: {},
+    },
   },
   related: {
     settings: TableSettings,

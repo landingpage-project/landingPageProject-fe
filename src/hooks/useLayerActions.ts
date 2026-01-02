@@ -18,7 +18,10 @@ export const useLayerActions = (nodeId: string | null) => {
       .map((childId) => {
         const child = query.node(childId).get();
         // Nếu chưa set zIndex, coi như là 0
-        return child.data.props.zIndex !== undefined
+        // Check nested style.default.zIndex first, then legacy root zIndex
+        return child.data.props.style?.default?.zIndex !== undefined
+          ? child.data.props.style.default.zIndex
+          : child.data.props.zIndex !== undefined
           ? child.data.props.zIndex
           : 0;
       })
@@ -26,7 +29,10 @@ export const useLayerActions = (nodeId: string | null) => {
 
     const maxZ = zIndexes.length > 0 ? Math.max(...zIndexes) : 0;
     const minZ = zIndexes.length > 0 ? Math.min(...zIndexes) : 0;
-    const currentZ = node.data.props.zIndex || 0;
+    const currentZ =
+      node.data.props.style?.default?.zIndex !== undefined
+        ? node.data.props.style.default.zIndex
+        : node.data.props.zIndex || 0;
 
     return { maxZ, minZ, currentZ };
   }, [query, nodeId]);
@@ -36,7 +42,11 @@ export const useLayerActions = (nodeId: string | null) => {
     if (!nodeId) return;
     const { maxZ } = getSiblingZIndexes();
     actions.setProp(nodeId, (props: any) => {
-      props.zIndex = maxZ + 1;
+      if (!props.style) props.style = {};
+      if (!props.style.default) props.style.default = {};
+      props.style.default.zIndex = maxZ + 1;
+      // Cleanup legacy
+      if (props.zIndex !== undefined) delete props.zIndex;
     });
   }, [nodeId, actions, getSiblingZIndexes]);
 
@@ -47,7 +57,11 @@ export const useLayerActions = (nodeId: string | null) => {
 
     actions.setProp(nodeId, (props: any) => {
       // Logic: Lấy số nhỏ nhất trừ 1, nhưng KHÔNG được nhỏ hơn 0
-      props.zIndex = Math.max(0, minZ - 1);
+      if (!props.style) props.style = {};
+      if (!props.style.default) props.style.default = {};
+      props.style.default.zIndex = Math.max(0, minZ - 1);
+      // Cleanup legacy
+      if (props.zIndex !== undefined) delete props.zIndex;
     });
   }, [nodeId, actions, getSiblingZIndexes]);
 
@@ -55,7 +69,15 @@ export const useLayerActions = (nodeId: string | null) => {
   const moveLayerUp = useCallback(() => {
     if (!nodeId) return;
     actions.setProp(nodeId, (props: any) => {
-      props.zIndex = (props.zIndex || 0) + 1;
+      if (!props.style) props.style = {};
+      if (!props.style.default) props.style.default = {};
+      const currentZ =
+        props.style.default.zIndex !== undefined
+          ? props.style.default.zIndex
+          : props.zIndex || 0;
+      props.style.default.zIndex = currentZ + 1;
+      // Cleanup legacy
+      if (props.zIndex !== undefined) delete props.zIndex;
     });
   }, [nodeId, actions]);
 
@@ -64,7 +86,15 @@ export const useLayerActions = (nodeId: string | null) => {
     if (!nodeId) return;
     actions.setProp(nodeId, (props: any) => {
       // Giảm 1 nhưng chặn ở 0
-      props.zIndex = Math.max(0, (props.zIndex || 0) - 1);
+      if (!props.style) props.style = {};
+      if (!props.style.default) props.style.default = {};
+      const currentZ =
+        props.style.default.zIndex !== undefined
+          ? props.style.default.zIndex
+          : props.zIndex || 0;
+      props.style.default.zIndex = Math.max(0, currentZ - 1);
+      // Cleanup legacy
+      if (props.zIndex !== undefined) delete props.zIndex;
     });
   }, [nodeId, actions]);
 

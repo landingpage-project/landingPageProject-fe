@@ -6,24 +6,30 @@ import { SVGShapes, SHAPE_OPTIONS } from "../../../utils/SVGShapes";
 
 import { ShapeSettings } from "./ShapeSettings";
 import { useActionHandler } from "../../../hooks/useActionHandler";
+import { resolveStyles } from "../../../utils/styleResolver";
+import { useDevice } from "../../../contexts/DeviceContext";
 
-export const Shape = ({
-  isNew = false,
-  shapeName = "Circle",
-  color = "#e5e7eb",
-  imageUrl = "",
-  strokeColor,
-  strokeWidth,
-  opacity,
-  rotation,
-  width,
-  height,
-  top,
-  left,
-  elementId,
-  zIndex,
-  actions,
-}: any) => {
+export const Shape = (props: any) => {
+  const { device } = useDevice();
+  const activeProps = resolveStyles(props, device, false);
+
+  const {
+    isNew = false,
+    shapeName = "Circle",
+    color = "#e5e7eb",
+    imageUrl = "",
+    strokeColor,
+    strokeWidth,
+    opacity,
+    rotation,
+    width,
+    height,
+    top,
+    left,
+    elementId,
+    zIndex,
+    actions,
+  } = activeProps;
   const {
     id,
     connectors: { connect, drag },
@@ -42,7 +48,10 @@ export const Shape = ({
     const file = e.dataTransfer.files[0];
     if (file && file.type.startsWith("image/")) {
       const url = URL.createObjectURL(file);
-      setProp((props: any) => (props.imageUrl = url));
+      setProp((props: any) => {
+        if (!props.content) props.content = {};
+        props.content.imageUrl = url;
+      });
     }
   };
 
@@ -81,8 +90,8 @@ export const Shape = ({
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       style={{
-        top,
-        left,
+        top: top === undefined ? "auto" : top,
+        left: left === undefined ? "auto" : left,
         width: width,
         height: height,
         zIndex: zIndex || 10,
@@ -130,18 +139,29 @@ export const Shape = ({
 
 Shape.craft = {
   props: {
-    isNew: false,
-    shapeName: "Circle",
-    color: "#cfcfcf",
-    imageUrl: "",
-    strokeColor: "transparent",
-    strokeWidth: 0,
-    opacity: 100,
-    rotation: 0,
-    width: "100px",
-    height: "100px",
-    zIndex: 10,
-    actions: [],
+    content: {
+      shapeName: "Circle",
+      imageUrl: "",
+      actions: [],
+      isNew: false,
+    },
+    layout: {
+      width: "100px",
+      height: "100px",
+      rotation: 0,
+      mobile: {},
+    },
+    style: {
+      default: {
+        color: "#cfcfcf",
+        strokeColor: "transparent",
+        strokeWidth: 0,
+        opacity: 100,
+        zIndex: 10,
+      },
+      hover: {},
+      active: {},
+    },
   },
   related: { settings: ShapeSettings },
 };

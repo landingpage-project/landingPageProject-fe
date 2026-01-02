@@ -22,10 +22,10 @@ export const ModalSettings = () => {
   const {
     actions: { setProp },
     title,
-    showCloseBtn, // Thêm prop này
+    showCloseBtn, 
   } = useNode((node) => ({
-    title: node.data.props.title,
-    showCloseBtn: node.data.props.showCloseBtn,
+    title: node.data.props.content?.title,
+    showCloseBtn: node.data.props.content?.showCloseBtn,
   }));
 
   // 1. Size & Layout
@@ -69,7 +69,12 @@ export const ModalSettings = () => {
       <InputSetting
         label="Modal Title"
         value={title}
-        onChange={(val) => setProp((props: any) => (props.title = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.title = val;
+          })
+        }
       />
     </div>
   );
@@ -153,7 +158,10 @@ export const ModalSettings = () => {
             size="small"
             checked={showCloseBtn !== false}
             onChange={(checked) =>
-              setProp((p: any) => (p.showCloseBtn = checked))
+              setProp((p: any) => {
+                if (!p.content) p.content = {};
+                p.content.showCloseBtn = checked;
+              })
             }
           />
         </div>

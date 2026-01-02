@@ -13,6 +13,7 @@ import {
   SettingsSection,
   RadiusSetting,
   BoxShadowSetting,
+  StyleHoverSetting,
 } from "../../Settings/Controls";
 
 import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
@@ -26,10 +27,20 @@ export const ButtonSettings = () => {
     actions: { setProp },
     text,
     elementActions,
+    hoverStyle,
   } = useNode((node) => ({
-    elementActions: node.data.props.actions,
-    text: node.data.props.text,
+    elementActions: node.data.props.content?.actions || [],
+    text: node.data.props.content?.text || "",
+    hoverStyle: node.data.props.style?.hover || {},
   }));
+
+  const setHoverStyle = (key: string, value: any) => {
+    setProp((props: any) => {
+      if (!props.style) props.style = {};
+      if (!props.style.hover) props.style.hover = {};
+      props.style.hover[key] = value;
+    });
+  };
 
   // ------ Responsive props  ----- //
   const { propValue: fontSize, setValue: setFontSize } =
@@ -73,11 +84,17 @@ export const ButtonSettings = () => {
       <InputSetting
         label="Text"
         value={text}
-        onChange={(val) => setProp((props: any) => (props.text = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.text = val;
+          })
+        }
       />
       <TextAlignSetting value={textAlign} onChange={setTextAlign} />
     </div>
   );
+
   // STYLE TAB //
   const styleTab = (
     <div className="space-y-5">
@@ -194,23 +211,10 @@ export const ButtonSettings = () => {
               key: "hover",
               label: "Hover",
               children: (
-                <div className="space-y-4 pt-2">
-                  <p className="text-xs text-gray-500 italic">
-                    TODO: Hover Text Color
-                  </p>
-                  <p className="text-xs text-gray-500 italic">
-                    TODO: Hover Background (Color/Gradient)
-                  </p>
-                  <p className="text-xs text-gray-500 italic">
-                    TODO: Hover Border Color
-                  </p>
-                  <p className="text-xs text-gray-500 italic">
-                    TODO: Hover Box Shadow
-                  </p>
-                  <p className="text-xs text-gray-400 mt-3">
-                    Note: CSS :hover pseudo-class cần implement riêng
-                  </p>
-                </div>
+                <StyleHoverSetting
+                  values={hoverStyle}
+                  onChange={(key, value) => setHoverStyle(key, value)}
+                />
               ),
             },
           ]}
@@ -283,6 +287,7 @@ export const ButtonSettings = () => {
       </SettingsSection>
     </div>
   );
+
   // ADVANCED TAB
   const advancedTab = (
     <div className="space-y-5">
@@ -292,7 +297,12 @@ export const ButtonSettings = () => {
       {/* Actions */}
       <ActionsSetting
         value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.actions = val;
+          })
+        }
       />
     </div>
   );
