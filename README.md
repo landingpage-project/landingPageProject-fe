@@ -1,73 +1,114 @@
-# React + TypeScript + Vite
+# Landing Page Builder - Patient Support Program
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A powerful, modern landing page builder built with React 19, TypeScript, and Vite. This application empowers users to create responsive, high-performance landing pages using an intuitive drag-and-drop interface.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### 🎨 Visual Editor
 
-## React Compiler
+- **Drag & Drop Interface**: Built on [Craft.js](https://craft.js.org/), allowing effortless placement and reordering of components.
+- **Real-time Preview**: See changes instantly as you edit.
+- **Component Library**: Rich set of ready-to-use components including:
+  - Containers (with Flexbox support)
+  - Text & Typography
+  - Buttons (with advanced hover styling)
+  - Images & Videos
+  - Titles & Headers
+  - Tables
+  - Icons & Shapes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### ⚡ Advanced Customization
 
-## Expanding the ESLint configuration
+- **Responsive Design**: Configure unique styles for Desktop, Tablet, and Mobile views.
+- **Style Settings**:
+  - **Typography**: Font family, size, weight, line height, letter spacing.
+  - **Colors & Backgrounds**: Solid colors, gradients, images.
+  - **Borders & Radius**: Full control over border styles and corner roundness.
+  - **Effects**: Box shadows, opacity, and advanced **CSS Transitions**.
+  - **Layout**: Margin, padding, width, height, and flexbox alignment.
+- **Interactive States**: Configure specific styles for `Normal`, `Hover`, and `Active` states.
+- **Dynamic Variables**: Inject dynamic data (e.g., URL parameters, system values) into text and action fields using the `{{variableName}}` syntax.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 🛠️ Developer Experience
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Type-Safe**: Built completely with TypeScript for robust and maintainable code.
+- **Fast Build**: Powered by Vite for lightning-fast HMR and building.
+- **Modern UI**: Utilizes Ant Design for the editor interface and Tailwind CSS for styling.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🛠️ Tech Stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Core**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vitejs.dev/)
+- **UI Framework**: [Ant Design](https://ant.design/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/), [Styled Components](https://styled-components.com/)
+- **Drag & Drop**: [Craft.js](https://craft.js.org/), [React Moveable](https://daybrush.com/moveable/)
+- **Icons**: [Lucide React](https://lucide.dev/), [React Icons](https://react-icons.github.io/react-icons/)
+- **State & Utilities**: [Axios](https://axios-http.com/), [Dayjs](https://day.js.org/)
+
+## 📦 Installation
+
+1.  **Clone the repository**
+
+    ```bash
+    git clone <repository-url>
+    cd landingPageProject/client
+    ```
+
+2.  **Install dependencies**
+    ```bash
+    npm install
+    # or
+    yarn install
+    ```
+
+## 🚀 Usage
+
+### Development Server
+
+Start the development server with Hot Module Replacement (HMR):
+
+```bash
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Production Build
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Build the application for production:
+
+```bash
+npm run build
 ```
+
+### Preview Production Build
+
+Preview the built application locally:
+
+```bash
+npm run preview
+```
+
+
+## 📂 Project Structure
+
+```
+client/
+├── src/
+│   ├── assets/       # Static assets (images, fonts, global styles)
+│   ├── components/   # React components
+│   │   ├── Editor/   # Core editor components (Viewport, Toolbar, etc.)
+│   │   ├── Settings/ # Settings panels and controls
+│   │   └── Tools/    # Drag-and-drop components (Button, Text, etc.)
+│   ├── contexts/     # Global state contexts (Device, Editor state)
+│   ├── hooks/        # Custom React hooks
+│   ├── pages/        # Application pages/routes
+│   ├── utils/        # Helper functions
+│   ├── App.tsx       # Main application component
+│   └── main.tsx      # Entry point
+├── public/           # Public static files
+└── .eslintrc.js      # Linting configuration
+```
+
+## 📄 License
+
+This project is licensed under the MIT License.
