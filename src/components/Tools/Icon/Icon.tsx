@@ -5,27 +5,35 @@ import { useDropAutoPosition } from "../../../hooks/useDropAutoPosition";
 import { IconSettings } from "./IconSettings";
 import { useActionHandler } from "../../../hooks/useActionHandler";
 
-export const Icon = ({
-  isNew = false,
-  iconName,
-  viewMode = "default", // default, stacked, framed
-  shape = "circle", // circle, square
-  size,
-  primaryColor,
-  secondaryColor,
-  padding,
-  rotation,
-  radius,
-  strokeWidth,
-  width,
-  height,
-  top,
-  left,
-  elementId,
-  zIndex,
-  textAlign,
-  actions,
-}: any) => {
+import { resolveStyles } from "../../../utils/styleResolver";
+import { useDevice } from "../../../contexts/DeviceContext";
+
+export const Icon = (props: any) => {
+  const { device } = useDevice();
+  const activeProps = resolveStyles(props, device, false);
+
+  const {
+    isNew = false,
+    iconName,
+    viewMode = "default", // default, stacked, framed
+    shape = "circle", // circle, square
+    size,
+    primaryColor,
+    secondaryColor,
+    padding,
+    rotation,
+    radius,
+    strokeWidth,
+    width,
+    height,
+    top,
+    left,
+    elementId,
+    zIndex,
+    textAlign,
+    actions,
+  } = activeProps;
+
   const {
     id,
     connectors: { connect, drag },
@@ -51,8 +59,8 @@ export const Icon = ({
   // Calculate styles based on view mode
   const getContainerStyle = () => {
     const baseStyle: any = {
-      top,
-      left,
+      top: top === undefined ? "auto" : top,
+      left: left === undefined ? "auto" : left,
       width,
       height,
       padding: `${padding}px`,
@@ -134,22 +142,33 @@ export const Icon = ({
 
 Icon.craft = {
   props: {
-    isNew: false,
-    iconName: "Star",
-    viewMode: "default", // default, stacked, framed
-    shape: "circle", // circle, square
-    size: 32,
-    primaryColor: "#3b82f6",
-    secondaryColor: "#ffffff",
-    padding: 8,
-    rotation: 0,
-    radius: { tl: 8, tr: 8, bl: 8, br: 8 },
-    strokeWidth: 2,
-    width: "60px",
-    height: "60px",
-    zIndex: 10,
-    actions: [],
-    textAlign: "center",
+    content: {
+      iconName: "Star",
+      actions: [],
+      isNew: false,
+    },
+    layout: {
+      width: "60px",
+      height: "60px",
+      rotation: 0,
+      mobile: {},
+    },
+    style: {
+      default: {
+        viewMode: "default",
+        shape: "circle",
+        size: 32,
+        primaryColor: "#3b82f6",
+        secondaryColor: "#ffffff",
+        padding: 8,
+        radius: { tl: 8, tr: 8, bl: 8, br: 8 },
+        strokeWidth: 2,
+        zIndex: 10,
+        textAlign: "center",
+      },
+      hover: {},
+      active: {},
+    },
   },
   related: { settings: IconSettings },
 };

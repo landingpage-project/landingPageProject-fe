@@ -89,22 +89,22 @@ const ComponentItems = () => {
         <ComponentCard
           icon={Heading}
           label="Title"
-          component={<Title text="Tiêu đề" isNew={true} />}
+          component={<Title content={{ text: "Tiêu đề" }} isNew={true} />}
         />
         <ComponentCard
           icon={Type}
           label="Text"
-          component={<Text text="Văn bản" isNew={true} />}
+          component={<Text content={{ text: "Văn bản" }} isNew={true} />}
         />
         <ComponentCard
           icon={MousePointer2}
           label="Button"
-          component={<Button text="Nút bấm" isNew={true} />}
+          component={<Button content={{ text: "Nút bấm" }} isNew={true} />}
         />
         <ComponentCard
           icon={ImageIcon}
           label="Image"
-          component={<ImageComp isNew={true} />}
+          component={<ImageComp content={{ src: "" }} isNew={true} />}
         />
         <ComponentCard
           icon={Circle}
@@ -134,43 +134,60 @@ const ComponentItems = () => {
               <Element
                 is={Container}
                 canvas
-                padding={24}
-                width="100%"
+                style={{
+                  default: {
+                    padding: 24,
+                  },
+                }}
+                layout={{ width: "100%" }}
                 custom={{ displayName: "Modal Body" }}
               >
-                <Element is={Text} text="Nhập nội dung thông báo tại đây..." />
+                <Element
+                  is={Text}
+                  content={{ text: "Nhập nội dung thông báo tại đây..." }}
+                  style={{
+                    default: {
+                      position: "relative",
+                    },
+                  }}
+                />
               </Element>
               <Element
                 is={Container}
                 canvas
-                padding={0}
-                width="100%"
-                minHeight={60}
-                custom={{ displayName: "Modal Footer" }}
                 style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "10px",
-                  borderTop: "1px solid #eee",
-                  backgroundColor: "#fafafa",
-                  minHeight: "auto",
+                  default: {
+                    padding: 0,
+                    backgroundColor: "#fafafa",
+                    border: "0px solid #eee",
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    alignItems: "center",
+                    gap: "10px",
+                  },
                 }}
+                layout={{ width: "100%", height: "auto" }}
+                custom={{ displayName: "Modal Footer" }}
               >
                 <Element
                   is={Button}
-                  text="Hủy"
-                  variant="outline"
-                  backgroundColor="#ffffff"
-                  color="#333"
+                  content={{ text: "Hủy" }}
+                  style={{
+                    default: {
+                      fontFamily: "Inter, sans-serif",
+                      fontSize: 16,
+                      fontWeight: "Medium",
+                      variant: "outline",
+                      backgroundColor: "#ffffff",
+                      color: "#333",
+                      verticalAlign: "center",
+                      textAlign: "center",
+                      borderRadius: { tl: 4, tr: 4, bl: 4, br: 4 },
+                    },
+                  }}
                   canvas
                 />
-                <Element
-                  is={Button}
-                  text="Đồng ý"
-                  backgroundColor="#1677ff"
-                  color="#ffffff"
-                  canvas
-                />
+                <Element is={Button} content={{ text: "Đồng ý" }} canvas />
               </Element>
             </Element>
           }

@@ -29,9 +29,9 @@ export const TitleSettings = () => {
     text,
     elementActions,
   } = useNode((node) => ({
-    level: node.data.props.level,
-    text: node.data.props.text,
-    elementActions: node.data.props.actions,
+    level: node.data.props.content?.level,
+    text: node.data.props.content?.text || "",
+    elementActions: node.data.props.content?.actions || [],
   }));
 
   // Responsive props
@@ -106,7 +106,12 @@ export const TitleSettings = () => {
         value={text}
         type="textarea"
         rows={3}
-        onChange={(val) => setProp((props: any) => (props.text = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.text = val;
+          })
+        }
       />
 
       {/* HTML Tag (H1-H6, important for SEO) */}
@@ -122,7 +127,10 @@ export const TitleSettings = () => {
           { value: 6, label: "H6" },
         ]}
         onChange={(val) =>
-          setProp((props: any) => (props.level = parseInt(val)))
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.level = parseInt(val);
+          })
         }
       />
 
@@ -261,7 +269,12 @@ export const TitleSettings = () => {
       {/* Actions */}
       <ActionsSetting
         value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.actions = val;
+          })
+        }
       />
     </div>
   );

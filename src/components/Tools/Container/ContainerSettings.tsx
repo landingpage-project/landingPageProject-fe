@@ -1,4 +1,5 @@
 import { useNode } from "@craftjs/core";
+import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
 
 import {
   ColorSetting,
@@ -8,17 +9,16 @@ import {
 
 export const ContainerSettings = () => {
   const {
-    background,
-    padding,
-    width,
-    height,
     actions: { setProp },
-  } = useNode((node) => ({
-    background: node.data.props.background,
-    padding: node.data.props.padding,
-    width: node.data.props.width,
-    height: node.data.props.height,
-  }));
+  } = useNode((node) => ({}));
+
+  const { propValue: background, setValue: setBackground } =
+    useResponsiveProp("background");
+  const { propValue: padding, setValue: setPadding } =
+    useResponsiveProp("padding");
+  const { propValue: width, setValue: setWidth } = useResponsiveProp("width");
+  const { propValue: height, setValue: setHeight } =
+    useResponsiveProp("height");
 
   const paddingValue =
     typeof padding === "object"
@@ -30,7 +30,7 @@ export const ContainerSettings = () => {
       <ColorSetting
         label="Màu nền"
         value={background}
-        onChange={(val) => setProp((props: any) => (props.background = val))}
+        onChange={(val) => setBackground(val)}
       />
 
       {width !== "100%" && (
@@ -41,12 +41,12 @@ export const ContainerSettings = () => {
           <InputSetting
             label="Width"
             value={width}
-            onChange={(val) => setProp((p: any) => (p.width = val))}
+            onChange={(val) => setWidth(val)}
           />
           <InputSetting
             label="Height"
             value={height}
-            onChange={(val) => setProp((p: any) => (p.height = val))}
+            onChange={(val) => setHeight(val)}
           />
         </div>
       )}
@@ -54,7 +54,7 @@ export const ContainerSettings = () => {
       <SpacingControl
         label="Padding"
         values={paddingValue}
-        onChange={(val) => setProp((props: any) => (props.padding = val))}
+        onChange={(val) => setPadding(val)}
       />
     </div>
   );

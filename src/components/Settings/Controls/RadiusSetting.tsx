@@ -23,7 +23,7 @@ interface RadiusSettingProps {
 
 export const RadiusSetting = ({
   label,
-  values,
+  values = { tl: 0, tr: 0, bl: 0, br: 0 },
   onChange,
 }: RadiusSettingProps) => {
   const [isLinked, setIsLinked] = useState(
@@ -59,7 +59,7 @@ export const RadiusSetting = ({
     setIsLinked(newLinkState);
     // Khi bấm link, đồng bộ tất cả theo giá trị của Top-Left
     if (newLinkState) {
-      handleCommonChange(values.tl);
+      handleCommonChange(values?.tl || 0);
     }
   };
 
@@ -153,7 +153,7 @@ export const RadiusSetting = ({
           /*  LINKED  */
           <div className="mt-1">
             <SliderSetting
-              value={values.tl} 
+              value={values?.tl || 0} 
               onChange={handleCommonChange}
               min={0}
               max={100} 

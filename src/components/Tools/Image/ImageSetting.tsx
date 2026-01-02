@@ -24,10 +24,10 @@ export const ImageSettings = () => {
     caption,
     elementActions,
   } = useNode((node) => ({
-    src: node.data.props.src,
-    alt: node.data.props.alt,
-    caption: node.data.props.caption,
-    elementActions: node.data.props.actions,
+    src: node.data.props.content?.src,
+    alt: node.data.props.content?.alt,
+    caption: node.data.props.content?.caption,
+    elementActions: node.data.props.content?.actions,
   }));
 
   // ------ Responsive props  ----- //
@@ -57,27 +57,47 @@ export const ImageSettings = () => {
       <ImageUploadSetting
         label="Upload Image"
         value={src}
-        onChange={(val) => setProp((props: any) => (props.src = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.src = val;
+          })
+        }
       />
       <InputSetting
         label="Or enter URL"
         value={src}
         placeholder="https://example.com/image.jpg"
-        onChange={(val) => setProp((props: any) => (props.src = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.src = val;
+          })
+        }
       />
 
       <InputSetting
         label="Alt text"
         value={alt}
         placeholder="Image description"
-        onChange={(val) => setProp((props: any) => (props.alt = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.alt = val;
+          })
+        }
       />
 
       <InputSetting
         label="Caption"
         value={caption}
         placeholder="Image caption"
-        onChange={(val) => setProp((props: any) => (props.caption = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.caption = val;
+          })
+        }
       />
     </div>
   );
@@ -226,10 +246,21 @@ export const ImageSettings = () => {
       {/* Actions */}
       <ActionsSetting
         value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.actions = val;
+          })
+        }
       />
     </div>
   );
 
-  return <SettingsTabWrapper content={contentTab} style={styleTab} advanced={advancedTab} />;
+  return (
+    <SettingsTabWrapper
+      content={contentTab}
+      style={styleTab}
+      advanced={advancedTab}
+    />
+  );
 };

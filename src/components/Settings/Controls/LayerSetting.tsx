@@ -74,7 +74,12 @@ export const LayerSettings = ({ zIndex }: { zIndex: number }) => {
       <ZIndexSetting
         value={zIndex}
         onChange={(val: number) =>
-          setProp((props: any) => (props.zIndex = val))
+          setProp((props: any) => {
+            if (!props.style) props.style = {};
+            if (!props.style.default) props.style.default = {};
+            props.style.default.zIndex = val;
+            if (props.zIndex !== undefined) delete props.zIndex;
+          })
         }
         onBringToFront={bringToFront}
         onSendToBack={sendToBack}

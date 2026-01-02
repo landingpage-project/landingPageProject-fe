@@ -33,21 +33,21 @@ export const IconSettings = () => {
     elementActions, // Alias for actions prop
     textAlign,
   } = useNode((node) => ({
-    iconName: node.data.props.iconName,
-    viewMode: node.data.props.viewMode,
-    shape: node.data.props.shape,
-    size: node.data.props.size,
-    primaryColor: node.data.props.primaryColor,
-    secondaryColor: node.data.props.secondaryColor,
-    padding: node.data.props.padding,
-    rotation: node.data.props.rotation,
-    radius: node.data.props.radius,
-    strokeWidth: node.data.props.strokeWidth,
-    width: node.data.props.width,
-    height: node.data.props.height,
-    zIndex: node.data.props.zIndex,
-    elementActions: node.data.props.actions, // Map actions prop
-    textAlign: node.data.props.textAlign,
+    iconName: node.data.props.content?.iconName,
+    viewMode: node.data.props.style?.default?.viewMode,
+    shape: node.data.props.style?.default?.shape,
+    size: node.data.props.style?.default?.size,
+    primaryColor: node.data.props.style?.default?.primaryColor,
+    secondaryColor: node.data.props.style?.default?.secondaryColor,
+    padding: node.data.props.style?.default?.padding,
+    rotation: node.data.props.layout?.rotation,
+    radius: node.data.props.style?.default?.radius,
+    strokeWidth: node.data.props.style?.default?.strokeWidth,
+    width: node.data.props.layout?.width,
+    height: node.data.props.layout?.height,
+    zIndex: node.data.props.style?.default?.zIndex,
+    elementActions: node.data.props.content?.actions,
+    textAlign: node.data.props.style?.default?.textAlign,
   }));
 
   // CONTENT TAB
@@ -58,7 +58,12 @@ export const IconSettings = () => {
         label="Choose Icon"
         value={iconName}
         options={commonIcons}
-        onChange={(val) => setProp((props: any) => (props.iconName = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.iconName = val;
+          })
+        }
       />
 
       {/* View Mode */}
@@ -70,7 +75,13 @@ export const IconSettings = () => {
           { value: "stacked", label: "Stacked (Solid background)" },
           { value: "framed", label: "Framed (Border only)" },
         ]}
-        onChange={(val) => setProp((props: any) => (props.viewMode = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.style) props.style = {};
+            if (!props.style.default) props.style.default = {};
+            props.style.default.viewMode = val;
+          })
+        }
       />
 
       {/* Shape (for Stacked/Framed only) */}
@@ -82,14 +93,24 @@ export const IconSettings = () => {
             { value: "circle", label: "Circle" },
             { value: "square", label: "Square" },
           ]}
-          onChange={(val) => setProp((props: any) => (props.shape = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.shape = val;
+            })
+          }
         />
       )}
 
       <TextAlignSetting
         value={textAlign}
         onChange={(val: string) =>
-          setProp((props: any) => (props.textAlign = val))
+          setProp((props: any) => {
+            if (!props.style) props.style = {};
+            if (!props.style.default) props.style.default = {};
+            props.style.default.textAlign = val;
+          })
         }
       />
     </div>
@@ -114,7 +135,11 @@ export const IconSettings = () => {
           }
           value={primaryColor}
           onChange={(val) =>
-            setProp((props: any) => (props.primaryColor = val))
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.primaryColor = val;
+            })
           }
         />
 
@@ -123,7 +148,11 @@ export const IconSettings = () => {
             label="Icon Color"
             value={secondaryColor}
             onChange={(val) =>
-              setProp((props: any) => (props.secondaryColor = val))
+              setProp((props: any) => {
+                if (!props.style) props.style = {};
+                if (!props.style.default) props.style.default = {};
+                props.style.default.secondaryColor = val;
+              })
             }
           />
         )}
@@ -132,7 +161,11 @@ export const IconSettings = () => {
             label="Icon Color"
             value={primaryColor}
             onChange={(val) =>
-              setProp((props: any) => (props.primaryColor = val))
+              setProp((props: any) => {
+                if (!props.style) props.style = {};
+                if (!props.style.default) props.style.default = {};
+                props.style.default.primaryColor = val;
+              })
             }
           />
         )}
@@ -150,7 +183,13 @@ export const IconSettings = () => {
           min={16}
           max={128}
           defaultValue={32}
-          onChange={(val) => setProp((props: any) => (props.size = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.size = val;
+            })
+          }
         />
         <SliderSetting
           label="Stroke Width"
@@ -159,7 +198,13 @@ export const IconSettings = () => {
           max={4}
           step={0.5}
           defaultValue={2}
-          onChange={(val) => setProp((props: any) => (props.strokeWidth = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.strokeWidth = val;
+            })
+          }
         />
         <SliderSetting
           label="Container Width"
@@ -168,7 +213,10 @@ export const IconSettings = () => {
           max={200}
           defaultValue={60}
           onChange={(val) =>
-            setProp((props: any) => (props.width = `${val}px`))
+            setProp((props: any) => {
+              if (!props.layout) props.layout = {};
+              props.layout.width = `${val}px`;
+            })
           }
         />
         <SliderSetting
@@ -178,7 +226,10 @@ export const IconSettings = () => {
           max={200}
           defaultValue={60}
           onChange={(val) =>
-            setProp((props: any) => (props.height = `${val}px`))
+            setProp((props: any) => {
+              if (!props.layout) props.layout = {};
+              props.layout.height = `${val}px`;
+            })
           }
         />
         <SliderSetting
@@ -187,7 +238,13 @@ export const IconSettings = () => {
           min={0}
           max={50}
           defaultValue={8}
-          onChange={(val) => setProp((props: any) => (props.padding = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.padding = val;
+            })
+          }
         />
         <SliderSetting
           label="Rotation"
@@ -195,7 +252,12 @@ export const IconSettings = () => {
           min={0}
           max={360}
           defaultValue={0}
-          onChange={(val) => setProp((props: any) => (props.rotation = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.layout) props.layout = {};
+              props.layout.rotation = val;
+            })
+          }
         />
       </SettingsSection>
 
@@ -210,7 +272,13 @@ export const IconSettings = () => {
             <RadiusSetting
               label="Corner Radius"
               values={radius}
-              onChange={(val) => setProp((props: any) => (props.radius = val))}
+              onChange={(val) =>
+                setProp((props: any) => {
+                  if (!props.style) props.style = {};
+                  if (!props.style.default) props.style.default = {};
+                  props.style.default.radius = val;
+                })
+              }
             />
           </SettingsSection>
         )}
@@ -238,7 +306,12 @@ export const IconSettings = () => {
       {/* Actions */}
       <ActionsSetting
         value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.actions = val;
+          })
+        }
       />
     </div>
   );

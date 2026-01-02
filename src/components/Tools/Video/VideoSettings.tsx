@@ -7,10 +7,10 @@ import {
   LayerSettings,
   RadiusSetting,
   ActionsSetting,
-  SettingsTabWrapper,
   SettingsSection,
   SelectSetting,
   ImageUploadSetting,
+  SettingsTabWrapper,
 } from "../../Settings/Controls";
 
 export const VideoSettings = () => {
@@ -30,21 +30,21 @@ export const VideoSettings = () => {
     zIndex,
     elementActions,
   } = useNode((node) => ({
-    url: node.data.props.url,
-    aspectRatio: node.data.props.aspectRatio,
-    autoplay: node.data.props.autoplay,
-    mute: node.data.props.mute,
-    loop: node.data.props.loop,
-    controls: node.data.props.controls,
-    overlayImage: node.data.props.overlayImage,
-    width: node.data.props.width,
-    height: node.data.props.height,
-    borderRadius: node.data.props.borderRadius,
-    boxShadow: node.data.props.boxShadow,
-    zIndex: node.data.props.zIndex,
-    elementActions: node.data.props.actions,
+    url: node.data.props.content?.url,
+    aspectRatio: node.data.props.layout?.aspectRatio,
+    autoplay: node.data.props.content?.autoplay,
+    mute: node.data.props.content?.mute,
+    loop: node.data.props.content?.loop,
+    controls: node.data.props.content?.controls,
+    overlayImage: node.data.props.content?.overlayImage,
+    width: node.data.props.layout?.width,
+    height: node.data.props.layout?.height,
+    borderRadius: node.data.props.style?.default?.borderRadius,
+    boxShadow: node.data.props.style?.default?.boxShadow,
+    zIndex: node.data.props.style?.default?.zIndex,
+    elementActions: node.data.props.content?.actions,
   }));
-  
+
   // CONTENT TAB
   const contentTab = (
     <div className="space-y-5">
@@ -58,7 +58,12 @@ export const VideoSettings = () => {
         label="Video URL"
         value={url}
         placeholder="https://www.youtube.com/watch?v=..."
-        onChange={(val) => setProp((props: any) => (props.url = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.url = val;
+          })
+        }
       />
 
       {/* Video Options */}
@@ -71,7 +76,10 @@ export const VideoSettings = () => {
           <Checkbox
             checked={autoplay}
             onChange={(e) =>
-              setProp((props: any) => (props.autoplay = e.target.checked))
+              setProp((props: any) => {
+                if (!props.content) props.content = {};
+                props.content.autoplay = e.target.checked;
+              })
             }
           >
             <span className="text-xs">
@@ -82,7 +90,10 @@ export const VideoSettings = () => {
           <Checkbox
             checked={mute}
             onChange={(e) =>
-              setProp((props: any) => (props.mute = e.target.checked))
+              setProp((props: any) => {
+                if (!props.content) props.content = {};
+                props.content.mute = e.target.checked;
+              })
             }
           >
             <span className="text-xs">Mute (Tắt tiếng)</span>
@@ -91,7 +102,10 @@ export const VideoSettings = () => {
           <Checkbox
             checked={loop}
             onChange={(e) =>
-              setProp((props: any) => (props.loop = e.target.checked))
+              setProp((props: any) => {
+                if (!props.content) props.content = {};
+                props.content.loop = e.target.checked;
+              })
             }
           >
             <span className="text-xs">Loop (Lặp lại)</span>
@@ -100,7 +114,10 @@ export const VideoSettings = () => {
           <Checkbox
             checked={controls}
             onChange={(e) =>
-              setProp((props: any) => (props.controls = e.target.checked))
+              setProp((props: any) => {
+                if (!props.content) props.content = {};
+                props.content.controls = e.target.checked;
+              })
             }
           >
             <span className="text-xs">Show Player Controls</span>
@@ -124,7 +141,12 @@ export const VideoSettings = () => {
           { value: "21/9", label: "21:9 (Cinematic)" },
           { value: "9/16", label: "9:16 (Vertical)" },
         ]}
-        onChange={(val) => setProp((props: any) => (props.aspectRatio = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.layout) props.layout = {};
+            props.layout.aspectRatio = val;
+          })
+        }
       />
 
       {/* Image Overlay (Lazy Load) */}
@@ -141,7 +163,10 @@ export const VideoSettings = () => {
           label="Cover Image"
           value={overlayImage}
           onChange={(val) =>
-            setProp((props: any) => (props.overlayImage = val))
+            setProp((props: any) => {
+              if (!props.content) props.content = {};
+              props.content.overlayImage = val;
+            })
           }
         />
         <p className="text-xs text-gray-500 italic mt-2">
@@ -158,25 +183,45 @@ export const VideoSettings = () => {
         <InputSetting
           label="Width"
           value={width}
-          onChange={(val) => setProp((props: any) => (props.width = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.layout) props.layout = {};
+              props.layout.width = val;
+            })
+          }
         />
         <InputSetting
           label="Height"
           value={height}
-          onChange={(val) => setProp((props: any) => (props.height = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.layout) props.layout = {};
+              props.layout.height = val;
+            })
+          }
         />
         <RadiusSetting
           label="Border Radius"
           values={borderRadius}
           onChange={(val) =>
-            setProp((props: any) => (props.borderRadius = val))
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.borderRadius = val;
+            })
           }
         />
         <InputSetting
           label="Box Shadow"
           value={boxShadow || ""}
           placeholder="0 4px 6px rgba(0,0,0,0.1)"
-          onChange={(val) => setProp((props: any) => (props.boxShadow = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              if (!props.style) props.style = {};
+              if (!props.style.default) props.style.default = {};
+              props.style.default.boxShadow = val;
+            })
+          }
         />
       </SettingsSection>
     </div>
@@ -195,7 +240,12 @@ export const VideoSettings = () => {
       <LayerSettings zIndex={zIndex} />
       <ActionsSetting
         value={elementActions}
-        onChange={(val) => setProp((props: any) => (props.actions = val))}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.actions = val;
+          })
+        }
       />
     </div>
   );

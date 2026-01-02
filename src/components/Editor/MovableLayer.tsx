@@ -13,6 +13,16 @@ import { useAlignment } from "../../hooks/useAlignment";
 import { useDevice } from "../../contexts/DeviceContext";
 import QuickToolbar from "./QuickToolbar";
 
+const LAYOUT_KEYS = [
+  "top",
+  "left",
+  "width",
+  "height",
+  "zIndex",
+  "position",
+  "display",
+];
+
 export const MovableLayer = () => {
   // --- LẤY THÔNG TIN CÁC NODE ĐANG ĐƯỢC CHỌN ---
   const { selectedIds, actions, query, enabled } = useEditor((state) => {
@@ -126,26 +136,61 @@ export const MovableLayer = () => {
     return () => window.removeEventListener("click", captureClick, true);
   }, []);
 
-  // helper luw props theo device
-
+  // helper lưu props theo device
   const updatePropsByDevice = (props: any, data: any) => {
+    const hasLayout = props.layout !== undefined;
+
     if (device === "mobile") {
-      // Nếu chưa có object mobile thì tạo mới
-      if (!props.mobile) props.mobile = {};
-
-      // Lưu các key có trong data vào mobile
-      Object.keys(data).forEach((key) => {
-        props.mobile[key] = data[key];
-      });
-
-      if (props.mobile.position === "static" || !props.mobile.position) {
-        props.mobile.position = "absolute";
+      if (hasLayout) {
+        // structure mới layout.mobile
+        if (!props.layout.mobile) props.layout.mobile = {};
+        Object.keys(data).forEach((key) => {
+          props.layout.mobile[key] = data[key];
+        });
+        if (
+          props.layout.mobile.position === "static" ||
+          !props.layout.mobile.position
+        ) {
+          props.layout.mobile.position = "absolute";
+        }
+        if (props.mobile) {
+          delete props.mobile;
+        }
+      } else {
+        if (!props.mobile) props.mobile = {};
+        Object.keys(data).forEach((key) => {
+          props.mobile[key] = data[key];
+        });
+        if (props.mobile.position === "static" || !props.mobile.position) {
+          props.mobile.position = "absolute";
+        }
       }
     } else {
-      // Desktop: Lưu vào root
-      Object.keys(data).forEach((key) => {
-        props[key] = data[key];
-      });
+      if (hasLayout) {
+        // 1. Structure Mới: Đẩy vào props.layout
+        Object.keys(data).forEach((key) => {
+          if (LAYOUT_KEYS.includes(key)) {
+            // Nếu là top, left, width... -> Đẩy vào layout
+            props.layout[key] = data[key];
+          } else {
+            if (props.content && key === "text") {
+              props.content.text = data[key];
+            } else {
+              props[key] = data[key];
+            }
+          }
+        });
+
+        // Đảm bảo position absolute cho Desktop Drag & Drop
+        if (!props.layout.position || props.layout.position === "static") {
+          props.layout.position = "absolute";
+        }
+      } else {
+        // 2. Structure Cũ: Lưu vào root (Fallback)
+        Object.keys(data).forEach((key) => {
+          props[key] = data[key];
+        });
+      }
     }
   };
 
@@ -209,7 +254,7 @@ export const MovableLayer = () => {
         }
       });
     },
-    [actions,device]
+    [actions, device]
   );
 
   // ==> RESIZE
