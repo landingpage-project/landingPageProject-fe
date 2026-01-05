@@ -183,79 +183,79 @@ const ComponentItems = () => {
         />
       ),
     },
-    {
-      label: "Row (Flex)",
-      icon: Columns,
-      component: (
-        <Element
-          is={Container}
-          canvas
-          style={{
-            default: {
-              padding: 20,
-              width: "100%",
-              minHeight: "100px",
-              display: "flex",
-              flexDirection: "row",
-              gap: 20,
-              alignItems: "center",
-              justifyContent: "flex-start",
-              borderStyle: "dashed",
-              borderWidth: 1,
-              borderColor: "#ccc",
-            },
-          }}
-        />
-      ),
-    },
-    {
-      label: "Col (Flex)",
-      icon: Rows,
-      component: (
-        <Element
-          is={Container}
-          canvas
-          style={{
-            default: {
-              padding: 20,
-              width: "100%",
-              minHeight: "100px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 20,
-              alignItems: "flex-start",
-              justifyContent: "flex-start",
-              borderStyle: "dashed",
-              borderWidth: 1,
-              borderColor: "#ccc",
-            },
-          }}
-        />
-      ),
-    },
-    {
-      label: "Grid",
-      icon: LayoutGrid,
-      component: (
-        <Element
-          is={Container}
-          canvas
-          style={{
-            default: {
-              padding: 20,
-              width: "100%",
-              minHeight: "150px",
-              display: "grid",
-              gridTemplateColumns: "repeat(2, 1fr)",
-              gap: 20,
-              borderStyle: "dashed",
-              borderWidth: 1,
-              borderColor: "#ccc",
-            },
-          }}
-        />
-      ),
-    },
+    // {
+    //   label: "Row (Flex)",
+    //   icon: Columns,
+    //   component: (
+    //     <Element
+    //       is={Container}
+    //       canvas
+    //       style={{
+    //         default: {
+    //           padding: 20,
+    //           width: "100%",
+    //           minHeight: "100px",
+    //           display: "flex",
+    //           flexDirection: "row",
+    //           gap: 20,
+    //           alignItems: "center",
+    //           justifyContent: "flex-start",
+    //           borderStyle: "dashed",
+    //           borderWidth: 1,
+    //           borderColor: "#ccc",
+    //         },
+    //       }}
+    //     />
+    //   ),
+    // },
+    // {
+    //   label: "Col (Flex)",
+    //   icon: Rows,
+    //   component: (
+    //     <Element
+    //       is={Container}
+    //       canvas
+    //       style={{
+    //         default: {
+    //           padding: 20,
+    //           width: "100%",
+    //           minHeight: "100px",
+    //           display: "flex",
+    //           flexDirection: "column",
+    //           gap: 20,
+    //           alignItems: "flex-start",
+    //           justifyContent: "flex-start",
+    //           borderStyle: "dashed",
+    //           borderWidth: 1,
+    //           borderColor: "#ccc",
+    //         },
+    //       }}
+    //     />
+    //   ),
+    // },
+    // {
+    //   label: "Grid",
+    //   icon: LayoutGrid,
+    //   component: (
+    //     <Element
+    //       is={Container}
+    //       canvas
+    //       style={{
+    //         default: {
+    //           padding: 20,
+    //           width: "100%",
+    //           minHeight: "150px",
+    //           display: "grid",
+    //           gridTemplateColumns: "repeat(2, 1fr)",
+    //           gap: 20,
+    //           borderStyle: "dashed",
+    //           borderWidth: 1,
+    //           borderColor: "#ccc",
+    //         },
+    //       }}
+    //     />
+    //   ),
+    // },
   ];
 
   const basicItems = [
