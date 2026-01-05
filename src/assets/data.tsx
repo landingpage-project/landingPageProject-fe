@@ -9,6 +9,8 @@ import {
   Settings,
   Users,
   Tag,
+  Presentation,
+  Briefcase,
 } from "lucide-react";
 import { type ReactNode } from "react";
 
@@ -33,6 +35,16 @@ export const mainMenuItems: mainMenuItemsType[] = [
     key: "/leads",
     icon: <Users size={18} />,
     label: "Khách hàng",
+  },
+  {
+    key: "/sales/profile",
+    icon: <Briefcase size={18} />,
+    label: "Hồ sơ Sales",
+  },
+  {
+    key: "/sales/projects",
+    icon: <Presentation size={18} />,
+    label: "Dự án của tôi",
   },
   {
     key: "/resources",
