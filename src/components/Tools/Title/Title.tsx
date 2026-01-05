@@ -8,6 +8,8 @@ import { TitleSettings } from "./TitleSettings";
 import type React from "react";
 import { useDevice } from "../../../contexts/DeviceContext";
 import { resolveStyles } from "../../../utils/styleResolver";
+import { useData } from "../../../contexts/DataContext";
+import { parseText } from "../../../utils/textParser";
 
 import { useActionHandler } from "../../../hooks/useActionHandler";
 
@@ -47,6 +49,8 @@ export const Title = (props: any) => {
   useDropAutoPosition(isNew);
   useFontLoader(fontFamily);
 
+  // lấy user data từ context
+  const userData = useData();
   const { enabled, actions: editorActions } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
@@ -55,6 +59,9 @@ export const Title = (props: any) => {
   const onSelect = () => {
     if (enabled) editorActions.selectNode(id);
   };
+
+  // Logic hiển thị biến động
+  const displayText = enabled ? text : parseText(text, userData);
 
   const { style: actionStyle, ...events } = useActionHandler(
     actions || [],
@@ -93,7 +100,7 @@ export const Title = (props: any) => {
       connect={connect}
       drag={drag}
       tagName={`h${level}`}
-      html={text}
+      html={displayText}
       onChange={(val) =>
         setProp((props: any) => {
           if (!props.content) props.content = {};
