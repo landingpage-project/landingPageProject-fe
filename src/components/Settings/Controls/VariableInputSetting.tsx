@@ -16,30 +16,52 @@ type VariableInputSettingProps = React.ComponentProps<typeof InputSetting> & {
 export const VariableInputSetting = (props: VariableInputSettingProps) => {
   const { label, value, onChange, placeholder, labelStyle, ...rest } = props;
 
-  const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement>(null);
+  // focus vào input
+  const inputRef = useRef<any>(null);
+  // lưu vị trí con trỏ
+  const cursorPositionRef = useRef<number | null>(null);
+
+  // hàm lưu vị trí con trỏ
+  const saveCursorPosition = (e: any) => {
+    // e.target chính là thẻ input/textarea native
+    if (e.target && typeof e.target.selectionStart === "number") {
+      cursorPositionRef.current = e.target.selectionStart;
+    }
+  };
 
   const handleInsertVariables = (variable: string) => {
-    const input = inputRef.current;
+    const currentVal = (value as string) || "";
+    // lấy vị trí con trỏ đã lưu, nếu chưa lưu thì mặc định chèn cuối dòng (currentVal.length)
+    const insertPos =
+      cursorPositionRef.current !== null
+        ? cursorPositionRef.current
+        : currentVal.length;
 
-    if (input) {
-      const start = input.selectionStart || 0;
-      const end = input.selectionEnd || 0;
-      const currentVal = (value as string) || "";
-      const newValue =
-        currentVal.substring(0, start) + variable + currentVal.substring(end);
-      onChange?.(newValue);
+    const newValue =
+      currentVal.substring(0, insertPos) +
+      variable +
+      currentVal.substring(insertPos);
 
-      // Focus lại và chỉnh con trỏ
-      setTimeout(() => {
-        input.focus();
-        const newPos = start + variable.length;
-        input.setSelectionRange(newPos, newPos);
-      }, 0);
-    } else {
-      // Fallback nếu không bắt được ref
-      const newValue = ((value as string) || "") + variable;
-      onChange?.(newValue);
-    }
+    onChange?.(newValue);
+
+    // cập nhật lại vị trí con trỏ ảo để nếu chèn tiếp sẽ chèn sau biến vừa thêm
+    cursorPositionRef.current = insertPos + variable.length;
+
+    // focus lại input
+    setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus?.();
+        const realInput =
+          inputRef.current.input ||
+          inputRef.current.resizableTextArea?.textArea ||
+          inputRef.current;
+
+        if (realInput && realInput.setSelectionRange) {
+          const newPos = insertPos + variable.length;
+          realInput.setSelectionRange(newPos, newPos);
+        }
+      }
+    }, 0);
   };
 
   const variableContent = (
@@ -96,6 +118,10 @@ export const VariableInputSetting = (props: VariableInputSettingProps) => {
       onChange={onChange}
       placeholder={placeholder}
       ref={inputRef}
+      onBlur={saveCursorPosition}
+      onClick={saveCursorPosition}
+      onKeyUp={saveCursorPosition}
+      onSelect={saveCursorPosition}
     />
   );
 };

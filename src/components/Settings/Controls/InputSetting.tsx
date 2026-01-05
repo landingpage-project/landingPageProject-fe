@@ -9,7 +9,6 @@ type InputSettingProps = {
   value?: string;
   placeholder?: string;
   addonBefore?: string;
-  onChange: (value: string) => void;
   type?: "text" | "textarea";
   rows?: number; // Số dòng mặc định cho textarea
   prefix?: React.ReactNode; // Icon đầu
@@ -19,6 +18,12 @@ type InputSettingProps = {
   ref?: React.RefObject<any>;
   layout?: "horizontal" | "vertical";
   css?: React.CSSProperties;
+  onChange: (value: string) => void;
+  // hàm xử lý sự kiện
+  onClick?: React.MouseEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  onBlur?: React.FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  onSelect?: React.ReactEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  onKeyUp?: React.KeyboardEventHandler<HTMLInputElement | HTMLTextAreaElement>;
 };
 
 export const InputSetting = forwardRef(
@@ -35,6 +40,7 @@ export const InputSetting = forwardRef(
       addonAfter,
       disabled = false,
       layout = "horizontal",
+      ...rest
     }: InputSettingProps,
     ref: any
   ) => {
@@ -63,6 +69,7 @@ export const InputSetting = forwardRef(
               size="small"
               disabled={disabled}
               className="text-xs"
+              {...rest}
             />
           ) : (
             <Input
@@ -76,6 +83,7 @@ export const InputSetting = forwardRef(
               size="small"
               disabled={disabled}
               className="text-xs"
+              {...rest}
             />
           )}
         </div>

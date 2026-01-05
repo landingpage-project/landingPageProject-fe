@@ -4,7 +4,6 @@ import { Type, Palette, Square } from "lucide-react";
 import {
   ColorSetting,
   SliderSetting,
-  InputSetting,
   TextAlignSetting,
   LayerSettings,
   SelectSetting,
@@ -14,6 +13,7 @@ import {
   RadiusSetting,
   BoxShadowSetting,
   StyleHoverSetting,
+  VariableInputSetting,
 } from "../../Settings/Controls";
 
 import { useResponsiveProp } from "../../../hooks/useResponsiveProp";
@@ -81,8 +81,10 @@ export const ButtonSettings = () => {
   // CONTENT TAB
   const contentTab = (
     <div className="space-y-5">
-      <InputSetting
+      <VariableInputSetting
         label="Text"
+        type="text"
+        layout="vertical"
         value={text}
         onChange={(val) =>
           setProp((props: any) => {
