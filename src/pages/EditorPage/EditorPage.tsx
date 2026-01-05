@@ -1,8 +1,13 @@
+// import component from libs
 import { Editor, Frame, Element, useEditor } from "@craftjs/core";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Spin } from "antd";
 
-// Import Components
+// Import Editor Components
 import { Topbar } from "../../components/Editor/TopBar";
 import { UnifiedLeftPanel } from "../../components/Editor/UnifiedLeftPanel";
+import { DataLoading } from "../../components/Editor/DataLoading";
 
 // Import User Components (Resolver)
 import { Container } from "../../components/Tools/Container/Container";
@@ -21,13 +26,16 @@ import { Page } from "../../components/Tools/Page/Page";
 import { Modal } from "../../components/Tools/Modal/Modal";
 import { Table } from "../../components/Tools/Table/Table";
 
+// import apis
+import projectApi from "../../apis/projectApi";
+
 // import context
 import { CursorProvider } from "../../contexts/CursorContext";
 import { ModalProvider } from "../../contexts/ModalContext";
 import { DeviceProvider, useDevice } from "../../contexts/DeviceContext";
 import { DataProvider } from "../../contexts/DataContext";
 
-const EditorLayout = () => {
+const EditorLayout = ({ hasData }: { hasData: boolean }) => {
   const { enabled } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
@@ -57,11 +65,16 @@ const EditorLayout = () => {
               } ${enabled ? "min-h-[800px]" : "min-h-screen"}`}
           >
             <Frame>
-              <Element is={Page} canvas>
-                <Element is={Section} canvas></Element>
-              </Element>
+              {/* Chỉ render nội dung mặc định nếu KHÔNG CÓ dữ liệu cũ */}
+              {!hasData && (
+                <Element is={Page} canvas>
+                  <Element is={Section} canvas padding={40}>
+                    <Text text="Chào mừng! Hãy kéo thả component vào đây." />
+                  </Element>
+                </Element>
+              )}
             </Frame>
-            <MovableLayer />
+            {enabled && <MovableLayer />}
           </div>
         </div>
       </div>
@@ -73,9 +86,65 @@ interface EdiotrPageProps {
   userData?: any; // dữ liệu của sale truyền vào
   enabled?: boolean; // enable editor
   onSave?: (json: string) => void; // callback khi save
+  designData?: string | null; // dữ liệu design (optional, if passed from parent)
 }
 
-const EditorPage = ({ userData, enabled = true }: EdiotrPageProps) => {
+const EditorPage = ({
+  userData,
+  enabled = true,
+  designData: initialDesignData,
+}: EdiotrPageProps) => {
+
+  const { id } = useParams();
+
+  const [designData, setDesignData] = useState<string | null>(
+    initialDesignData || null
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(
+    !!id && !initialDesignData
+  );
+
+  useEffect(() => {
+    // Chỉ fetch nếu có ID và chưa có dữ liệu ban đầu
+    if (id && !initialDesignData) {
+      const fetchProject = async () => {
+        setIsLoading(true); // Bắt đầu load
+        try {
+          const res: any = await projectApi.getProjectDetail(id);
+          if (res.success && res.data) {
+            const svData = res.data.designData;
+
+            if (svData) {
+              const dataString =
+                typeof svData === "object" ? JSON.stringify(svData) : svData;
+              setDesignData(dataString);
+            }
+          }
+        } catch (error) {
+          console.error("Failed to fetch project detail", error);
+        } finally {
+          setIsLoading(false); // Kết thúc load dù thành công hay thất bại
+        }
+      };
+      fetchProject();
+    } else {
+      setIsLoading(false); // Không có ID hoặc đã có data thì không cần load
+    }
+  }, [id, initialDesignData]);
+
+  if (isLoading) {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-gray-50">
+        <div className="flex flex-col items-center gap-2">
+          <Spin size="large" />
+          <span className="text-gray-500 font-medium">
+            Đang tải thiết kế...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <DataProvider initialData={userData}>
       <CursorProvider>
@@ -99,7 +168,8 @@ const EditorPage = ({ userData, enabled = true }: EdiotrPageProps) => {
               }}
               onRender={RenderNode}
             >
-              <EditorLayout />
+              <DataLoading json={designData} />
+              <EditorLayout hasData={!!designData} />
             </Editor>
           </DeviceProvider>
         </ModalProvider>
