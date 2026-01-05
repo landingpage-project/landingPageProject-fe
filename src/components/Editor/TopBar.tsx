@@ -1,4 +1,5 @@
-import { Button } from "antd";
+import { Button, message } from "antd";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Monitor,
@@ -8,9 +9,11 @@ import {
   Undo,
   Redo,
   EyeOff,
+  UploadCloud,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { useEditor } from "@craftjs/core";
+import { useState } from "react";
+import projectApi from "../../apis/projectApi";
 
 type TopbarProps = {
   viewMode: "desktop" | "mobile";
@@ -19,18 +22,19 @@ type TopbarProps = {
 
 export const Topbar = ({ viewMode, setViewMode }: TopbarProps) => {
   const navigate = useNavigate();
+  // id project
+  const { id } = useParams();
+
+  // loading state
+  const [isSaving, setIsSaving] = useState(false);
+
   const { actions, query, enabled } = useEditor((state, query) => ({
     canUndo: query.history.canUndo(),
     canRedo: query.history.canRedo(),
     enabled: state.options.enabled,
   }));
 
-  
-  
   const togglePreview = () => {
-    const jsonState = query.serialize()
-  
-    console.log(JSON.parse(jsonState));
     // 1. Nếu đang chuẩn bị vào chế độ Preview -> Bỏ chọn tất cả item
     if (enabled) {
       actions.selectNode([]);
@@ -39,6 +43,31 @@ export const Topbar = ({ viewMode, setViewMode }: TopbarProps) => {
     // 2. Toggle trạng thái enabled của Craft.js
     actions.setOptions((options) => (options.enabled = !enabled));
   };
+
+  const handleSave = async (type: "draft" | "published") => {
+    setIsSaving(true);
+    try {
+      if (type === "draft") {
+        const designData = query.serialize();
+
+        const payload = {
+          designData: JSON.parse(designData),
+          status: type,
+        };
+
+        const response: any = await projectApi.updateProject(id!, payload);
+        const data = response.data;
+        console.log(data);
+        message.success("Save draft successfully");
+      }
+    } catch (error) {
+      console.log(error);
+      message.error("Failed to save draft");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <div className="h-14 bg-white border-b flex items-center justify-between px-4 shadow-sm z-50 relative">
       <div className="flex items-center gap-3">
@@ -99,9 +128,24 @@ export const Topbar = ({ viewMode, setViewMode }: TopbarProps) => {
         >
           {enabled ? "Xem trước" : "Kết thúc xem trước"}
         </Button>
-        <Button type="primary" icon={<Save size={16} />}>
-          Xuất bản
+        {/* Nút Lưu Nháp (Dùng thường xuyên) */}
+        <Button
+          type="primary"
+          icon={<Save size={16} />}
+          onClick={() => handleSave("draft")}
+          loading={isSaving}
+        >
+          Lưu nháp
         </Button>
+
+        {/* Nút Xuất bản (Dùng khi chốt đơn) */}
+        {/* <Button
+          type="primary"
+          icon={<UploadCloud size={16} />} // Đổi icon cho khác biệt
+          onClick={() => handleSave("published")}
+        >
+          Xuất bản
+        </Button> */}
       </div>
     </div>
   );

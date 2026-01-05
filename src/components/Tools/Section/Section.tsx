@@ -1,22 +1,38 @@
 import { useEditor, useNode } from "@craftjs/core";
+import { useState } from "react";
 
 import { SectionSettings } from "./SectionSetting";
+import { useDevice } from "../../../contexts/DeviceContext";
+import { resolveStyles } from "../../../utils/styleResolver";
 
-export const Section = ({
-  children,
-  background,
-  imageUrl,
-  padding,
-  height,
-  elementId,
-  zIndex,
-}: any) => {
+export const Section = (props: any) => {
+  const { device } = useDevice();
+  const [isHovered, setIsHovered] = useState(false);
+
   const {
-    connectors: { connect },
+    connectors: { connect, drag },
+    id,
   } = useNode();
+
   const { enabled } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
+
+  // Style Resolver
+  const activeProps = resolveStyles(props, device, isHovered);
+
+  const {
+    children,
+    background,
+    backgroundImage, // changed from imageUrl to be more consistent with standard css, but keeping legacy support if needed
+    padding,
+    height,
+    elementId,
+    zIndex,
+  } = activeProps;
+
+  // Backwards compatibility for imageUrl if it exists in props but not in resolved style
+  const bgImage = backgroundImage || props.imageUrl;
 
   return (
     <div className="relative">
@@ -25,12 +41,14 @@ export const Section = ({
           if (ref) connect(ref);
         }}
         id={elementId || undefined}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         className={`${
           enabled ? "border border-dashed border-primary" : ""
         } !w-full`}
         style={{
-          background: imageUrl
-            ? `url(${imageUrl}) center/cover no-repeat`
+          background: bgImage
+            ? `url(${bgImage}) center/cover no-repeat`
             : background,
           padding: `${padding}px`,
           height: height ? `${height}px` : "auto",
@@ -38,6 +56,7 @@ export const Section = ({
           overflow: "hidden",
           position: "relative",
           zIndex: zIndex || 10,
+          transition: "all 0.3s ease",
         }}
       >
         {children}
@@ -53,11 +72,20 @@ export const Section = ({
 
 Section.craft = {
   props: {
-    background: "#fff",
-    imageUrl: "",
-    padding: 20,
-    height: 400,
-    zIndex: 10,
+    content: {},
+    layout: {
+      height: 400,
+      mobile: {},
+    },
+    style: {
+      default: {
+        background: "#fff",
+        backgroundImage: "",
+        padding: 20,
+        zIndex: 10,
+      },
+      hover: {},
+    },
   },
   related: { settings: SectionSettings },
 };
