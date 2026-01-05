@@ -4,7 +4,6 @@ import { PenTool, Sparkles, Type } from "lucide-react";
 import {
   ColorSetting,
   SliderSetting,
-  InputSetting,
   SelectSetting,
   TextAlignSetting,
   LayerSettings,
@@ -12,6 +11,7 @@ import {
   ActionsSetting,
   SettingsTabWrapper,
   SettingsSection,
+  VariableInputSetting,
 } from "../../Settings/Controls";
 import { getFontWeightOptions } from "../../../helper/getFontWeight";
 // fonts
@@ -101,7 +101,7 @@ export const TitleSettings = () => {
   const contentTab = (
     <div className="space-y-5">
       {/* Title Content (Textarea) */}
-      <InputSetting
+      <VariableInputSetting
         label="Title"
         value={text}
         type="textarea"
