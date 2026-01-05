@@ -17,6 +17,11 @@ import Resources from "./pages/Resources/Resources";
 import Setting from "./pages/SettingPage/Setting";
 import Tags from "./pages/Landingpage/Tags";
 import EditorPage from "./pages/EditorPage/EditorPage"; // Import trang Editor của bạn
+// import ViewPage from "./pages/ViewPage/ViewPage"; // Import trang View
+import SalesProfile from "./pages/Sales/SalesProfile";
+import SalesProjects from "./pages/Sales/SalesProjects";
+import Login from "./pages/Auth/Login";
+import Register from "./pages/Auth/Register";
 
 const { Content } = Layout;
 
@@ -73,6 +78,8 @@ function App() {
   return (
     <>
       <Routes>
+        <Route path="/auth/login" element={<Login />} />
+        <Route path="/auth/register" element={<Register />} />
         <Route
           path="/editor/:id"
           element={<EditorPage userData={mockSaleData} />}
@@ -80,6 +87,10 @@ function App() {
 
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
+
+          {/* Sales Routes */}
+          <Route path="/sales/profile" element={<SalesProfile />} />
+          <Route path="/sales/projects" element={<SalesProjects />} />
 
           {/* Landing Pages Routes */}
           <Route
