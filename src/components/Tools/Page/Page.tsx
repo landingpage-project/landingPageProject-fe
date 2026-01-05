@@ -1,11 +1,8 @@
 import { useEditor, useNode } from "@craftjs/core";
 import { useDevice } from "../../../contexts/DeviceContext";
+import { resolveStyles } from "../../../utils/styleResolver";
 
-export const Page = ({
-  children,
-  background = "#ffffff",
-  padding = 0,
-}: any) => {
+export const Page = (props: any) => {
   const {
     connectors: { connect },
   } = useNode();
@@ -13,6 +10,10 @@ export const Page = ({
     enabled: state.options.enabled,
   }));
   const { device } = useDevice();
+
+  const activeProps = resolveStyles(props, device, false);
+
+  const { children, background, padding } = activeProps;
 
   return (
     <div
@@ -28,6 +29,7 @@ export const Page = ({
       style={{
         backgroundColor: background,
         padding: `${padding}px`,
+        transition: "all 0.3s ease",
       }}
     >
       {children}
@@ -66,8 +68,16 @@ export const Page = ({
 Page.craft = {
   displayName: "Page",
   props: {
-    background: "#ffffff",
-    padding: 0,
+    content: {},
+    layout: {
+      mobile: {},
+    },
+    style: {
+      default: {
+        background: "#ffffff",
+        padding: 0,
+      },
+    },
   },
   isCanvas: true,
   rules: {

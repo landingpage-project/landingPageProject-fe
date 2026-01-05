@@ -8,6 +8,8 @@ import ContentEditableComponent from "../../Settings/ContentEditable";
 import { ButtonSettings } from "./ButtonSettings";
 import { useDevice } from "../../../contexts/DeviceContext";
 import { resolveStyles } from "../../../utils/styleResolver";
+import { useData } from "../../../contexts/DataContext";
+import { parseText } from "../../../utils/textParser";
 
 export const Button = (props: any) => {
   const { device } = useDevice();
@@ -21,6 +23,8 @@ export const Button = (props: any) => {
   const { enabled, actions: editorActions } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
+
+  const userData = useData();
 
   const mode = enabled ? "edit" : "preview";
   const onSelect = () => {
@@ -59,6 +63,9 @@ export const Button = (props: any) => {
     gradientAngle,
     isNew, // Ensure isNew is handled if present
   } = activeProps;
+
+  // Logic hiển thị biến động
+  const displayText = enabled ? text : parseText(text, userData);
 
   // hover props
   const hoverStyle = props.style?.hover || {};
@@ -113,7 +120,7 @@ export const Button = (props: any) => {
       drag={drag}
       tagName="p"
       className="px-6 py-2 shadow-md font-medium hover:opacity-90 inline-block"
-      html={text}
+      html={displayText}
       onChange={(val) =>
         setProp((props: any) => {
           if (!props.content) props.content = {};
