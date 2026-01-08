@@ -41,7 +41,7 @@ const EditorLayout = ({
         {showSidebar && enabled && <UnifiedLeftPanel />}
 
         {/* 3. Canvas Area (Vùng vẽ) */}
-        <div className="flex-1 bg-gray-200 p-8 overflow-auto flex justify-center relative transition-all duration-300 scrollbar-hide">
+        <div className={`flex-1 bg-gray-200 ${enabled ? "p-8" : ""} overflow-auto flex justify-center relative transition-all duration-300 scrollbar-hide`}>
           <div
             className={`
               craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 

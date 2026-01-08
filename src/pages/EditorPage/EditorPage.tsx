@@ -13,7 +13,6 @@ import projectApi from "../../apis/projectApi";
 import * as DefaultTools from "../../modules/EditorCore/components";
 
 // import context
-import { DataProvider } from "../../modules/EditorCore/contexts/DataContext";
 
 interface EditorPageProps {
   userData?: any;
@@ -84,20 +83,19 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
 
   // ---- RENDER EDITOR CORE ---- //
   return (
-    <DataProvider initialData={userData}>
-      <EditorCore
-        // dữ liệu
-        json={designData}
-        // hành động
-        onSave={handleSave}
-        // cấu hình
-        enabledComponents={DefaultTools}
-        config={{
-          showSidebar: enabled,
-          showTopbar: enabled,
-        }}
-      />
-    </DataProvider>
+    <EditorCore
+      // dữ liệu
+      json={designData}
+      // hành động
+      onSave={handleSave}
+      // cấu hình
+      enabledComponents={DefaultTools}
+      config={{
+        showSidebar: enabled,
+        showTopbar: enabled,
+      }}
+      userData={userData}
+    />
   );
 };
 export default EditorPage;
