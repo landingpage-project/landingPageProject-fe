@@ -1,10 +1,32 @@
-import { Button, Form, Input, Card } from "antd";
-import { Link } from "react-router-dom";
-import { Lock, Mail, User, Phone, ArrowRight } from "lucide-react";
+import { Button, Form, Input, Card, message } from "antd";
+import { Link, useNavigate } from "react-router-dom";
+import { Lock, Mail, User, ArrowRight } from "lucide-react";
+import { useState } from "react";
+
+import { authApi } from "../../apis/authApi";
 
 const Register = () => {
-  const onFinish = (values: any) => {
-    console.log("Register Success:", values);
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+
+  const onFinish = async (values: any) => {
+    setLoading(true);
+    try {
+      const payload = {
+        ...values,
+        username: values.name, // Map name to username as per backend requirement
+      };
+
+      const res: any = await authApi.register(payload);
+      if (res.success) {
+        message.success("Đăng ký thành công! Vui lòng đăng nhập.");
+        navigate("/auth/login");
+      }
+    } catch (error: any) {
+      message.error(error.response?.data?.message || "Đăng ký thất bại");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -58,19 +80,6 @@ const Register = () => {
             </Form.Item>
 
             <Form.Item
-              name="phone"
-              rules={[
-                { required: true, message: "Vui lòng nhập số điện thoại!" },
-              ]}
-            >
-              <Input
-                prefix={<Phone size={18} className="text-gray-400 mr-2" />}
-                placeholder="Số điện thoại"
-                className="rounded-lg py-2.5"
-              />
-            </Form.Item>
-
-            <Form.Item
               name="password"
               rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
             >
@@ -86,10 +95,11 @@ const Register = () => {
                 type="primary"
                 htmlType="submit"
                 block
+                loading={loading}
                 className="h-12 text-base font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-100 flex items-center justify-center gap-2"
               >
                 Đăng ký ngay
-                <ArrowRight size={18} />
+                {!loading && <ArrowRight size={18} />}
               </Button>
             </Form.Item>
 

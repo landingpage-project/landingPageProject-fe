@@ -1,10 +1,46 @@
 import React from "react";
-import { Layout, Breadcrumb, Button, Badge, Avatar } from "antd";
-import { Bell, HelpCircle, User } from "lucide-react";
+import {
+  Layout,
+  Breadcrumb,
+  Button,
+  Badge,
+  Avatar,
+  Dropdown,
+  type MenuProps,
+  message,
+} from "antd";
+import { Bell, HelpCircle, User, LogOut } from "lucide-react";
+import { useAuthStore } from "../stores/useAuthStore";
+import { authApi } from "../apis/authApi";
+import { useNavigate } from "react-router-dom";
 
 const { Header: AntHeader } = Layout;
 
 const Header: React.FC = () => {
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await authApi.logout();
+      logout();
+      message.success("Đăng xuât thành công");
+      navigate("/auth/login");
+    } catch (error) {
+      console.error("Logout failed", error);
+      message.error("Đăng xuất thất bại");
+    }
+  };
+
+  const items: MenuProps["items"] = [
+    {
+      key: "logout",
+      label: "Đăng xuất",
+      icon: <LogOut size={16} />,
+      onClick: handleLogout,
+    },
+  ];
+
   return (
     <AntHeader className="bg-bg-header px-6 h-auto">
       {/* Top Row */}
@@ -21,21 +57,49 @@ const Header: React.FC = () => {
 
         {/* Right Side - Icons */}
         <div className="flex items-center gap-4">
-          <Badge dot>
-            <Bell size={20} color="#fff" className="cursor-pointer" />
-          </Badge>
-          <HelpCircle size={20} color="#fff" className="cursor-pointer" />
-          <Button
-            type="primary"
-            className="bg-accent-pink border-none rounded-button font-medium"
-          >
-            🎁 Nâng cấp tài khoản
-          </Button>
-          <Avatar
-            size={32}
-            icon={<User size={16} />}
-            className="bg-white/20 cursor-pointer"
-          />
+          {useAuthStore((state) => state.isAuthenticated) ? (
+            <>
+              <Badge dot>
+                <Bell size={20} color="#fff" className="cursor-pointer" />
+              </Badge>
+              <HelpCircle size={20} color="#fff" className="cursor-pointer" />
+              <Button
+                type="primary"
+                className="bg-accent-pink border-none rounded-button font-medium"
+              >
+                🎁 Nâng cấp tài khoản
+              </Button>
+              <Dropdown
+                trigger={["click"]}
+                menu={{ items }}
+                placement="bottomRight"
+                arrow
+              >
+                <Avatar
+                  size={32}
+                  icon={<User size={16} />}
+                  className="bg-white/20 cursor-pointer"
+                />
+              </Dropdown>
+            </>
+          ) : (
+            <div className="flex items-center gap-3">
+              <Button
+                ghost
+                className="text-white border border-solid border-white/40 hover:!text-white hover:!border-white hover:!bg-white/10 font-medium px-6"
+                onClick={() => navigate("/auth/register")}
+              >
+                Đăng ký
+              </Button>
+              <Button
+                type="primary"
+                className="bg-white text-blue-600 hover:!bg-gray-100 hover:!text-blue-600 font-bold shadow-lg shadow-blue-900/20 px-6"
+                onClick={() => navigate("/auth/login")}
+              >
+                Đăng nhập
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </AntHeader>
