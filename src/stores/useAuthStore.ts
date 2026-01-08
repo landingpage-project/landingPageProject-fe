@@ -9,6 +9,7 @@ interface User {
   username?: string;
   email?: string;
   role?: string;
+  position?: string;
   profile?: {
     fullName?: string;
     phoneNumber?: string;
@@ -16,6 +17,7 @@ interface User {
     avatarUrl?: string;
     websiteUrl?: string;
   };
+  [key: string]: any;
 }
 
 // định nghĩa state
@@ -32,6 +34,7 @@ interface AuthActions {
   setAccessToken: (token: string) => void; // Dùng khi refresh token
   logout: () => void;
   refreshSession: () => Promise<void>;
+  updateUser: (user: User) => void;
 }
 
 type AuthStore = AuthState & AuthActions;
@@ -58,6 +61,8 @@ export const useAuthStore = create<AuthStore>()(
             false,
             "auth/setLogin"
           ), // 'auth/setLogin' là tên action hiện trong Redux DevTools
+
+        updateUser: (user) => set({ user }, false, "auth/updateUser"),
 
         setAccessToken: (accessToken) =>
           set({ accessToken }, false, "auth/setAccessToken"),
