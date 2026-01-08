@@ -1,10 +1,30 @@
-import { Button, Checkbox, Form, Input, Card } from "antd";
-import { Link } from "react-router-dom";
+import { Button, Checkbox, Form, Input, Card, message } from "antd";
+import { Link, useNavigate } from "react-router-dom";
 import { Lock, Mail, ArrowRight } from "lucide-react";
+import { useAuthStore } from "../../stores/useAuthStore";
+import { useState } from "react";
+
+import { authApi } from "../../apis/authApi";
 
 const Login = () => {
-  const onFinish = (values: any) => {
-    console.log("Success:", values);
+  const navigate = useNavigate();
+  const setLogin = useAuthStore((state) => state.setLogin);
+  const [loading, setLoading] = useState(false);
+
+  const onFinish = async (values: any) => {
+    setLoading(true);
+    try {
+      const res: any = await authApi.login(values);
+      if (res.success) {
+        setLogin(res.data.accessToken, res.refreshToken, res.data); // data contains user info
+        message.success("Đăng nhập thành công!");
+        navigate("/");
+      }
+    } catch (error: any) {
+      message.error(error.response?.data?.message || "Đăng nhập thất bại");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -75,10 +95,11 @@ const Login = () => {
                 type="primary"
                 htmlType="submit"
                 block
+                loading={loading}
                 className="h-12 text-base font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-100 flex items-center justify-center gap-2"
               >
                 Đăng nhập
-                <ArrowRight size={18} />
+                {!loading && <ArrowRight size={18} />}
               </Button>
             </Form.Item>
 
