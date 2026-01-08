@@ -1,4 +1,4 @@
-import { Button, Card, Form, Input, Avatar, Upload, message } from "antd";
+import { Button, Card, Form, Input, Avatar, Upload, message, Spin } from "antd";
 import {
   User,
   Upload as UploadIcon,
@@ -7,24 +7,73 @@ import {
   Globe,
   Briefcase,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { useAuthStore } from "../../stores/useAuthStore";
+import { userApi } from "../../apis/userApi";
 
 const SalesProfile = () => {
   const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [file, setFile] = useState<File | null>(null);
 
-  // Mock data based on App.tsx example
-  const initialValues = {
-    name: "Tran Xuan Phat",
-    position: "Trưởng phòng Kinh doanh",
-    phone: "0935047403",
-    email: "phattran052004@gmail.com",
-    website: "https://www.facebook.com/phat.tran.306106",
-    avatar: "https://i.pravatar.cc/150?u=sale",
+  const { user, updateUser } = useAuthStore();
+
+  useEffect(() => {
+    if (user) {
+      const { profile, email, username, position } = user;
+      setUserEmail(email || "");
+      setAvatarUrl(profile?.avatarUrl || "");
+      form.setFieldsValue({
+        name: profile?.fullName || username,
+        phone: profile?.phoneNumber,
+        email: email,
+        website: profile?.websiteUrl,
+        position: position,
+      });
+    }
+  }, [user, form]);
+
+  const handleFinish = async (values: any) => {
+    setSubmitting(true);
+    try {
+      const payload = {
+        fullName: values.name,
+        phoneNumber: values.phone,
+        websiteUrl: values.website,
+        position: values.position,
+        avatarUrl: file ? undefined : avatarUrl, // Keep old url if no new file, backend handles priority
+      };
+
+      const formData = new FormData();
+      formData.append("saleInfo", JSON.stringify(payload));
+      if (file) {
+        formData.append("avatar", file);
+      }
+
+      const res: any = await userApi.updateSaleInfo(formData);
+      if (res.success) {
+        updateUser(res.data);
+        message.success("Cập nhật thông tin thành công!");
+      }
+    } catch (error) {
+      console.error("Update failed", error);
+      message.error("Cập nhật thất bại");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleFinish = (values: any) => {
-    console.log("Updated Profile:", values);
-    message.success("Cập nhật thông tin thành công!");
-  };
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -39,11 +88,18 @@ const SalesProfile = () => {
             <div className="mb-4 relative inline-block">
               <Avatar
                 size={120}
-                src={initialValues.avatar}
+                src={avatarUrl || "https://i.pravatar.cc/150?u=sale"}
                 icon={<User />}
                 className="border-4 border-gray-100"
               />
-              <Upload showUploadList={false}>
+              <Upload
+                showUploadList={false}
+                beforeUpload={(file) => {
+                  setFile(file);
+                  setAvatarUrl(URL.createObjectURL(file));
+                  return false;
+                }}
+              >
                 <Button
                   type="primary"
                   shape="circle"
@@ -52,24 +108,21 @@ const SalesProfile = () => {
                 />
               </Upload>
             </div>
-            <h3 className="text-lg font-semibold">{initialValues.name}</h3>
-            <p className="text-gray-500">{initialValues.position}</p>
+            <h3 className="text-lg font-semibold">
+              {form.getFieldValue("name") || "Tên người dùng"}
+            </h3>
+            <p className="text-gray-500 capitalize">{user?.role}</p>
           </Card>
         </div>
 
         {/* Right Column - Form */}
         <div className="md:col-span-2">
           <Card title="Chỉnh sửa thông tin" className="shadow-sm">
-            <Form
-              form={form}
-              layout="vertical"
-              initialValues={initialValues}
-              onFinish={handleFinish}
-            >
+            <Form form={form} layout="vertical" onFinish={handleFinish}>
               <Form.Item
                 label="Họ và tên"
                 name="name"
-                rules={[{ required: true }]}
+                rules={[{ required: true, message: "Vui lòng nhập họ tên" }]}
               >
                 <Input
                   prefix={<User size={16} className="text-gray-400" />}
@@ -88,7 +141,7 @@ const SalesProfile = () => {
                 <Form.Item
                   label="Số điện thoại"
                   name="phone"
-                  rules={[{ required: true }]}
+                  rules={[{ required: true, message: "Vui lòng nhập SĐT" }]}
                 >
                   <Input
                     prefix={<Phone size={16} className="text-gray-400" />}
@@ -96,14 +149,11 @@ const SalesProfile = () => {
                   />
                 </Form.Item>
 
-                <Form.Item
-                  label="Email"
-                  name="email"
-                  rules={[{ type: "email" }]}
-                >
+                <Form.Item label="Email" name="email">
                   <Input
                     prefix={<Mail size={16} className="text-gray-400" />}
                     placeholder="Nhập email liên hệ"
+                    disabled // Email usually can't be changed here easily without verification
                   />
                 </Form.Item>
               </div>
@@ -116,7 +166,13 @@ const SalesProfile = () => {
               </Form.Item>
 
               <Form.Item className="mb-0 text-right">
-                <Button type="primary" htmlType="submit" size="large">
+                <Button
+                  loading={submitting}
+                  disabled={submitting}
+                  type="primary"
+                  htmlType="submit"
+                  size="large"
+                >
                   Lưu thay đổi
                 </Button>
               </Form.Item>

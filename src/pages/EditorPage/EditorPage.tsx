@@ -13,7 +13,6 @@ import projectApi from "../../apis/projectApi";
 import * as DefaultTools from "../../modules/EditorCore/components";
 
 // import context
-import { DataProvider } from "../../modules/EditorCore/contexts/DataContext";
 
 interface EditorPageProps {
   userData?: any;
@@ -69,7 +68,7 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || !userData) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-2">
@@ -84,20 +83,19 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
 
   // ---- RENDER EDITOR CORE ---- //
   return (
-    <DataProvider initialData={userData}>
-      <EditorCore
-        // dữ liệu
-        json={designData}
-        // hành động
-        onSave={handleSave}
-        // cấu hình
-        enabledComponents={DefaultTools}
-        config={{
-          showSidebar: enabled,
-          showTopbar: enabled,
-        }}
-      />
-    </DataProvider>
+    <EditorCore
+      // dữ liệu
+      json={designData}
+      // hành động
+      onSave={handleSave}
+      // cấu hình
+      enabledComponents={DefaultTools}
+      config={{
+        showSidebar: enabled,
+        showTopbar: enabled,
+      }}
+      userData={userData}
+    />
   );
 };
 export default EditorPage;
