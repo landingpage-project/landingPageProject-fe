@@ -23,6 +23,7 @@ import SalesProjects from "./pages/Sales/SalesProjects";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
 import { useAuthStore } from "./stores/useAuthStore";
+import ViewPage from "./pages/ViewPage/ViewPage";
 
 const { Content } = Layout;
 
@@ -81,6 +82,10 @@ function App() {
   return (
     <>
       <Routes>
+        {/* view routes */}
+        <Route path="/view/:id" element={<ViewPage />}></Route>
+
+        {/* auth routes */}
         <Route path="/auth/login" element={<Login />} />
         <Route path="/auth/register" element={<Register />} />
         <Route

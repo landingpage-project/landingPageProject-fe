@@ -15,4 +15,6 @@ export const userApi = {
     }
     return axiosClient.put("/users/update-sale-info", { saleInfo: data });
   },
+  getPublicProfile: (username: string) =>
+    axiosClient.get(`/users/public/${username}`),
 };
