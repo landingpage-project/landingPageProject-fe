@@ -69,7 +69,7 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || !userData) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-2">

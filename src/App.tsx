@@ -22,6 +22,7 @@ import SalesProfile from "./pages/Sales/SalesProfile";
 import SalesProjects from "./pages/Sales/SalesProjects";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
+import { useAuthStore } from "./stores/useAuthStore";
 
 const { Content } = Layout;
 
@@ -46,15 +47,17 @@ const MainLayout = () => {
 };
 
 function App() {
+  const { user } = useAuthStore();
+
   const mockSaleData = {
     // thông tin khách hàng
     user: {
-      name: "Tran Xuan Phat",
-      position: "Trưởng phòng Kinh doanh",
-      phone: "0935047403",
-      email: "phattran052004@gmail.com",
-      website: "https://www.facebook.com/phat.tran.306106",
-      avatar: "https://i.pravatar.cc/150?u=sale",
+      name: user?.profile?.fullName || user?.username || "Tên Sale",
+      position: user?.position || "Chức vụ",
+      phone: user?.profile?.phoneNumber || "",
+      email: user?.email || "",
+      website: user?.profile?.websiteUrl || "",
+      avatar: user?.profile?.avatarUrl || "https://i.pravatar.cc/150?u=sale",
     },
     // thông tin về dự án
     project: {
