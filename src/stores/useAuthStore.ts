@@ -114,7 +114,6 @@ export const useAuthStore = create<AuthStore>()(
         // Nếu bỏ dòng này, nó sẽ lưu toàn bộ state
         partialize: (state) => ({
           accessToken: state.accessToken,
-          refreshToken: state.refreshToken,
           user: state.user,
           isAuthenticated: state.isAuthenticated,
         }),
