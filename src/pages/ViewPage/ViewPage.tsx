@@ -27,7 +27,7 @@ const ViewPage = () => {
     setError(null);
     try {
       // 1. Fetch Project Data
-      const projectRes: any = await projectApi.getProjectDetail(id!);
+      const projectRes: any = await projectApi.getPublicProjectDetail(id!);
       if (!projectRes.success || !projectRes.data) {
         setError("Không tìm thấy dự án");
         return;
@@ -52,7 +52,7 @@ const ViewPage = () => {
           console.warn("Failed to fetch sales profile", err);
         }
       }
-      
+
       // 3. Construct userData for variable replacement (Matching App.tsx structure)
       const user = {
         name: saleProfile?.profile?.fullName || "Tên Sale",

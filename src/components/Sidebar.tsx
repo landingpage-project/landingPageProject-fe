@@ -3,14 +3,23 @@ import { Menu } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { subMenuItems, mainMenuItems } from "../assets/data";
+import { useAuthStore } from "../stores/useAuthStore";
 import SubLandingPage from "../components/SubMenu/SubLandingPage";
 
+
 const Sidebar: React.FC = () => {
+  const { user } = useAuthStore();
   const location = useLocation();
   const navigate = useNavigate();
   const isLandingPagesActive = location.pathname.startsWith("/landing-pages");
   const isLeadsActive = location.pathname.startsWith("/leads");
   const isResourcesActive = location.pathname.startsWith("/resources");
+
+  // lọc item sidebar dựa vào role user
+  const filteredItems = mainMenuItems.filter((item) => {
+    if (!item.roles) return true;
+    return item.roles.includes(user?.role || "");
+  });
 
   // Map of parent routes to their default child routes
   const menuRedirects: Record<string, string> = {
@@ -66,7 +75,7 @@ const Sidebar: React.FC = () => {
           selectedKeys={getSelectedKeys()}
           onClick={handleMenuClick}
           className="border-none bg-transparent"
-          items={mainMenuItems}
+          items={filteredItems}
         />
       </div>
 

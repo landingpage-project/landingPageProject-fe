@@ -18,6 +18,7 @@ const { Header: AntHeader } = Layout;
 
 const Header: React.FC = () => {
   const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -77,7 +78,8 @@ const Header: React.FC = () => {
               >
                 <Avatar
                   size={32}
-                  icon={<User size={16} />}
+                  src={user?.profile?.avatarUrl}
+                  icon={!user?.profile?.avatarUrl && <User size={16} />}
                   className="bg-white/20 cursor-pointer"
                 />
               </Dropdown>

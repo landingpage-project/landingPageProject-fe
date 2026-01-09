@@ -18,6 +18,7 @@ export type mainMenuItemsType = {
   key: string;
   icon: ReactNode;
   label: string;
+  roles?: string[]; // Allowed roles
 };
 
 export const mainMenuItems: mainMenuItemsType[] = [
@@ -30,6 +31,7 @@ export const mainMenuItems: mainMenuItemsType[] = [
     key: "/landing-pages",
     icon: <FileText size={18} />,
     label: "Landing Pages",
+    roles: ["marketing", "admin"],
   },
   {
     key: "/leads",
@@ -39,12 +41,13 @@ export const mainMenuItems: mainMenuItemsType[] = [
   {
     key: "/sales/profile",
     icon: <Briefcase size={18} />,
-    label: "Hồ sơ Sales",
+    label: "Hồ sơ cá nhân",
   },
   {
     key: "/sales/projects",
     icon: <Presentation size={18} />,
     label: "Dự án của tôi",
+    roles: ["sale", "admin"],
   },
   {
     key: "/resources",
