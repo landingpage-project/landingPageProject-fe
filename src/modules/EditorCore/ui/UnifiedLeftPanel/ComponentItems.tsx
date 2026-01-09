@@ -124,7 +124,7 @@ const CategorySection = ({
 
       <div
         className={`
-            grid grid-cols-4 md:grid-cols-2 gap-3 overflow-hidden transition-all duration-300 ease-in-out origin-top
+            grid grid-cols-4 md:grid-cols-3 gap-3 overflow-hidden transition-all duration-300 ease-in-out origin-top
             ${
               isOpen
                 ? "max-h-[1000px] opacity-100 mb-4"
