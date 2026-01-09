@@ -24,6 +24,20 @@ const useHotKeys = () => {
         target.tagName === "TEXTAREA" ||
         target.isContentEditable;
 
+      // kiểm tra bôi đen text không
+      const hasTextSelection = () => {
+        // bôi đen text trong input/textarea
+        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") {
+          const inputElement = target as HTMLInputElement | HTMLTextAreaElement;
+
+          return inputElement.selectionStart !== inputElement.selectionEnd;
+        }
+
+        // bôi đen text tĩnh
+        const selection = window.getSelection();
+        return selection && selection.toString().length > 0;
+      };
+
       const firstSelectedId =
         selected.size > 0 ? selected.values().next().value : null;
 
@@ -109,36 +123,39 @@ const useHotKeys = () => {
             break;
 
           case "c":
-            // Chỉ copy element nếu KHÔNG đang typing
-            if (!isTyping) {
-              e.preventDefault();
-              if (selected.size > 0) {
-                copy();
-              }
+            // Ưu tiên 1: Nếu đang bôi đen text -> Return ngay để browser copy text
+            if (hasTextSelection()) {
+              return;
             }
-            // Nếu đang typing, để browser xử lý copy text bình thường
+
+            // Ưu tiên 2: Nếu không bôi đen text VÀ không đang gõ phím -> Copy Component
+            if (!isTyping && selected.size > 0) {
+              e.preventDefault();
+              copy();
+            }
             break;
 
           case "x":
             // Chỉ cut element nếu KHÔNG đang typing
-            if (!isTyping) {
-              e.preventDefault();
-              if (selected.size > 0) {
-                cut();
-              }
+            if (hasTextSelection()) {
+              return; // Để browser cut text
             }
-            // Nếu đang typing, để browser xử lý cut text bình thường
+
+            if (!isTyping && selected.size > 0) {
+              e.preventDefault();
+              cut();
+            }
             break;
 
           case "v":
-            // Chỉ paste element nếu KHÔNG đang typing
-            if (!isTyping) {
-              e.preventDefault();
-              if (firstSelectedId) {
-                paste(firstSelectedId);
-              }
+            // Paste: Nếu đang focus vào input -> Để browser paste text
+            if (isTyping) return;
+
+            // Nếu không -> Paste Component
+            e.preventDefault();
+            if (firstSelectedId) {
+              paste(firstSelectedId);
             }
-            // Nếu đang typing, để browser xử lý paste text bình thường
             break;
         }
       }
