@@ -131,7 +131,7 @@ const SettingsView = () => {
         centered
         activeKey={activeTab}
         onChange={setActiveTab}
-        className="flex-1 overflow-hidden flex flex-col"
+        className="flex-1 overflow-y-auto md:overflow-y-hidden flex flex-col"
         items={[
           {
             key: "settings",
@@ -142,13 +142,13 @@ const SettingsView = () => {
             ),
             children: (
               <div
-                className="h-[calc(100vh-180px)] overflow-y-auto p-4"
+                className="h-[auto] md:h-[calc(100vh-180px)] overflow-y-auto p-4"
                 style={{ scrollbarGutter: "stable" }}
               >
                 {selectedIds.length > 1 ? (
                   <GroupSetting />
                 ) : selectedNode && selectedNode.settings ? (
-                  <div className="pb-20">
+                  <div className="">
                     {React.createElement(selectedNode.settings)}
                   </div>
                 ) : (

@@ -1,4 +1,4 @@
-import { Form, Layout } from "antd";
+import { Form, Layout, Drawer, Grid } from "antd";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom"; // Nhớ import Outlet
 import { ToastContainer } from "react-toastify";
 
@@ -24,18 +24,50 @@ import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
 import { useAuthStore } from "./stores/useAuthStore";
 import ViewPage from "./pages/ViewPage/ViewPage";
+import { useEffect, useState } from "react";
 
 const { Content } = Layout;
+const { useBreakpoint } = Grid;
 
 // Tạo Component Layout chính (Chứa Sidebar + Header)
 const MainLayout = () => {
+  const screens = useBreakpoint();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const isMobile = !screens.lg; // lg is 1024px. !lg means < 1024px
+
+  // Close drawer if screen resizes to desktop
+  useEffect(() => {
+    if (!isMobile) {
+      setMobileOpen(false);
+    }
+  }, [isMobile]);
+
   return (
     <Layout className="min-h-screen">
-      <Sidebar />
-      <Layout className="ml-sidebar">
-        <Header />
+      {/* Sidebar logic */}
+      {isMobile ? (
+        <Drawer
+          placement="left"
+          onClose={() => setMobileOpen(false)}
+          open={mobileOpen}
+          styles={{ body: { padding: 0 } }}
+          width={250}
+          closable={false}
+        >
+          <Sidebar isMobile={true} onClose={() => setMobileOpen(false)} />
+        </Drawer>
+      ) : (
+        <Sidebar />
+      )}
+
+      <Layout
+        className={`transition-all duration-300 ${
+          isMobile ? "" : "ml-sidebar"
+        }`}
+      >
+        <Header onMenuClick={() => setMobileOpen(true)} />
         <Content
-          className="bg-content min-h-screen"
+          className="bg-content min-h-screen p-4 md:p-6" // Added responsive padding
           style={{
             minHeight: "calc(100vh - 64px)",
           }}

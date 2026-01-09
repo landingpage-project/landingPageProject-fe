@@ -9,9 +9,7 @@ interface SettingsTabWrapperProps {
 }
 
 const TabContainer = ({ children }: { children: React.ReactNode }) => (
-  <div className="h-full overflow-y-auto custom-scrollbar pb-20">
-    {children}
-  </div>
+  <div className="h-full overflow-y-auto custom-scrollbar">{children}</div>
 );
 const EmptyState = ({ text }: { text: string }) => (
   <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-60 min-h-[200px]">
