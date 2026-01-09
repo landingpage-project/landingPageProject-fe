@@ -21,7 +21,10 @@ const SalesProjects = () => {
     const fetchProjects = async () => {
       setLoading(true);
       try {
-        const res: any = await projectApi.getAll({ page: 1, limit: 100 });
+        const res: any = await projectApi.getAllProject({
+          page: 1,
+          limit: 100,
+        });
         if (res.success) {
           setProjects(res.data);
         }
