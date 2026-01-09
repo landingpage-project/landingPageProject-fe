@@ -52,7 +52,7 @@ export const Topbar = ({ onSave }: TopbarProps) => {
     }
   };
   return (
-    <div className="h-14 bg-white border-b flex items-center justify-between px-4 shadow-sm z-50 relative">
+    <div className="h-14 bg-white border-b flex items-center justify-between px-2 md:px-4 shadow-sm z-50 relative">
       <div className="flex items-center gap-3">
         <Button
           type="text"
@@ -60,7 +60,7 @@ export const Topbar = ({ onSave }: TopbarProps) => {
           onClick={() => navigate("/")}
         />
 
-        <div className="flex items-center gap-1 border-l pl-3 ml-1">
+        <div className="flex intro-x items-center gap-1 border-l pl-2 md:pl-3 ml-1">
           <Button
             type="text"
             icon={<Undo size={18} />}
@@ -77,10 +77,12 @@ export const Topbar = ({ onSave }: TopbarProps) => {
           />
         </div>
 
-        <span className="font-bold text-gray-700">Landing Page Demo</span>
+        <span className="hidden md:block font-bold text-gray-700">
+          Landing Page Demo
+        </span>
       </div>
 
-      <div className="flex bg-gray-100 p-1 rounded-md">
+      <div className="flex bg-gray-100 p-1 rounded-md mx-2">
         <button
           onClick={() => setDevice("desktop")}
           className={`p-1.5 rounded transition-all ${
@@ -109,7 +111,9 @@ export const Topbar = ({ onSave }: TopbarProps) => {
           icon={enabled ? <Eye size={16} /> : <EyeOff size={16} />}
           onClick={togglePreview}
         >
-          {enabled ? "Xem trước" : "Kết thúc xem trước"}
+          <span className="hidden sm:inline">
+            {enabled ? "Xem trước" : "Kết thúc"}
+          </span>
         </Button>
         {/* Nút Lưu Nháp (Dùng thường xuyên) */}
         <Button
@@ -118,17 +122,8 @@ export const Topbar = ({ onSave }: TopbarProps) => {
           onClick={() => handleSave()}
           loading={isSaving}
         >
-          Lưu nháp
+          <span className="hidden sm:inline">Lưu nháp</span>
         </Button>
-
-        {/* Nút Xuất bản (Dùng khi chốt đơn) */}
-        {/* <Button
-          type="primary"
-          icon={<UploadCloud size={16} />} // Đổi icon cho khác biệt
-          onClick={() => handleSave("published")}
-        >
-          Xuất bản
-        </Button> */}
       </div>
     </div>
   );

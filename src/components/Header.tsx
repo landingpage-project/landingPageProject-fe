@@ -9,14 +9,18 @@ import {
   type MenuProps,
   message,
 } from "antd";
-import { Bell, HelpCircle, User, LogOut } from "lucide-react";
+import { Menu as MenuIcon, Bell, HelpCircle, User, LogOut } from "lucide-react";
 import { useAuthStore } from "../stores/useAuthStore";
 import { authApi } from "../apis/authApi";
 import { useNavigate } from "react-router-dom";
 
 const { Header: AntHeader } = Layout;
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  onMenuClick?: () => void;
+}
+
+const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const logout = useAuthStore((state) => state.logout);
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
@@ -43,30 +47,47 @@ const Header: React.FC = () => {
   ];
 
   return (
-    <AntHeader className="bg-bg-header px-6 h-auto">
+    <AntHeader className="bg-bg-header px-4 md:px-6 h-auto sticky top-0 z-10 w-full shadow-sm">
       {/* Top Row */}
       <div className="flex items-center justify-between py-2">
-        {/* Left Side - Breadcrumb */}
-        <Breadcrumb
-          items={[
-            {
-              title: <span className="text-white/80">Trang chủ</span>,
-            },
-          ]}
-          separator={<span className="text-white/60">/</span>}
-        />
+        {/* Left Side: Hamburger (Mobile) + Breadcrumb */}
+        <div className="flex items-center gap-4">
+          <Button
+            type="text"
+            icon={<MenuIcon size={24} color="#fff" />}
+            onClick={onMenuClick}
+            className="lg:hidden flex items-center justify-center"
+          />
+          <Breadcrumb
+            className="hidden lg:block" // Hide breadcrumb on mobile if tight space
+            items={[
+              {
+                title: <span className="text-white/80">Trang chủ</span>,
+              },
+            ]}
+            separator={<span className="text-white/60">/</span>}
+          />
+          {/* Mobile Logo Text if needed */}
+          <span className="lg:hidden text-white font-bold text-base leading-tight">
+            PageBuilder
+          </span>
+        </div>
 
         {/* Right Side - Icons */}
         <div className="flex items-center gap-4">
           {useAuthStore((state) => state.isAuthenticated) ? (
             <>
-              <Badge dot>
+              <Badge dot className="flex items-center">
                 <Bell size={20} color="#fff" className="cursor-pointer" />
               </Badge>
-              <HelpCircle size={20} color="#fff" className="cursor-pointer" />
+              <HelpCircle
+                size={20}
+                color="#fff"
+                className="cursor-pointer hidden lg:block" // Hide Help on mobile
+              />
               <Button
                 type="primary"
-                className="bg-accent-pink border-none rounded-button font-medium"
+                className="bg-accent-pink border-none rounded-button font-medium hidden lg:inline-flex" // Hide on mobile
               >
                 🎁 Nâng cấp tài khoản
               </Button>

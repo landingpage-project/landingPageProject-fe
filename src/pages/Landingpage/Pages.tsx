@@ -88,6 +88,7 @@ const Pages: React.FC = () => {
       title: "",
       key: "action",
       width: 80,
+      fixed: "right",
       render: (_, record) => {
         const menuItems: MenuProps["items"] = [
           {
@@ -198,29 +199,31 @@ const Pages: React.FC = () => {
   return (
     <div className="p-6 bg-white">
       {/* Filter and Action Bar */}
-      <div className="flex items-center justify-between mb-6 gap-3">
-        <div className="flex items-center gap-3 flex-1">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-3">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 flex-1 w-full md:w-auto">
           <Input
             placeholder="🔍 Tìm kiếm Landing Page"
-            className="p-2 rounded-[6px]"
+            className="p-2 rounded-[6px] w-full md:w-auto" // w-full trên mobile
             prefix={<Search size={16} color="#8c8c8c" />}
           />
 
-          <Select
-            defaultValue="all"
-            className="w-40"
-            options={[
-              { value: "all", label: "Trạng thái" },
-              { value: "active", label: "Hoạt động" },
-              { value: "draft", label: "Nháp" },
-            ]}
-          />
+          <div className="flex gap-3">
+            <Select
+              defaultValue="all"
+              className="w-full md:w-40 flex-1"
+              options={[
+                { value: "all", label: "Trạng thái" },
+                { value: "active", label: "Hoạt động" },
+                { value: "draft", label: "Nháp" },
+              ]}
+            />
 
-          <Select
-            defaultValue="all"
-            className="w-40"
-            options={[{ value: "all", label: "Thành viên" }]}
-          />
+            <Select
+              defaultValue="all"
+              className="w-full md:w-40 flex-1"
+              options={[{ value: "all", label: "Thành viên" }]}
+            />
+          </div>
         </div>
 
         <Button
@@ -228,7 +231,7 @@ const Pages: React.FC = () => {
           size="large"
           icon={<Plus size={20} />}
           onClick={() => setIsModalOpen(true)}
-          className="bg-gradient-primary border-[1px] rounded-button font-semibold shadow-primary"
+          className="bg-gradient-primary border-[1px] rounded-button font-semibold shadow-primary w-full md:w-auto mt-3 md:mt-0"
         >
           Tạo Landing Page
         </Button>
@@ -240,6 +243,7 @@ const Pages: React.FC = () => {
         columns={columns}
         dataSource={projects}
         loading={loading}
+        scroll={{ x: 1000 }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
@@ -251,7 +255,7 @@ const Pages: React.FC = () => {
           onChange: handleTableChange,
           onShowSizeChange: handleTableChange,
         }}
-        className="bg-white rounded-card"
+        className="bg-white rounded-card "
       />
 
       {/* Create Project Modal */}

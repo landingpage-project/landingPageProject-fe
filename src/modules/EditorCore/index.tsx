@@ -1,4 +1,7 @@
 import { Editor, Frame, Element, useEditor } from "@craftjs/core";
+import { Drawer, Grid, Button } from "antd"; // Added Layout, Grid, Button
+import { Menu as MenuIcon } from "lucide-react"; // Added MenuIcon
+import { useState, useEffect } from "react"; // Added useState, useEffect
 
 import { Topbar } from "./ui/Topbar/TopBar";
 import { UnifiedLeftPanel } from "./ui/UnifiedLeftPanel";
@@ -19,6 +22,8 @@ interface EditorLayoutProps {
   onSave?: (json: string) => void;
 }
 
+const { useBreakpoint } = Grid;
+
 const EditorLayout = ({
   showSidebar,
   showTopbar,
@@ -30,6 +35,12 @@ const EditorLayout = ({
     enabled: state.options.enabled,
   }));
 
+  const screens = useBreakpoint();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Default to desktop if screens is empty (SSR) but client side it updates.
+  // !screens.md implies < 768px.
+  const isMobile = screens.md === false;
+
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gray-100">
       <EditorEvents />
@@ -38,10 +49,16 @@ const EditorLayout = ({
 
       <div className="flex flex-1 overflow-hidden h-full">
         {/* 2. Sidebar (Toolbox) */}
-        {showSidebar && enabled && <UnifiedLeftPanel />}
+        {showSidebar && enabled && (
+          <UnifiedLeftPanel isMobile={isMobile} initialCollapsed={isMobile} />
+        )}
 
         {/* 3. Canvas Area (Vùng vẽ) */}
-        <div className={`flex-1 bg-gray-200 ${enabled ? "p-8" : ""} overflow-auto flex justify-center relative transition-all duration-300 scrollbar-hide`}>
+        <div
+          className={`flex-1 bg-gray-200 ${
+            enabled ? "p-0 md:p-8" : ""
+          } overflow-auto flex justify-center relative transition-all duration-300 scrollbar-hide`}
+        >
           <div
             className={`
               craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 

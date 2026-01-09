@@ -6,8 +6,12 @@ import { subMenuItems, mainMenuItems } from "../assets/data";
 import { useAuthStore } from "../stores/useAuthStore";
 import SubLandingPage from "../components/SubMenu/SubLandingPage";
 
+interface SidebarProps {
+  isMobile?: boolean;
+  onClose?: () => void;
+}
 
-const Sidebar: React.FC = () => {
+const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
   const { user } = useAuthStore();
   const location = useLocation();
   const navigate = useNavigate();
@@ -36,6 +40,10 @@ const Sidebar: React.FC = () => {
     } else {
       navigate(key);
     }
+    // Close sidebar on mobile after click
+    if (isMobile && onClose) {
+      onClose();
+    }
   };
 
   const getSelectedKeys = () => {
@@ -55,7 +63,11 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <div className="w-sidebar bg-bg-sidebar border-r border-border-default h-screen fixed left-0 top-0 bottom-0 overflow-auto">
+    <div
+      className={`w-sidebar bg-bg-sidebar border-r border-border-default h-screen ${
+        isMobile ? "" : "fixed left-0 top-0 bottom-0"
+      } overflow-auto`}
+    >
       {/* Logo Section */}
       <div className="h-15 flex items-center px-4 border-b border-border-default bg-white">
         <div className="flex items-center gap-2.5">

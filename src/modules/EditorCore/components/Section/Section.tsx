@@ -56,7 +56,6 @@ export const Section = (props: any) => {
           overflow: "hidden",
           position: "relative",
           zIndex: zIndex || 10,
-          transition: "all 0.3s ease",
         }}
       >
         {children}
