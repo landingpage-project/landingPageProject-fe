@@ -33,7 +33,9 @@ const ViewPage = () => {
         return;
       }
 
-      const svData = projectRes.data.designData;
+      // Use published data, fallback to draft if not found (or legacy data if needed)
+      const svData =
+        projectRes.data.publishedDesignData || projectRes.data.draftDesignData;
       if (svData) {
         const dataString =
           typeof svData === "object" ? JSON.stringify(svData) : svData;
