@@ -60,7 +60,7 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
     try {
       // Gọi API update project
       console.log("Saving data...", jsonString);
-      await projectApi.updateProject(id, { designData: jsonString });
+      await projectApi.updateProject(id, { draftDesignData: jsonString });
       message.success("Lưu thiết kế thành công");
     } catch (error) {
       console.error("Failed to save project", error);
