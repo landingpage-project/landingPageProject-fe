@@ -48,7 +48,9 @@ const EditorLayout = ({
 
       <div className="flex flex-1 overflow-hidden h-full">
         {/* 2. Sidebar (Toolbox) */}
-        {showSidebar && enabled && <UnifiedLeftPanel initialCollapsed={isMobile} isMobile={isMobile}/>}
+        {showSidebar && enabled && (
+          <UnifiedLeftPanel initialCollapsed={isMobile} isMobile={isMobile} />
+        )}
 
         {/* 3. Canvas Area (Vùng vẽ) */}
         <div
@@ -59,8 +61,7 @@ const EditorLayout = ({
           {/* --- ARTBOARD (Trang giấy) --- */}
           <div
             id="craft-artboard"
-            className={`
-              bg-white shadow-2xl relative transition-all duration-300 ease-in-out origin-top flex-shrink-0
+            className={`craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 ease-in-out origin-top flex-shrink-0
               ${enabled ? "ring-1 ring-gray-300" : ""} 
             `}
             style={{
@@ -93,9 +94,11 @@ const EditorLayout = ({
 
               <Frame>
                 <Element is={DefaultTools.Page} canvas>
-                  <Element is={DefaultTools.Section} canvas padding={40}>
-                    <DefaultTools.Text text="Bắt đầu thiết kế trang Landing Page của bạn..." />
-                  </Element>
+                  <Element
+                    is={DefaultTools.Section}
+                    canvas
+                    padding={40}
+                  ></Element>
                 </Element>
               </Frame>
 

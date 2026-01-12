@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Upload, Button, message, Input, Tooltip, Typography } from "antd";
+import uploadApi from "../../../../apis/uploadApi";
 import { Upload as UploadIcon, Link, Trash2, Eye } from "lucide-react";
 
 const { Text } = Typography;
@@ -20,7 +21,7 @@ export const ImageUploadSetting = ({
   // State để toggle giữa chế độ xem Input URL
   const [showUrlInput, setShowUrlInput] = useState(false);
 
-  const handleUpload = (file: File) => {
+  const handleUpload = async (file: File) => {
     // 1. Validate File
     const isImage = file.type.startsWith("image/");
     if (!isImage) {
@@ -34,15 +35,31 @@ export const ImageUploadSetting = ({
       return Upload.LIST_IGNORE;
     }
 
-    // 2. Create Blob & Update
-    const objectUrl = URL.createObjectURL(file);
-    onChange(objectUrl);
-    setShowUrlInput(false); // Ẩn input URL nếu upload thành công
+    // 2. Upload API Call
+    try {
+      const hide = message.loading("Đang tải ảnh lên...", 0);
+      const res: any = await uploadApi.uploadFile(file);
+      hide();
 
-    if (onFileSelect) {
-      onFileSelect(file);
+      if (res && res.success) {
+        onChange(res.data.url);
+        setShowUrlInput(false);
+        if (onFileSelect) {
+          onFileSelect(file);
+        }
+        message.success("Upload thành công!");
+      } else {
+        message.error(
+          "Upload thất bại: " + (res?.message || "Lỗi không xác định")
+        );
+      }
+    } catch (error) {
+      message.destroy();
+      message.error("Lỗi kết nối server!");
+      console.error("Upload error:", error);
     }
-    return false; // Prevent auto upload
+
+    return false; // Prevent AntD auto upload
   };
 
   // Xử lý khi user paste link vào input
