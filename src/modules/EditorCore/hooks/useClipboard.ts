@@ -74,50 +74,62 @@ export const useClipboard = () => {
       if (!clipboardData) return;
 
       try {
-        // Parse dữ liệu (Có thể là 1 object cũ hoặc 1 mảng mới)
         const parsed = JSON.parse(clipboardData);
-
-        // Chuẩn hóa thành mảng (để hỗ trợ cả dữ liệu cũ và mới)
         const nodesData = Array.isArray(parsed) ? parsed : [parsed];
 
-        // Logic này chỉ cần tính 1 lần cho cả nhóm
         let parentId = "ROOT";
         let baseIndex = undefined;
 
         if (targetId) {
           const targetNode = query.node(targetId).get();
-          const isTargetSection =
-            targetNode.data.displayName === "Section" ||
-            targetNode.data.name === "Section";
 
-          if (targetNode.data.isCanvas && !isTargetSection) {
-            // Paste vào trong Container (không phải Section)
+          // Nếu target là Canvas (Vùng chứa, bao gồm cả Section)
+          // Thì ta paste trực tiếp vào bên trong nó.
+          if (targetNode.data.isCanvas) {
             parentId = targetId;
             baseIndex = targetNode.data.nodes.length;
           } else {
-            // Paste ngang hàng (vào cha của target)
+            // Nếu target không phải Canvas
+            // Thì tìm cha của nó để paste vào
             parentId = targetNode.data.parent ?? "ROOT";
             const parentNode = query.node(parentId).get();
             const currentPos = parentNode.data.nodes.indexOf(targetId);
-            baseIndex = currentPos + 1; // Chèn sau target
+            baseIndex = currentPos + 1;
           }
         }
 
         const nodesToAdd = nodesData.map((serializedNode: any) => {
           const newNode = query.parseSerializedNode(serializedNode).toNode();
+          const { props } = newNode.data;
 
-          // Cộng Offset
-          if (newNode.data.props) {
-            const currentLeft = parseFloat(newNode.data.props.left) || 0;
-            const currentTop = parseFloat(newNode.data.props.top) || 0;
+          // hepler parse number
+          const getNum = (val: any) => parseFloat(val) || 0;
+          
+          // --- LOGIC CỘNG OFFSET (TOẠ ĐỘ) ---
+          // Xử lý cho Desktop (props.layout)
+          if (props.layout) {
+            const hasLeft = props.layout.left !== undefined;
+            const hasTop = props.layout.top !== undefined;
 
-            newNode.data.props.left = currentLeft + 20;
-            newNode.data.props.top = currentTop + 20;
+            if (hasLeft) props.layout.left = getNum(props.layout.left);
+            if (hasTop) props.layout.top = getNum(props.layout.top);
+          }
+
+          // Xử lý cho Mobile
+          if (props.layout?.mobile) {
+            const hasMobLeft = props.layout.mobile.left !== undefined;
+            const hasMobTop = props.layout.mobile.top !== undefined;
+
+            if (hasMobLeft)
+              props.layout.mobile.left = getNum(props.layout.mobile.left);
+            if (hasMobTop)
+              props.layout.mobile.top = getNum(props.layout.mobile.top) + 20;
           }
 
           return newNode;
         });
 
+        // Thực hiện thêm Node vào Editor
         actions.add(nodesToAdd, parentId, baseIndex);
       } catch (err) {
         console.error("Paste failed:", err);

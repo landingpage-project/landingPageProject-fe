@@ -421,15 +421,22 @@ export const MovableLayer = () => {
   };
 
   const handleDuplicate = () => {
+    let targetParentId = null;
+    if (selectedIds.length > 0) {
+      const firstNodeId = selectedIds[0];
+      const firstNode = query.node(firstNodeId).get();
+      targetParentId = firstNode.data.parent;
+    }
+
     // TRƯỜNG HỢP 1: Multi-select (Chọn nhiều)
     if (selectedIds.length > 1) {
       copy();
-      paste(primaryNode?.data.parent ?? null);
+      paste(targetParentId);
     }
     // TRƯỜNG HỢP 2: Single-select (Chọn 1)
     else if (primaryNodeId) {
       copy(primaryNodeId);
-      paste(primaryNode?.data.parent ?? null);
+      paste(targetParentId);
     }
   };
 
