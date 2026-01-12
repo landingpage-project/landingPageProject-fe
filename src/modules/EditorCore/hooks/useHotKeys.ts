@@ -49,15 +49,22 @@ const useHotKeys = () => {
 
         if (firstSelectedId) {
           const node = query.node(firstSelectedId).get();
+          // Check for background image (legacy or style)
+          const hasBgImage =
+            node.data.props.imageUrl ||
+            node.data.props.style?.default?.backgroundImage;
+
           if (
-            // kiểm tra Section có chứa ảnh nền không
             (node.data.name === "Section" ||
               node.data.displayName === "Section") &&
-            node.data.props.imageUrl
+            hasBgImage
           ) {
             e.preventDefault();
             actions.setProp(firstSelectedId, (props: any) => {
-              if (props.imageUrl) props.imageUrl = "";
+              props.imageUrl = "";
+              if (props.style?.default) {
+                props.style.default.backgroundImage = "";
+              }
             });
             return;
           } else if (isLastSection(query, firstSelectedId)) {

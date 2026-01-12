@@ -11,9 +11,10 @@ import { useDevice } from "../../contexts/DeviceContext";
 export const Icon = (props: any) => {
   const { device } = useDevice();
   const activeProps = resolveStyles(props, device, false);
+  // Ensure isNew is taken from direct props to avoid being overwritten by default content
+  const isNew = props.isNew;
 
   const {
-    isNew = false,
     iconName,
     viewMode = "default", // default, stacked, framed
     shape = "circle", // circle, square
@@ -59,6 +60,7 @@ export const Icon = (props: any) => {
   // Calculate styles based on view mode
   const getContainerStyle = () => {
     const baseStyle: any = {
+      position: "relative",
       top: top === undefined ? "auto" : top,
       left: left === undefined ? "auto" : left,
       width,
@@ -122,7 +124,7 @@ export const Icon = (props: any) => {
         if (ref) connect(drag(ref));
       }}
       id={elementId || undefined}
-      className={`inline-flex items-center cursor-move absolute ${
+      className={`inline-block cursor-move ${
         enabled
           ? "hover:border-blue-500 hover:border-dashed border border-transparent"
           : ""

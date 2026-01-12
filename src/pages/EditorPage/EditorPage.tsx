@@ -34,7 +34,7 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
         try {
           const res: any = await projectApi.getProjectDetail(id);
           if (res.success && res.data) {
-            const svData = res.data.designData;
+            const svData = res.data.draftDesignData;
             // Xử lý chuẩn hóa dữ liệu (string/object)
             if (svData) {
               const dataString =
