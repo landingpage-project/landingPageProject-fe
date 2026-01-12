@@ -296,8 +296,8 @@ export const MovableLayer = () => {
         if (id && lastEvent) {
           actions.setProp(id, (props: any) => {
             updatePropsByDevice(props, {
-              width: `${lastEvent.width}px`,
-              height: `${lastEvent.height}px`,
+              width: lastEvent.width,
+              height: lastEvent.height,
               left: lastEvent.drag.left,
               top: lastEvent.drag.top,
             });

@@ -13,26 +13,46 @@ import {
 export const SectionSettings = () => {
   const {
     background,
-    imageUrl,
+    backgroundImage,
     padding,
     height,
     actions: { setProp },
     zIndex,
-  } = useNode((node) => ({
-    background: node.data.props.background,
-    imageUrl: node.data.props.imageUrl,
-    padding: node.data.props.padding,
-    height: node.data.props.height,
-    zIndex: node.data.props.zIndex,
-  }));
+  } = useNode((node) => {
+    const props = node.data.props;
+    // Safely access nested properties with fallbacks to root props
+    return {
+      background: props.style?.default?.background || props.background,
+      backgroundImage: props.style?.default?.backgroundImage || props.imageUrl,
+      padding: props.style?.default?.padding || props.padding,
+      height: props.layout?.height || props.height,
+      zIndex: props.style?.default?.zIndex || props.zIndex,
+    };
+  });
+
+  // Helper to ensure nested objects exist
+  const initStyle = (props: any) => {
+    if (!props.style) props.style = { default: {}, hover: {} };
+    if (!props.style.default) props.style.default = {};
+  };
+
+  const initLayout = (props: any) => {
+    if (!props.layout) props.layout = {};
+  };
 
   // CONTENT TAB
   const contentTab = (
     <div className="space-y-5">
       <ImageUploadSetting
         label="Background Image"
-        value={imageUrl || ""}
-        onChange={(val) => setProp((props: any) => (props.imageUrl = val))}
+        value={backgroundImage || ""}
+        onChange={(val) =>
+          setProp((props: any) => {
+            initStyle(props);
+            props.style.default.backgroundImage = val;
+            props.imageUrl = val; // Sync for legacy
+          })
+        }
       />
     </div>
   );
@@ -51,15 +71,27 @@ export const SectionSettings = () => {
           min={0}
           max={200}
           defaultValue={20}
-          onChange={(val) => setProp((props: any) => (props.padding = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              initStyle(props);
+              props.style.default.padding = val;
+              props.padding = val; // Sync
+            })
+          }
         />
         <SliderSetting
           label="Height"
           value={height}
           min={0}
           max={1000}
-          defaultValue={0}
-          onChange={(val) => setProp((props: any) => (props.height = val))}
+          defaultValue={400}
+          onChange={(val) =>
+            setProp((props: any) => {
+              initLayout(props);
+              props.layout.height = val;
+              props.height = val; // Sync
+            })
+          }
         />
       </SettingsSection>
 
@@ -71,7 +103,13 @@ export const SectionSettings = () => {
         <ColorSetting
           label="Background Color"
           value={background}
-          onChange={(val) => setProp((props: any) => (props.background = val))}
+          onChange={(val) =>
+            setProp((props: any) => {
+              initStyle(props);
+              props.style.default.background = val;
+              props.background = val; // Sync
+            })
+          }
         />
       </SettingsSection>
     </div>
