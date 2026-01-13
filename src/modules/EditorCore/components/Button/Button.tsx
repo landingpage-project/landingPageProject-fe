@@ -61,6 +61,7 @@ export const Button = (props: any) => {
     gradientColor2,
     gradientAngle,
     isNew, // Ensure isNew is handled if present
+    position,
   } = activeProps;
 
   // Logic hiển thị biến động
@@ -80,7 +81,7 @@ export const Button = (props: any) => {
 
   // Định nghĩa style object inline từ activeProps
   const style = {
-    position: "relative",
+    position: position || "relative",
     background:
       backgroundType === "gradient"
         ? `linear-gradient(${gradientAngle}deg, ${gradientColor1}, ${gradientColor2})`

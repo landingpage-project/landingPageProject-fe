@@ -1,5 +1,5 @@
 // Hàm tính toán khung bao chung cho 1 hoặc nhiều phần tử
-const getBoundingBox = (targets: (HTMLElement | SVGElement)[]) => {
+export const getBoundingBox = (targets: (HTMLElement | SVGElement)[]) => {
   if (targets.length === 0) return null;
 
   // Lấy rect của tất cả các phần tử
