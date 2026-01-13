@@ -14,6 +14,8 @@ const projectApi = {
   updateProject: (id: string, data: any) =>
     axiosClient.put(`/projects/update/${id}`, data),
   deleteProject: (id: string) => axiosClient.delete(`/projects/delete/${id}`),
+  publishProject: (id: string, slug: string) =>
+    axiosClient.post(`/projects/publish/${id}`, { slug }),
 };
 
 export default projectApi;

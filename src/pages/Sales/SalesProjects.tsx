@@ -38,13 +38,22 @@ const SalesProjects = () => {
     fetchProjects();
   }, []);
 
-  const handleCopyLink = (id: string, e: React.MouseEvent) => {
+  // hàm lấy link project
+  const getProjectLink = (project: any) => {
+    const username = user?.username || "sale";
+    // Ưu tiên sử dụng liveUrl lưu trong DB
+    if (project.status === "published" && project.liveUrl) {
+      const separator = project.liveUrl.includes("?") ? "&" : "?";
+      return `${project.liveUrl}${separator}ref=${username}`;
+    }
+    return `${window.location.origin}/view/${project._id}?ref=${username}`;
+  };
+
+  const handleCopyLink = (project: any, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const username = user?.username || "sale";
-    console.log(username);
 
-    const link = `${window.location.origin}/view/${id}?ref=${username}`;
+    const link = getProjectLink(project);
     navigator.clipboard.writeText(link);
     message.success("Đã sao chép liên kết cá nhân hóa!");
   };
@@ -179,7 +188,7 @@ const SalesProjects = () => {
                     </div>
                   )}
                   <Link
-                    to={`/view/${project._id}?ref=${user?.username}`}
+                    to={getProjectLink(project)}
                     target="_blank"
                     className="text-lg font-bold text-gray-800 hover:text-blue-600 transition-colors line-clamp-2"
                     title={project.name}
@@ -240,7 +249,7 @@ const SalesProjects = () => {
               >
                 <Tooltip title="Xem trang">
                   <Link
-                    to={`/view/${project._id}?ref=${user?.username}`}
+                    to={getProjectLink(project)}
                     target="_blank"
                     className={`flex items-center justify-center gap-2 rounded-lg font-medium transition-colors ${
                       viewMode === "list"
@@ -260,7 +269,7 @@ const SalesProjects = () => {
 
                 <Tooltip title="Sao chép Link">
                   <button
-                    onClick={(e) => handleCopyLink(project._id, e)}
+                    onClick={(e) => handleCopyLink(project, e)}
                     className={`flex items-center justify-center gap-2 rounded-lg font-medium transition-colors cursor-pointer ${
                       viewMode === "list"
                         ? "p-2 text-gray-600 hover:bg-gray-100 hover:text-blue-600 flex-1 sm:flex-none border sm:border-none border-gray-200"

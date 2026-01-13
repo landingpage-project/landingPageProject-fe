@@ -9,11 +9,14 @@ import {
   Undo,
   Redo,
   EyeOff,
+  Globe,
 } from "lucide-react";
 import { useEditor } from "@craftjs/core";
 import { useState } from "react";
 import projectApi from "../../../../apis/projectApi";
 import { useDevice } from "../../contexts/DeviceContext";
+import { useData } from "../../contexts/DataContext";
+import { PublishModal } from "./PublishModal";
 
 type TopbarProps = {
   onSave?: (json: string) => void;
@@ -26,6 +29,8 @@ export const Topbar = ({ onSave }: TopbarProps) => {
 
   // loading state
   const [isSaving, setIsSaving] = useState(false);
+  const [showPublishModal, setShowPublishModal] = useState(false);
+  const projectData = useData();
 
   const { device, setDevice } = useDevice();
 
@@ -124,7 +129,28 @@ export const Topbar = ({ onSave }: TopbarProps) => {
         >
           <span className="hidden sm:inline">Lưu nháp</span>
         </Button>
+        <Button
+          type="primary"
+          className="bg-green-600 hover:bg-green-700 border-green-600"
+          icon={<Globe size={16} />}
+          onClick={() => setShowPublishModal(true)}
+        >
+          <span className="hidden sm:inline">Xuất bản</span>
+        </Button>
       </div>
+
+      <PublishModal
+        visible={showPublishModal}
+        onClose={() => {
+          // 1. Bỏ chọn tất cả các item đang active (Mất khung xanh)
+          actions.selectNode([]);
+
+          // 2. Mở Modal
+          setShowPublishModal(false);
+        }}
+        projectId={id || ""}
+        initialSlug={projectData?.slug || ""}
+      />
     </div>
   );
 };

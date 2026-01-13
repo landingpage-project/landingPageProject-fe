@@ -84,7 +84,7 @@ const QuickToolbar = forwardRef(
     return (
       <div
         ref={ref}
-        className="absolute z-[10000] flex items-center bg-white shadow-lg rounded-md border border-gray-200 p-1 transition-none gap-1"
+        className="absolute z-[3000] flex items-center bg-white shadow-lg rounded-md border border-gray-200 p-1 transition-none gap-1"
         style={{
           top: 0,
           left: 0,
