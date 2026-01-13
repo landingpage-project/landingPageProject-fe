@@ -19,6 +19,9 @@ export const Container = (props: any) => {
     justifyContent,
     alignItems,
     gap,
+    left,
+    top,
+    position,
     ...rest
   } = activeProps;
   const {
@@ -34,7 +37,9 @@ export const Container = (props: any) => {
       ref={(ref) => {
         if (ref) connect(drag(ref));
       }}
-      className={`border border-dashed border-transparent ${enabled ? "hover:border-blue-400" : ""}`}
+      className={`border border-dashed border-transparent ${
+        enabled ? "hover:border-blue-400" : ""
+      }`}
       style={{
         display: display || "block", // Mặc định là block nếu không set
         flexDirection,
@@ -48,7 +53,9 @@ export const Container = (props: any) => {
             : `${padding}px`,
         width: width || "100%",
         height: height || "auto",
-        position: "relative",
+        position: position || "relative",
+        left,
+        top,
         ...rest.style,
       }}
     >

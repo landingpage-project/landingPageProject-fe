@@ -5,7 +5,7 @@ import { Trash2, Layers, Settings, ArrowLeft } from "lucide-react";
 import { isLastSection } from "../../utils/editorCheck";
 import { getNodeIcon } from "../../helper/getNodeIcon";
 
-import { GroupSetting } from "../../settings/Controls/GroupSetting";
+import { GroupSetting } from "../../components/Group/GroupSettings";
 import TreeTab from "./TreeTab";
 
 const SettingsView = () => {
@@ -145,7 +145,7 @@ const SettingsView = () => {
                 className="h-[auto] md:h-[calc(100vh-180px)] overflow-y-auto p-4"
                 style={{ scrollbarGutter: "stable" }}
               >
-                {selectedIds.length > 1 ? (
+                {selectedIds.length > 1 || selectedNode?.name === "Group" ? (
                   <GroupSetting />
                 ) : selectedNode && selectedNode.settings ? (
                   <div className="">

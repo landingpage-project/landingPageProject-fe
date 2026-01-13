@@ -8,7 +8,6 @@ export * from "./BoxShadowSetting";
 export * from "./BorderSetting";
 export * from "./LayerSetting";
 export * from "./UploadSetting";
-export * from "./GroupSetting";
 export * from "./VerticalAlignSetting";
 export * from "./ActionsSetting";
 export * from "./RadiusSetting";
