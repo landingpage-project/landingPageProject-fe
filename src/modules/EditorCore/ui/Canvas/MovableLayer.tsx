@@ -12,6 +12,7 @@ import { useLayerActions } from "../../hooks/useLayerActions";
 import { useAlignment } from "../../hooks/useAlignment";
 import { useDevice } from "../../contexts/DeviceContext";
 import QuickToolbar from "./QuickToolbar";
+import { useGrouping } from "../../hooks/useGrouping";
 
 const LAYOUT_KEYS = [
   "top",
@@ -81,6 +82,7 @@ export const MovableLayer = () => {
   // Logic hooks (Copy/Paste/Z-Index)
   const { copy, paste } = useClipboard();
   const { bringToFront, sendToBack } = useLayerActions(primaryNodeId);
+  const { handleGroup, handleUngroup } = useGrouping();
 
   // CHUYỂN ĐỔI: CRAFT IDs -> DOM ELEMENTS
   useEffect(() => {
@@ -231,13 +233,13 @@ export const MovableLayer = () => {
       if (id && lastEvent) {
         actions.setProp(id, (props: any) => {
           updatePropsByDevice(props, {
-            left: lastEvent.left,
-            top: lastEvent.top,
+            left: target.offsetLeft,
+            top: target.offsetTop,
           });
         });
       }
     },
-    [actions, device] // Nhớ thêm dependency device
+    [actions, device]
   );
 
   const onDragGroupEnd = useCallback(
@@ -247,8 +249,8 @@ export const MovableLayer = () => {
         if (id && lastEvent) {
           actions.setProp(id, (props: any) => {
             updatePropsByDevice(props, {
-              left: lastEvent.left,
-              top: lastEvent.top,
+              left: target.offsetLeft,
+              top: target.offsetTop,
             });
           });
         }
@@ -296,8 +298,8 @@ export const MovableLayer = () => {
         if (id && lastEvent) {
           actions.setProp(id, (props: any) => {
             updatePropsByDevice(props, {
-              width: `${lastEvent.width}px`,
-              height: `${lastEvent.height}px`,
+              width: lastEvent.width,
+              height: lastEvent.height,
               left: lastEvent.drag.left,
               top: lastEvent.drag.top,
             });
@@ -421,15 +423,22 @@ export const MovableLayer = () => {
   };
 
   const handleDuplicate = () => {
+    let targetParentId = null;
+    if (selectedIds.length > 0) {
+      const firstNodeId = selectedIds[0];
+      const firstNode = query.node(firstNodeId).get();
+      targetParentId = firstNode.data.parent;
+    }
+
     // TRƯỜNG HỢP 1: Multi-select (Chọn nhiều)
     if (selectedIds.length > 1) {
       copy();
-      paste(primaryNode?.data.parent ?? null);
+      paste(targetParentId);
     }
     // TRƯỜNG HỢP 2: Single-select (Chọn 1)
     else if (primaryNodeId) {
       copy(primaryNodeId);
-      paste(primaryNode?.data.parent ?? null);
+      paste(targetParentId);
     }
   };
 
@@ -449,13 +458,8 @@ export const MovableLayer = () => {
     alignNodes(alignment);
   };
 
-  const handleGroup = () => {
-    console.log("Group action - coming soon");
-  };
-
-  const handleUngroup = () => {
-    console.log("Ungroup action - coming soon");
-  };
+  // START: functions handled by useGrouping hook
+  // END: functions handled by useGrouping hook
 
   // --- LOGIC HIỂN THỊ LABEL & TOOLBAR ---
   // Xác định chế độ
@@ -465,6 +469,12 @@ export const MovableLayer = () => {
 
   const isSection =
     targets.length === 1 && primaryNode?.data.name === "Section";
+
+  // Check if selected item is a Group
+  const isSelectedGroup =
+    targets.length === 1 &&
+    (!!primaryNode?.data.props?.isGroup ||
+      primaryNode?.data.displayName === "Group");
 
   const isBackground = isRealRoot || isSection;
 
@@ -586,6 +596,7 @@ export const MovableLayer = () => {
           onGroup={handleGroup}
           onUngroup={handleUngroup}
           isMultiSelect={isMulti}
+          isGroup={isSelectedGroup}
         />
       )}
 

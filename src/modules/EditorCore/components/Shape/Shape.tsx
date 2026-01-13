@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import { useNode, useEditor } from "@craftjs/core";
 
 import { useDropAutoPosition } from "../../hooks/useDropAutoPosition";
-import { SVGShapes, SHAPE_OPTIONS } from "../../utils/SVGShapes";
+import { SVGShapes } from "../../utils/SVGShapes";
 
 import { ShapeSettings } from "./ShapeSettings";
 import { useActionHandler } from "../../hooks/useActionHandler";
@@ -12,9 +12,9 @@ import { useDevice } from "../../contexts/DeviceContext";
 export const Shape = (props: any) => {
   const { device } = useDevice();
   const activeProps = resolveStyles(props, device, false);
+  const isNew = props.isNew; // Prioritize props.isNew
 
   const {
-    isNew = false,
     shapeName = "Circle",
     color = "#e5e7eb",
     imageUrl = "",
@@ -82,7 +82,7 @@ export const Shape = (props: any) => {
         if (ref) connect(drag(ref));
       }}
       id={elementId || undefined}
-      className={`absolute inline-block cursor-move ${
+      className={`inline-block cursor-move ${
         enabled
           ? "hover:border-blue-500 hover:border-dashed border border-transparent"
           : ""
@@ -90,6 +90,7 @@ export const Shape = (props: any) => {
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       style={{
+        position: "relative",
         top: top === undefined ? "auto" : top,
         left: left === undefined ? "auto" : left,
         width: width,

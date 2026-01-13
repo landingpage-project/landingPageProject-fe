@@ -3,14 +3,27 @@ import { Menu } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { subMenuItems, mainMenuItems } from "../assets/data";
+import { useAuthStore } from "../stores/useAuthStore";
 import SubLandingPage from "../components/SubMenu/SubLandingPage";
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isMobile?: boolean;
+  onClose?: () => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isMobile, onClose }) => {
+  const { user } = useAuthStore();
   const location = useLocation();
   const navigate = useNavigate();
   const isLandingPagesActive = location.pathname.startsWith("/landing-pages");
   const isLeadsActive = location.pathname.startsWith("/leads");
   const isResourcesActive = location.pathname.startsWith("/resources");
+
+  // lọc item sidebar dựa vào role user
+  const filteredItems = mainMenuItems.filter((item) => {
+    if (!item.roles) return true;
+    return item.roles.includes(user?.role || "");
+  });
 
   // Map of parent routes to their default child routes
   const menuRedirects: Record<string, string> = {
@@ -26,6 +39,10 @@ const Sidebar: React.FC = () => {
       navigate(redirectTo);
     } else {
       navigate(key);
+    }
+    // Close sidebar on mobile after click
+    if (isMobile && onClose) {
+      onClose();
     }
   };
 
@@ -46,7 +63,11 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <div className="w-sidebar bg-bg-sidebar border-r border-border-default h-screen fixed left-0 top-0 bottom-0 overflow-auto">
+    <div
+      className={`w-sidebar bg-bg-sidebar border-r border-border-default h-screen ${
+        isMobile ? "" : "fixed left-0 top-0 bottom-0"
+      } overflow-auto`}
+    >
       {/* Logo Section */}
       <div className="h-15 flex items-center px-4 border-b border-border-default bg-white">
         <div className="flex items-center gap-2.5">
@@ -66,7 +87,7 @@ const Sidebar: React.FC = () => {
           selectedKeys={getSelectedKeys()}
           onClick={handleMenuClick}
           className="border-none bg-transparent"
-          items={mainMenuItems}
+          items={filteredItems}
         />
       </div>
 

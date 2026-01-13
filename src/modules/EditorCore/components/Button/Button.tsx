@@ -13,7 +13,6 @@ import ContentEditableComponent from "../../settings/ContentEditable";
 
 export const Button = (props: any) => {
   const { device } = useDevice();
-  console.log("Content bên trong:", props.content);
   const {
     id,
     actions: { setProp },
@@ -33,7 +32,7 @@ export const Button = (props: any) => {
 
   const [isHovered, setIsHovered] = useState(false);
 
-  // Use helper to resolve final styles
+  // Sử dụng helper resolveStyles để tính toán style cuối cùng
   const activeProps = resolveStyles(props, device, isHovered);
 
   const {
@@ -62,6 +61,7 @@ export const Button = (props: any) => {
     gradientColor2,
     gradientAngle,
     isNew, // Ensure isNew is handled if present
+    position,
   } = activeProps;
 
   // Logic hiển thị biến động
@@ -79,8 +79,9 @@ export const Button = (props: any) => {
   useDropAutoPosition(isNew);
   useFontLoader(fontFamily);
 
+  // Định nghĩa style object inline từ activeProps
   const style = {
-    position: "relative",
+    position: position || "relative",
     background:
       backgroundType === "gradient"
         ? `linear-gradient(${gradientAngle}deg, ${gradientColor1}, ${gradientColor2})`
@@ -114,6 +115,7 @@ export const Button = (props: any) => {
     }`,
   };
 
+  // Render component ContentEditableComponent để hỗ trợ sửa text trực tiếp
   return (
     <ContentEditableComponent
       connect={connect}

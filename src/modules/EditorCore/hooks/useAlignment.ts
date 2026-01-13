@@ -47,43 +47,51 @@ export const useAlignment = () => {
       const groupCenterX = (minLeft + maxRight) / 2;
       const groupCenterY = (minTop + maxBottom) / 2;
 
-      // 3. Lấy Rect của cha (Parent Container) để tính toạ độ tương đối
-      // Giả sử tất cả item cùng cấp, lấy cha của item đầu tiên
+      // lấy thông tin cha
       const firstItem = nodesInfo[0];
       const parentDom = firstItem.dom.parentElement;
       const parentRect = parentDom?.getBoundingClientRect();
 
       if (!parentRect) return;
 
-      // 4. Thực hiện căn lề (Update Props)
+      // LOGIC CĂN LỀ
       nodesInfo.forEach((item) => {
         actions.setProp(item.id, (prop: any) => {
+          const target =
+            prop.layout && typeof prop.layout === "object" ? prop.layout : prop;
+          target.position = "absolute";
+
           switch (type) {
             // --- CĂN NGANG ---
             case "left":
               // Mép trái item = Mép trái nhóm - Mép trái cha
-              prop.left = minLeft - parentRect.left;
+              target.left = minLeft - parentRect.left;
               break;
             case "center":
               // Giữa item trùng với Giữa nhóm
               // Left = (Giữa nhóm - 1/2 rộng item) - Mép trái cha
-              prop.left = groupCenterX - item.rect.width / 2 - parentRect.left;
+              target.left =
+                groupCenterX - item.rect.width / 2 - parentRect.left;
               break;
             case "right":
               // Mép phải item = Mép phải nhóm
               // Left = (Mép phải nhóm - Rộng item) - Mép trái cha
-              prop.left = maxRight - item.rect.width - parentRect.left;
+              target.left = maxRight - item.rect.width - parentRect.left;
               break;
 
             // --- CĂN DỌC ---
             case "top":
-              prop.top = minTop - parentRect.top;
+              // Top = Top nhóm - Top item
+              target.top = minTop - parentRect.top;
               break;
             case "middle":
-              prop.top = groupCenterY - item.rect.height / 2 - parentRect.top;
+              // Giữa item trùng với Giữa nhóm
+              // Top = (Giữa nhóm - 1/2 cao item) - Top cha
+              target.top = groupCenterY - item.rect.height / 2 - parentRect.top;
               break;
             case "bottom":
-              prop.top = maxBottom - item.rect.height - parentRect.top;
+              // Bottom = Bottom nhóm - Bottom item
+              target.top = maxBottom - item.rect.height - parentRect.top;
               break;
           }
         });

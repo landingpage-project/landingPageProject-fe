@@ -34,7 +34,7 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
         try {
           const res: any = await projectApi.getProjectDetail(id);
           if (res.success && res.data) {
-            const svData = res.data.designData;
+            const svData = res.data.draftDesignData;
             // Xử lý chuẩn hóa dữ liệu (string/object)
             if (svData) {
               const dataString =
@@ -60,7 +60,7 @@ const EditorPage = ({ userData, enabled = true }: EditorPageProps) => {
     try {
       // Gọi API update project
       console.log("Saving data...", jsonString);
-      await projectApi.updateProject(id, { designData: jsonString });
+      await projectApi.updateProject(id, { draftDesignData: jsonString });
       message.success("Lưu thiết kế thành công");
     } catch (error) {
       console.error("Failed to save project", error);

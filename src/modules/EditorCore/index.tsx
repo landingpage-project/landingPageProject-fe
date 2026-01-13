@@ -1,4 +1,7 @@
 import { Editor, Frame, Element, useEditor } from "@craftjs/core";
+import { Drawer, Grid, Button } from "antd"; // Added Layout, Grid, Button
+import { Menu as MenuIcon } from "lucide-react"; // Added MenuIcon
+import { useState, useEffect } from "react"; // Added useState, useEffect
 
 import { Topbar } from "./ui/Topbar/TopBar";
 import { UnifiedLeftPanel } from "./ui/UnifiedLeftPanel";
@@ -19,6 +22,8 @@ interface EditorLayoutProps {
   onSave?: (json: string) => void;
 }
 
+const { useBreakpoint } = Grid;
+
 const EditorLayout = ({
   showSidebar,
   showTopbar,
@@ -30,6 +35,11 @@ const EditorLayout = ({
     enabled: state.options.enabled,
   }));
 
+  const screens = useBreakpoint();
+  // Default to desktop if screens is empty (SSR) but client side it updates.
+  // !screens.md implies < 768px.
+  const isMobile = screens.md === false;
+
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gray-100">
       <EditorEvents />
@@ -38,34 +48,67 @@ const EditorLayout = ({
 
       <div className="flex flex-1 overflow-hidden h-full">
         {/* 2. Sidebar (Toolbox) */}
-        {showSidebar && enabled && <UnifiedLeftPanel />}
+        {showSidebar && enabled && (
+          <UnifiedLeftPanel initialCollapsed={isMobile} isMobile={isMobile} />
+        )}
 
         {/* 3. Canvas Area (Vùng vẽ) */}
-        <div className={`flex-1 bg-gray-200 ${enabled ? "p-8" : ""} overflow-auto flex justify-center relative transition-all duration-300 scrollbar-hide`}>
+        <div
+          className={`flex-1 h-full relative overflow-auto bg-gray-200 flex justify-center transition-all duration-300 scrollbar-hide ${
+            enabled ? "py-8" : ""
+          }`}
+        >
+          {/* --- ARTBOARD (Trang giấy) --- */}
           <div
-            className={`
-              craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 
-              ${
-                device === "mobile"
-                  ? "w-[375px] h-[812px] my-8 border-8 border-gray-800 rounded-[30px] overflow-hidden" // iPhone X Style
-                  : "w-full min-h-screen" // Desktop Full
-              }
+            id="craft-artboard"
+            className={`craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 ease-in-out origin-top flex-shrink-0
+              ${enabled ? "ring-1 ring-gray-300" : ""} 
             `}
+            style={{
+              // LOGIC QUAN TRỌNG NHẤT:
+              width: device === "mobile" ? "375px" : "1280px",
+
+              // Mobile: Fixed height viewport. Desktop: Min height page.
+              height: device === "mobile" ? "812px" : "auto",
+              minHeight: device === "mobile" ? "unset" : "100vh",
+
+              // Bo góc và viền nếu là Mobile/Tablet giả lập
+              borderRadius: device !== "desktop" ? "30px" : "0px",
+              border: device !== "desktop" ? "12px solid #333" : "none",
+
+              // Mobile Clip content
+              overflow: device === "mobile" ? "hidden" : "visible",
+            }}
           >
-            {/* Logic nạp dữ liệu cũ (nếu có) */}
-            <DataLoading json={json} />
+            {/* mô phỏng tai thỏ */}
+            {device === "mobile" && (
+              <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[120px] h-[30px] bg-[#1f2937] z-50 rounded-b-[20px] pointer-events-none"></div>
+            )}
+            {/* --- NỘI DUNG --- */}
+            <div
+              className={`w-full h-full relative ${
+                device === "mobile" ? "overflow-y-auto bg-white" : ""
+              }`}
+            >
+              <DataLoading json={json} />
 
-            <Frame>
-              {/* Nội dung mặc định nếu JSON rỗng (Trang trắng) */}
-              <Element is={DefaultTools.Page} canvas>
-                <Element is={DefaultTools.Section} canvas padding={40}>
-                  <DefaultTools.Text text="Bắt đầu thiết kế trang Landing Page của bạn..." />
+              <Frame>
+                <Element is={DefaultTools.Page} canvas>
+                  <Element
+                    is={DefaultTools.Section}
+                    canvas
+                    padding={40}
+                  ></Element>
                 </Element>
-              </Element>
-            </Frame>
+              </Frame>
 
-            {/* Layer hỗ trợ kéo thả & QuickToolbar */}
-            <MovableLayer />
+              {enabled && <MovableLayer />}
+            </div>
+
+            {/* mô phỏng nút home */}
+            {device === "mobile" && (
+              <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[100px] h-[5px] bg-gray-800 rounded-full z-50 pointer-events-none opacity-20"></div>
+            )}
           </div>
         </div>
       </div>

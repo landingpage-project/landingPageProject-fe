@@ -23,7 +23,7 @@ export const Page = (props: any) => {
       }}
       className={`min-h-screen h-full w-full relative flex flex-col ${
         device === "mobile"
-          ? `rounded-[22px] ${enabled ? "overflow-visible" : "overflow-hidden"}`
+          ? `rounded-[22px] ${enabled ? "overflow-visible" : "overflow-y-auto no-scrollbar"}`
           : ""
       }`}
       style={{

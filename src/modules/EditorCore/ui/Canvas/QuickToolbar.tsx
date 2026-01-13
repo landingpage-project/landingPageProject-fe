@@ -27,12 +27,14 @@ const QuickToolbar = forwardRef(
       onGroup,
       onUngroup,
       isMultiSelect,
+      isGroup,
     }: any,
     ref: any
   ) => {
     const [popoverOpen, setPopoverOpen] = useState(false);
     const [tooltipOpen, setTooltipOpen] = useState(false);
-
+    console.log("is group?",isGroup);
+    
     // Style chung cho icon
     const iconBtnStyle = {
       display: "flex",
@@ -84,7 +86,7 @@ const QuickToolbar = forwardRef(
     return (
       <div
         ref={ref}
-        className="absolute z-[10000] flex items-center bg-white shadow-lg rounded-md border border-gray-200 p-1 transition-none gap-1"
+        className="absolute z-[3000] flex items-center bg-white shadow-lg rounded-md border border-gray-200 p-1 transition-none gap-1"
         style={{
           top: 0,
           left: 0,
@@ -198,6 +200,22 @@ const QuickToolbar = forwardRef(
         {/* === PHẦN SINGLE-SELECT === */}
         {!isMultiSelect && (
           <>
+            {isGroup && (
+              <>
+                <Tooltip title="Bỏ nhóm (Ungroup)" placement="bottom">
+                  <Button
+                    type="text"
+                    size="small"
+                    style={iconBtnStyle}
+                    onClick={onUngroup}
+                  >
+                    <Ungroup size={14} />
+                  </Button>
+                </Tooltip>
+                <Divider type="vertical" className="h-4 mx-1 bg-gray-300" />
+              </>
+            )}
+
             <Popover
               content={layerMenuContent}
               trigger="click"

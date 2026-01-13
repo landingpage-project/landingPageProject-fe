@@ -55,14 +55,7 @@ const ComponentCard = ({
         }
       }}
       onClick={onClick}
-      className="
-        group flex flex-col items-center justify-center 
-        aspect-square 
-        bg-white border border-gray-200 rounded-md shadow-sm
-        cursor-grab active:cursor-grabbing
-        transition-all duration-200 ease-in-out
-        hover:border-blue-500 hover:shadow-md hover:-translate-y-0.5
-      "
+      className="group flex flex-col items-center justify-center aspect-square bg-white border border-gray-200 rounded-md shadow-sm cursor-grab active:cursor-grabbing transition-all duration-200 ease-in-out hover:border-blue-500 hover:shadow-md hover:-translate-y-0.5"
     >
       <div className="mb-2 p-2 bg-gray-50 rounded-full group-hover:bg-blue-50 transition-colors">
         <Icon
@@ -104,7 +97,7 @@ const CategorySection = ({
     <div className="mb-2">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between py-2 px-1 mb-2 group focus:outline-none select-none"
+        className="w-full flex items-center justify-between py-2 px-1 group focus:outline-none select-none"
       >
         <div className="flex items-center flex-1">
           <span className="text-xs font-bold text-gray-800 uppercase tracking-wider group-hover:text-blue-600 transition-colors">
@@ -123,14 +116,9 @@ const CategorySection = ({
       </button>
 
       <div
-        className={`
-            grid grid-cols-2 lg:grid-cols-3 gap-3 overflow-hidden transition-all duration-300 ease-in-out origin-top
-            ${
-              isOpen
-                ? "max-h-[1000px] opacity-100 mb-4"
-                : "max-h-0 opacity-0 mb-0"
-            }
-        `}
+        className={`grid grid-cols-4 md:grid-cols-3 pt-2 gap-3 overflow-hidden transition-all duration-300 ease-in-out origin-top ${
+          isOpen ? "max-h-[1000px] opacity-100 mb-4" : "max-h-0 opacity-0 mb-0"
+        }`}
       >
         {children}
       </div>
