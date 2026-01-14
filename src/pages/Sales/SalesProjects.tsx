@@ -272,7 +272,7 @@ const SalesProjects = () => {
                     {viewMode === "grid" && (
                       <span className="hidden sm:inline text-sm">
                         {project.status === "published"
-                          ? "Open Website"
+                          ? "Open"
                           : "Preview"}
                       </span>
                     )}
