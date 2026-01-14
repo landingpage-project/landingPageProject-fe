@@ -353,7 +353,7 @@ const ComponentItems = () => {
       </div>
 
       {/* --- WIDGET LIST --- */}
-      <div className="flex-1 overflow-y-auto px-4 pb-4 scrollbar-thin scrollbar-thumb-gray-300 [scrollbar-gutter:stable]">
+      <div className="flex-1 overflow-y-auto px-4 pb-10 scrollbar-thin scrollbar-thumb-gray-300 [scrollbar-gutter:stable]">
         {filterItems(layoutItems).length > 0 && (
           <CategorySection title="Layout" forceOpen={isSearching}>
             {filterItems(layoutItems).map((item, idx) => (
