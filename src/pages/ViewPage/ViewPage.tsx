@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { message, Spin, Result, Button } from "antd";
+
+import * as DefaultTools from "../../modules/EditorCore/components";
 import { EditorCore } from "../../modules/EditorCore";
 import projectApi from "../../apis/projectApi";
 import { userApi } from "../../apis/userApi";
-import * as DefaultTools from "../../modules/EditorCore/components";
+import { useSubdomain } from "../../hooks/useSubdomain";
 
 const ViewPage = () => {
-  const { id } = useParams();
+  const { id } = useParams(); // lấy id
+  const subdomain = useSubdomain(); // lấy subdomain
+
   const [searchParams] = useSearchParams();
   const refUsername = searchParams.get("ref");
 
@@ -19,28 +23,57 @@ const ViewPage = () => {
   useEffect(() => {
     if (id) {
       fetchData();
+    } else {
+      setLoading(false);
     }
-  }, [id, refUsername]);
+  }, [id, refUsername, subdomain]);
 
   const fetchData = async () => {
     setLoading(true);
     setError(null);
     try {
-      // 1. Fetch Project Data
-      const projectRes: any = await projectApi.getPublicProjectDetail(id!);
-      if (!projectRes.success || !projectRes.data) {
+      // xác định định danh
+      const indentifier = subdomain || id;
+
+      if (!indentifier) {
         setError("Không tìm thấy dự án");
         return;
       }
 
-      // Use published data, fallback to draft if not found (or legacy data if needed)
-      const svData =
-        projectRes.data.publishedDesignData || projectRes.data.draftDesignData;
-      if (svData) {
-        const dataString =
-          typeof svData === "object" ? JSON.stringify(svData) : svData;
-        setDesignData(dataString);
+      // call api logic
+      let projectRes: any;
+
+      if (subdomain) {
+        // PUBLIC VIEW (subdomain) -> Public API
+        projectRes = await projectApi.getPublicProjectDetail(subdomain);
+      } else {
+        // PREVIEW MODE (id) -> Auth API (Owner only)
+        projectRes = await projectApi.getProjectDetail(id as string);
       }
+
+      if (!projectRes?.success || !projectRes?.data) {
+        setError("Không tìm thấy dự án hoặc bạn không có quyền truy cập");
+        return;
+      }
+
+      // Nếu xem qua Subdomain (Live) -> Ưu tiên lấy publishedDesignData
+      // Nếu xem qua Preview (ID) -> Ưu tiên lấy draftDesignData (hoặc published nếu không có draft)
+      let svData;
+      if (subdomain) {
+        svData = projectRes.data.publishedDesignData;
+        if (!svData) {
+          setError("Trang web này đang bảo trì hoặc chưa xuất bản.");
+          return;
+        }
+      } else {
+        svData =
+          projectRes.data.draftDesignData ||
+          projectRes.data.publishedDesignData;
+      }
+
+      const dataString =
+        typeof svData === "object" ? JSON.stringify(svData) : svData;
+      setDesignData(dataString);
 
       // 2. Fetch Sales Profile (if ref exists)
       let saleProfile = null;
@@ -72,7 +105,6 @@ const ViewPage = () => {
         project: projectRes.data,
       });
     } catch (err) {
-      console.error("ViewPage Error:", err);
       setError("Có lỗi xảy ra khi tải trang");
     } finally {
       setLoading(false);
@@ -95,9 +127,11 @@ const ViewPage = () => {
           title="Oops!"
           subTitle={error}
           extra={
-            <Button type="primary" href="/">
-              Về trang chủ
-            </Button>
+            !subdomain && (
+              <Button type="primary" href="/">
+                Về trang chủ
+              </Button>
+            )
           }
         />
       </div>

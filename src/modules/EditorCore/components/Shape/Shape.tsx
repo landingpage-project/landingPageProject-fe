@@ -15,6 +15,7 @@ export const Shape = (props: any) => {
   const isNew = props.isNew; // Prioritize props.isNew
 
   const {
+    position,
     shapeName = "Circle",
     color = "#e5e7eb",
     imageUrl = "",
@@ -90,7 +91,7 @@ export const Shape = (props: any) => {
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       style={{
-        position: "relative",
+        position: position || "relative",
         top: top === undefined ? "auto" : top,
         left: left === undefined ? "auto" : left,
         width: width,

@@ -1,4 +1,4 @@
-import { Button, message } from "antd";
+import { Button } from "antd";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useEditor } from "@craftjs/core";
 import { useState } from "react";
-import projectApi from "../../../../apis/projectApi";
 import { useDevice } from "../../contexts/DeviceContext";
 import { useData } from "../../contexts/DataContext";
 import { PublishModal } from "./PublishModal";
@@ -149,7 +148,7 @@ export const Topbar = ({ onSave }: TopbarProps) => {
           setShowPublishModal(false);
         }}
         projectId={id || ""}
-        initialSlug={projectData?.slug || ""}
+        initialSubdomain={projectData?.subdomain || ""}
       />
     </div>
   );

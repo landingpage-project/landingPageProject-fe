@@ -247,7 +247,13 @@ const SalesProjects = () => {
                     : "p-4 pt-0 grid grid-cols-2 w-full"
                 }`}
               >
-                <Tooltip title="Xem trang">
+                <Tooltip
+                  title={
+                    project.status === "published"
+                      ? "Mở Website"
+                      : "Xem trước (Preview)"
+                  }
+                >
                   <Link
                     to={getProjectLink(project)}
                     target="_blank"
@@ -259,10 +265,16 @@ const SalesProjects = () => {
                   >
                     <ExternalLink size={18} />
                     {(viewMode === "grid" || viewMode === "list") && ( // Show label on mobile list view too for better touch target
-                      <span className="sm:hidden text-sm">Xem</span>
+                      <span className="sm:hidden text-sm">
+                        {project.status === "published" ? "Mở Web" : "Preview"}
+                      </span>
                     )}
                     {viewMode === "grid" && (
-                      <span className="hidden sm:inline text-sm">Xem</span>
+                      <span className="hidden sm:inline text-sm">
+                        {project.status === "published"
+                          ? "Open Website"
+                          : "Preview"}
+                      </span>
                     )}
                   </Link>
                 </Tooltip>
