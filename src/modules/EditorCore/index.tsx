@@ -18,10 +18,11 @@ interface EditorLayoutProps {
   showSidebar?: boolean;
   showTopbar?: boolean;
   json?: string | null;
-  onSave?: (json: string) => void;
+  onSave?: (json: string, name?: string, isAutoSave?: boolean) => void;
 }
 
 const { useBreakpoint } = Grid;
+
 const EditorLayout = ({
   showSidebar,
   showTopbar,
@@ -157,7 +158,7 @@ const EditorLayout = ({
 
 export interface EditorCoreProps {
   json?: string | null; // Dữ liệu thiết kế (JSON String)
-  onSave?: (json: string) => void; // Callback khi bấm nút Save
+  onSave?: (json: string, name?: string, isAutoSave?: boolean) => void; // Callback khi bấm nút Save
   enabled?: boolean; // Chế độ Edit (true) hay View (false)
   enabledComponents?: any; // cho phép chọn các component mong muốn
   config?: {
