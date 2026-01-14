@@ -1,6 +1,7 @@
 import { Form, Layout, Drawer, Grid } from "antd";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom"; // Nhớ import Outlet
 import { ToastContainer } from "react-toastify";
+import { useEffect, useState } from "react";
 
 // components
 import Sidebar from "./components/Sidebar";
@@ -16,15 +17,16 @@ import Leads from "./pages/Lead/Leads";
 import Resources from "./pages/Resources/Resources";
 import Setting from "./pages/SettingPage/Setting";
 import Tags from "./pages/Landingpage/Tags";
-import EditorPage from "./pages/EditorPage/EditorPage"; // Import trang Editor của bạn
-// import ViewPage from "./pages/ViewPage/ViewPage"; // Import trang View
+import EditorPage from "./pages/EditorPage/EditorPage";
+import ViewPage from "./pages/ViewPage/ViewPage";
 import SalesProfile from "./pages/Sales/SalesProfile";
 import SalesProjects from "./pages/Sales/SalesProjects";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
+
+// stores & hooks
 import { useAuthStore } from "./stores/useAuthStore";
-import ViewPage from "./pages/ViewPage/ViewPage";
-import { useEffect, useState } from "react";
+import { useSubdomain } from "./hooks/useSubdomain";
 
 const { Content } = Layout;
 const { useBreakpoint } = Grid;
@@ -32,6 +34,7 @@ const { useBreakpoint } = Grid;
 // Tạo Component Layout chính (Chứa Sidebar + Header)
 const MainLayout = () => {
   const screens = useBreakpoint();
+  const subdomain = useSubdomain();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isMobile = !screens.lg; // lg is 1024px. !lg means < 1024px
 
@@ -41,6 +44,8 @@ const MainLayout = () => {
       setMobileOpen(false);
     }
   }, [isMobile]);
+
+  if (subdomain) return <ViewPage />;
 
   return (
     <Layout className="min-h-screen">

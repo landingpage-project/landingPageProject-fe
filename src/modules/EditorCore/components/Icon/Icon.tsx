@@ -15,6 +15,7 @@ export const Icon = (props: any) => {
   const isNew = props.isNew;
 
   const {
+    position,
     iconName,
     viewMode = "default", // default, stacked, framed
     shape = "circle", // circle, square
@@ -60,7 +61,7 @@ export const Icon = (props: any) => {
   // Calculate styles based on view mode
   const getContainerStyle = () => {
     const baseStyle: any = {
-      position: "relative",
+      position: position || "relative",
       top: top === undefined ? "auto" : top,
       left: left === undefined ? "auto" : left,
       width,

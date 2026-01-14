@@ -4,7 +4,7 @@ import styled from "styled-components";
 import { TableSettings } from "./TableSettings";
 import { useDevice } from "../../contexts/DeviceContext";
 import { resolveStyles } from "../../utils/styleResolver";
-import ContentEditableComponent from "../../Settings/ContentEditable";
+import ContentEditableComponent from "../../settings/ContentEditable";
 
 // Styled Components
 const TableWrapper = styled.div`
