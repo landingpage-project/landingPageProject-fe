@@ -16,6 +16,8 @@ const projectApi = {
   deleteProject: (id: string) => axiosClient.delete(`/projects/delete/${id}`),
   publishProject: (id: string, subdomain: string) =>
     axiosClient.post(`/projects/publish/${id}`, { subdomain }),
+  cloneProject: (id: string, name: string) =>
+    axiosClient.post(`/projects/clone/${id}`, { name }),
 };
 
 export default projectApi;
