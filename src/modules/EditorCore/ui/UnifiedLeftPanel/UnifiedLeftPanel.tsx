@@ -1,5 +1,5 @@
 import { useEditor } from "@craftjs/core";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -24,11 +24,10 @@ const UnifiedLeftPanel = ({
   // Sync collapsed state when switching modes if needed, but manual control is fine
   // Force collapse on mobile init? Done via initialCollapsed in parent.
 
-  const { selectedIds, activeNodeId } = useEditor((state) => {
+  const { selectedIds } = useEditor((state) => {
     const ids = Array.from(state.events.selected);
     return {
       selectedIds: ids,
-      activeNodeId: ids[0],
     };
   });
 

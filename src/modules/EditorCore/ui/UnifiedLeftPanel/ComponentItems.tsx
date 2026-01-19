@@ -317,6 +317,8 @@ const ComponentItems = () => {
                   backgroundColor: "#fff",
                   color: "#333",
                   borderRadius: { tl: 4, tr: 4, bl: 4, br: 4 },
+                  textAlign: "center",
+                  verticalAlign: "center",
                 },
               }}
               canvas

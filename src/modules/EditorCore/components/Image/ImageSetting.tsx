@@ -65,18 +65,6 @@ export const ImageSettings = () => {
         }
       />
       <InputSetting
-        label="Or enter URL"
-        value={src}
-        placeholder="https://example.com/image.jpg"
-        onChange={(val) =>
-          setProp((props: any) => {
-            if (!props.content) props.content = {};
-            props.content.src = val;
-          })
-        }
-      />
-
-      <InputSetting
         label="Alt text"
         value={alt}
         placeholder="Image description"

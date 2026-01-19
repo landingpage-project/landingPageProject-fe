@@ -5,26 +5,33 @@ import { Video as VideoIcon } from "lucide-react";
 import { VideoSettings } from "./VideoSettings";
 import { useDropAutoPosition } from "../../hooks/useDropAutoPosition";
 import { useActionHandler } from "../../hooks/useActionHandler";
+import { useDevice } from "../../contexts/DeviceContext";
+import { resolveStyles } from "../../utils/styleResolver";
+import { useData } from "../../contexts/DataContext";
+import { parseText } from "../../utils/textParser";
 
-export const Video = ({
-  isNew = false,
-  url,
-  aspectRatio,
-  autoplay,
-  mute,
-  loop,
-  controls,
-  overlayImage,
-  width,
-  height,
-  borderRadius,
-  boxShadow,
-  elementId,
-  top,
-  left,
-  zIndex,
-  actions,
-}: any) => {
+export const Video = (props: any) => {
+  const { device } = useDevice();
+  const activeProps = resolveStyles(props, device, false);
+
+  const {
+    isNew = false,
+    url,
+    aspectRatio,
+    autoplay,
+    mute,
+    loop,
+    controls,
+    overlayImage,
+    width,
+    borderRadius,
+    boxShadow,
+    elementId,
+    top,
+    left,
+    zIndex,
+    actions,
+  } = activeProps;
   const {
     id,
     connectors: { connect, drag },
@@ -48,6 +55,8 @@ export const Video = ({
   );
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const userData = useData();
+  const displayUrl = parseText(url, userData);
 
   const getEmbedUrl = (url: string) => {
     if (!url) return "";
@@ -76,7 +85,7 @@ export const Video = ({
     return url;
   };
 
-  const embedUrl = getEmbedUrl(url);
+  const embedUrl = getEmbedUrl(displayUrl);
 
   return (
     <div
@@ -109,6 +118,9 @@ export const Video = ({
           boxShadow: boxShadow !== "none" ? boxShadow : undefined,
         }}
       >
+        {enabled && (
+          <div className="absolute inset-0 w-full h-full z-[9999] bg-transparent" />
+        )}
         {overlayImage && !isPlaying ? (
           // Image Overlay with Play Button (Lazy Load)
           <div
@@ -136,19 +148,23 @@ export const Video = ({
         ) : (
           // Video Player
           <>
-            {url.endsWith(".mp4") || url.endsWith(".webm") ? (
+            {displayUrl.endsWith(".mp4") || displayUrl.endsWith(".webm") ? (
               <video
-                src={url}
+                src={displayUrl}
                 autoPlay={autoplay}
                 muted={mute}
                 loop={loop}
                 controls={controls}
-                className="w-full h-full"
+                className={`w-full h-full ${
+                  enabled ? "pointer-events-none" : ""
+                }`}
               />
             ) : (
               <iframe
                 src={embedUrl}
-                className="w-full h-full border-0"
+                className={`w-full h-full border-0 ${
+                  enabled ? "pointer-events-none" : ""
+                }`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
@@ -156,7 +172,7 @@ export const Video = ({
           </>
         )}
 
-        {!url && (
+        {!displayUrl && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-100">
             <VideoIcon size={48} className="text-gray-400 mb-2" />
             <p className="text-sm text-gray-500">Enter video URL in settings</p>
