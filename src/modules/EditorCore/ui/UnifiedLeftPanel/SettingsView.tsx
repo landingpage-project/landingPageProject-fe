@@ -142,7 +142,7 @@ const SettingsView = () => {
             ),
             children: (
               <div
-                className="h-[auto] md:h-[calc(100vh-180px)] overflow-y-auto p-4"
+                className="h-[auto] md:h-[calc(100vh-180px)] overflow-y-auto p-4 pb-20"
                 style={{ scrollbarGutter: "stable" }}
               >
                 {selectedIds.length > 1 || selectedNode?.name === "Group" ? (

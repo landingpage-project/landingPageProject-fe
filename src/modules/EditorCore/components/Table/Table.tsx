@@ -129,7 +129,6 @@ const StyledTable = styled.table<{
   }
 `;
 
-
 export const Table = (props: any) => {
   const {
     connectors: { connect },
@@ -387,7 +386,7 @@ Table.craft = {
       actions: [],
     },
     layout: {
-      width: "auto",
+      width: "100%",
       height: "auto",
       mobile: {},
     },

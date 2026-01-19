@@ -121,7 +121,7 @@ export const Button = (props: any) => {
       connect={connect}
       drag={drag}
       tagName="p"
-      className="px-6 py-2 shadow-md font-medium hover:opacity-90 inline-block"
+      className="px-6 py-2 shadow-md font-medium hover:opacity-90 inline-flex"
       html={displayText}
       onChange={(val) =>
         setProp((props: any) => {

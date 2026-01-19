@@ -85,21 +85,21 @@ const useHotKeys = () => {
           } else if (
             // kiểm tra Image có chứa ảnh không
             (node.data.name === "Image" || node.data.displayName === "Image") &&
-            node.data.props.src
+            node.data.props.content?.src
           ) {
             e.preventDefault();
             actions.setProp(firstSelectedId, (props: any) => {
-              props.src = "";
+              props.content.src = "";
             });
             return;
           } else if (
             // kiểm tra Video có chứa video không
             (node.data.name === "Video" || node.data.displayName === "Video") &&
-            node.data.props.url
+            node.data.props.content?.url
           ) {
             e.preventDefault();
             actions.setProp(firstSelectedId, (props: any) => {
-              props.url = "";
+              props.content.url = "";
             });
             return;
           } else {

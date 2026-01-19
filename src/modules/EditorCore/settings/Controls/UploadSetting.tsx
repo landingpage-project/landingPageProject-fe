@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { Upload, Button, message, Input, Tooltip, Typography } from "antd";
+import { Upload, Button, message, Tooltip, Typography } from "antd";
 import uploadApi from "../../../../apis/uploadApi";
 import { Upload as UploadIcon, Link, Trash2, Eye } from "lucide-react";
+import { VariableInputSetting } from "./VariableInputSetting";
+import { useData } from "../../contexts/DataContext";
+import { parseText } from "../../utils/textParser";
 
 const { Text } = Typography;
 
@@ -20,6 +23,9 @@ export const ImageUploadSetting = ({
 }: ImageUploadSettingProps) => {
   // State để toggle giữa chế độ xem Input URL
   const [showUrlInput, setShowUrlInput] = useState(false);
+  // Get user data
+  const userData = useData();
+  const previewUrl = parseText(value, userData);
 
   const handleUpload = async (file: File) => {
     // 1. Validate File
@@ -60,11 +66,6 @@ export const ImageUploadSetting = ({
     }
 
     return false; // Prevent AntD auto upload
-  };
-
-  // Xử lý khi user paste link vào input
-  const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(e.target.value);
   };
 
   // Cleanup Blob URL để tránh leak memory
@@ -111,13 +112,12 @@ export const ImageUploadSetting = ({
       {/* BODY */}
       <div className="space-y-2">
         {showUrlInput && (
-          <Input
-            size="small"
-            placeholder="https://example.com/image.png"
+          <VariableInputSetting
+            layout="vertical"
+            label="URL / Variable"
             value={value}
-            onChange={handleUrlChange}
-            className="text-xs mb-2"
-            prefix={<Link size={12} className="text-gray-400" />}
+            onChange={(val) => onChange(val)}
+            placeholder="https://... or {{variable}}"
           />
         )}
 
@@ -150,7 +150,7 @@ export const ImageUploadSetting = ({
             {/* Ảnh Preview */}
             <div className="h-32 w-full flex items-center justify-center bg-gray-50/50 relative z-10">
               <img
-                src={value}
+                src={previewUrl}
                 alt="Preview"
                 className="max-w-full max-h-full object-contain"
               />
@@ -183,7 +183,7 @@ export const ImageUploadSetting = ({
                   icon={<Eye size={14} />}
                   size="small"
                   className="border-none bg-white/90 hover:bg-white text-gray-700"
-                  onClick={() => window.open(value, "_blank")}
+                  onClick={() => window.open(previewUrl, "_blank")}
                 />
               </Tooltip>
 
