@@ -131,7 +131,6 @@ const EditorLayout = ({
               }`}
             >
               <DataLoading json={json} />
-
               <Frame>
                 <Element is={DefaultTools.Page} canvas>
                   <Element
