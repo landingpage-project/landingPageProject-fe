@@ -173,9 +173,15 @@ export const Video = (props: any) => {
         )}
 
         {!displayUrl && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-100">
-            <VideoIcon size={48} className="text-gray-400 mb-2" />
-            <p className="text-sm text-gray-500">Enter video URL in settings</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-800 text-white">
+            <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm border border-white/50 flex items-center justify-center mb-3">
+              <VideoIcon
+                size={32}
+                className="text-white ml-1"
+                fill="currentColor"
+              />
+            </div>
+            <p className="text-sm font-medium text-gray-300">Video Player</p>
           </div>
         )}
       </div>
@@ -185,20 +191,28 @@ export const Video = (props: any) => {
 
 Video.craft = {
   props: {
-    isNew: false,
-    url: "",
-    aspectRatio: "16/9",
-    autoplay: false,
-    mute: true,
-    loop: false,
-    controls: true,
-    overlayImage: "",
-    width: "640px",
-    height: "auto",
-    borderRadius: { tl: 0, tr: 0, bl: 0, br: 0 },
-    boxShadow: "none",
-    zIndex: 10,
-    actions: [],
+    content: {
+      url: "",
+      autoplay: false,
+      mute: true,
+      loop: false,
+      controls: true,
+      overlayImage: "",
+      actions: [],
+      isNew: false,
+    },
+    layout: {
+      width: "640px",
+      height: "auto",
+      aspectRatio: "16/9",
+    },
+    style: {
+      default: {
+        borderRadius: { tl: 0, tr: 0, bl: 0, br: 0 },
+        boxShadow: "none",
+        zIndex: 10,
+      },
+    },
   },
   related: { settings: VideoSettings },
 };

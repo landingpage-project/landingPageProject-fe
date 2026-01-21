@@ -21,9 +21,6 @@ const UnifiedLeftPanel = ({
 }: UnifiedLeftPanelProps) => {
   const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
 
-  // Sync collapsed state when switching modes if needed, but manual control is fine
-  // Force collapse on mobile init? Done via initialCollapsed in parent.
-
   const { selectedIds } = useEditor((state) => {
     const ids = Array.from(state.events.selected);
     return {
@@ -34,7 +31,7 @@ const UnifiedLeftPanel = ({
   const hasSelection = selectedIds.length > 0;
 
   const panelClass = isMobile
-    ? `fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 transition-all duration-300 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] z-[9999] flex flex-col ${
+    ? `fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 transition-all duration-300 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] z-[9000] flex flex-col ${
         isCollapsed ? "h-10" : "h-[60vh] rounded-t-xl"
       }`
     : `${

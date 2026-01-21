@@ -78,6 +78,10 @@ export const Text = (props: any) => {
     dropCapSpacing,
     actions,
     position,
+    background,
+    backgroundClip,
+    WebkitBackgroundClip,
+    WebkitTextFillColor,
   } = activeProps;
 
   // logic hiển thị biến động
@@ -120,6 +124,10 @@ export const Text = (props: any) => {
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
     WebkitTextStrokeColor: textStroke?.color || "transparent",
     position: position || "relative",
+    background,
+    backgroundClip,
+    WebkitBackgroundClip,
+    WebkitTextFillColor,
   };
 
   return (

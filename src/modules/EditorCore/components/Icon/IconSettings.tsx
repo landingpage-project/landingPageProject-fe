@@ -10,6 +10,7 @@ import {
   SettingsSection,
   ActionsSetting,
   TextAlignSetting,
+  VerticalAlignSetting,
   LayerSettings,
 } from "../../settings/Controls";
 import { commonIcons } from "../../../../assets/data";
@@ -32,6 +33,7 @@ export const IconSettings = () => {
     zIndex,
     elementActions, // Alias for actions prop
     textAlign,
+    verticalAlign,
   } = useNode((node) => ({
     iconName: node.data.props.content?.iconName,
     viewMode: node.data.props.style?.default?.viewMode,
@@ -48,6 +50,7 @@ export const IconSettings = () => {
     zIndex: node.data.props.style?.default?.zIndex,
     elementActions: node.data.props.content?.actions,
     textAlign: node.data.props.style?.default?.textAlign,
+    verticalAlign: node.data.props.style?.default?.verticalAlign,
   }));
 
   // CONTENT TAB
@@ -71,9 +74,9 @@ export const IconSettings = () => {
         label="View Mode"
         value={viewMode}
         options={[
-          { value: "default", label: "Default (Icon only)" },
-          { value: "stacked", label: "Stacked (Solid background)" },
-          { value: "framed", label: "Framed (Border only)" },
+          { value: "default", label: "Default" },
+          { value: "stacked", label: "Stacked" },
+          { value: "framed", label: "Framed" },
         ]}
         onChange={(val) =>
           setProp((props: any) => {
@@ -110,6 +113,17 @@ export const IconSettings = () => {
             if (!props.style) props.style = {};
             if (!props.style.default) props.style.default = {};
             props.style.default.textAlign = val;
+          })
+        }
+      />
+      
+      <VerticalAlignSetting
+        value={verticalAlign}
+        onChange={(val: string) =>
+          setProp((props: any) => {
+            if (!props.style) props.style = {};
+            if (!props.style.default) props.style.default = {};
+            props.style.default.verticalAlign = val;
           })
         }
       />

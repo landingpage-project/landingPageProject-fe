@@ -44,7 +44,6 @@ export const ShapeSettings = () => {
   const contentTab = (
     <div className="space-y-5">
       {/* Shape Type */}
-      {/* Shape Type */}
       <SelectSetting
         label="Shape Type"
         value={shapeName}

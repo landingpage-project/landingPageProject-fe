@@ -11,6 +11,7 @@ import {
   SelectSetting,
   ImageUploadSetting,
   SettingsTabWrapper,
+  BoxShadowSetting,
 } from "../../settings/Controls";
 
 export const VideoSettings = () => {
@@ -211,10 +212,9 @@ export const VideoSettings = () => {
             })
           }
         />
-        <InputSetting
+        <BoxShadowSetting
           label="Box Shadow"
-          value={boxShadow || ""}
-          placeholder="0 4px 6px rgba(0,0,0,0.1)"
+          value={boxShadow || "none"}
           onChange={(val) =>
             setProp((props: any) => {
               if (!props.style) props.style = {};
