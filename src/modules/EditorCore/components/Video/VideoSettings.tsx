@@ -12,12 +12,16 @@ import {
   ImageUploadSetting,
   SettingsTabWrapper,
   BoxShadowSetting,
+  ColorSetting,
+  SliderSetting,
 } from "../../settings/Controls";
 
 export const VideoSettings = () => {
   const {
     actions: { setProp },
     url,
+    sourceType,
+    playIcon,
     aspectRatio,
     autoplay,
     mute,
@@ -32,6 +36,8 @@ export const VideoSettings = () => {
     elementActions,
   } = useNode((node) => ({
     url: node.data.props.content?.url,
+    sourceType: node.data.props.content?.sourceType,
+    playIcon: node.data.props.content?.playIcon,
     aspectRatio: node.data.props.layout?.aspectRatio,
     autoplay: node.data.props.content?.autoplay,
     mute: node.data.props.content?.mute,
@@ -50,15 +56,33 @@ export const VideoSettings = () => {
   const contentTab = (
     <div className="space-y-5">
       {/* Source Type */}
-      <p className="text-xs text-gray-500 italic">
-        TODO: Source Type (YouTube / Vimeo / Self Hosted)
-      </p>
+      <SelectSetting
+        label="Source Type"
+        value={sourceType || "youtube"}
+        options={[
+          { value: "youtube", label: "YouTube" },
+          { value: "vimeo", label: "Vimeo" },
+          { value: "none", label: "Self Hosted" },
+        ]}
+        onChange={(val) =>
+          setProp((props: any) => {
+            if (!props.content) props.content = {};
+            props.content.sourceType = val;
+          })
+        }
+      />
 
       {/* Video URL */}
       <InputSetting
         label="Video URL"
         value={url}
-        placeholder="https://www.youtube.com/watch?v=..."
+        placeholder={
+          sourceType === "vimeo"
+            ? "https://vimeo.com/123456789"
+            : sourceType === "custom" || sourceType === "none"
+              ? "https://example.com/video.mp4"
+              : "https://www.youtube.com/watch?v=..."
+        }
         onChange={(val) =>
           setProp((props: any) => {
             if (!props.content) props.content = {};
@@ -160,8 +184,9 @@ export const VideoSettings = () => {
           Đặt ảnh bìa riêng. Video chỉ load khi click vào ảnh → Tối ưu tốc độ
           trang!
         </p>
+        {/* Overlay Image */}
         <ImageUploadSetting
-          label="Cover Image"
+          label="Overlay Image (Thumbnail)"
           value={overlayImage}
           onChange={(val) =>
             setProp((props: any) => {
@@ -170,9 +195,58 @@ export const VideoSettings = () => {
             })
           }
         />
-        <p className="text-xs text-gray-500 italic mt-2">
-          TODO: Custom Play Icon style
-        </p>
+
+        {/* Play Icon Settings - Only show when overlay image exists */}
+        {overlayImage && (
+          <>
+            <SelectSetting
+              label="Icon Style"
+              value={playIcon?.style || "default"}
+              options={[
+                { value: "default", label: "Default" },
+                { value: "circle", label: "Circle" },
+                { value: "outline", label: "Outline" },
+                { value: "minimal", label: "Minimal" },
+                { value: "none", label: "None" },
+              ]}
+              onChange={(val) =>
+                setProp((props: any) => {
+                  if (!props.content) props.content = {};
+                  if (!props.content.playIcon) props.content.playIcon = {};
+                  props.content.playIcon.style = val;
+                })
+              }
+            />
+            {playIcon?.style !== "none" && (
+              <>
+                <ColorSetting
+                  label="Icon Color"
+                  value={playIcon?.color || "#ffffff"}
+                  onChange={(val) =>
+                    setProp((props: any) => {
+                      if (!props.content) props.content = {};
+                      if (!props.content.playIcon) props.content.playIcon = {};
+                      props.content.playIcon.color = val;
+                    })
+                  }
+                />
+                <SliderSetting
+                  label="Icon Size"
+                  value={playIcon?.size || 64}
+                  min={32}
+                  max={128}
+                  onChange={(val) =>
+                    setProp((props: any) => {
+                      if (!props.content) props.content = {};
+                      if (!props.content.playIcon) props.content.playIcon = {};
+                      props.content.playIcon.size = val;
+                    })
+                  }
+                />
+              </>
+            )}
+          </>
+        )}
       </SettingsSection>
 
       {/* Appearance */}
