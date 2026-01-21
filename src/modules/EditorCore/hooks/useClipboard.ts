@@ -24,16 +24,19 @@ export const useClipboard = () => {
 
       // 2. Serialize tất cả các node
       const serializedNodes = targets.map((tid) =>
-        query.node(tid).toSerializedNode()
+        query.node(tid).toSerializedNode(),
       );
 
       // 3. Lưu mảng vào LocalStorage
       // Dạng dữ liệu: [Node1, Node2, Node3...]
       localStorage.setItem("craft_clipboard", JSON.stringify(serializedNodes));
 
+      // Reset paste counter khi copy mới
+      localStorage.setItem("craft_paste_count", "0");
+
       message.success(`Đã sao chép ${targets.length} phần tử`);
     },
-    [query, selectedIds]
+    [query, selectedIds],
   );
 
   // --- HÀM CUT (HỖ TRỢ MULTI) ---
@@ -55,16 +58,19 @@ export const useClipboard = () => {
 
       // 3. Thực hiện Copy trước
       const serializedNodes = targets.map((tid) =>
-        query.node(tid).toSerializedNode()
+        query.node(tid).toSerializedNode(),
       );
       localStorage.setItem("craft_clipboard", JSON.stringify(serializedNodes));
+
+      // Reset paste counter khi cut mới
+      localStorage.setItem("craft_paste_count", "0");
 
       // 4. Xóa các node gốc
       targets.forEach((tid) => {
         actions.delete(tid);
       });
     },
-    [actions, query, selectedIds]
+    [actions, query, selectedIds],
   );
 
   // --- HÀM PASTE (HỖ TRỢ MULTI) ---
@@ -76,6 +82,17 @@ export const useClipboard = () => {
       try {
         const parsed = JSON.parse(clipboardData);
         const nodesData = Array.isArray(parsed) ? parsed : [parsed];
+
+        // lấy paste counter và tăng lên
+        const pasteCount = parseInt(
+          localStorage.getItem("craft_paste_count") || "0",
+          10,
+        );
+        const newPasteCount = pasteCount + 1;
+        localStorage.setItem("craft_paste_count", newPasteCount.toString());
+
+        // tính offset dựa trên số lần paste (20px * paste count)
+        const offset = 20 * newPasteCount;
 
         let parentId = "ROOT";
         let baseIndex = undefined;
@@ -104,15 +121,15 @@ export const useClipboard = () => {
 
           // hepler parse number
           const getNum = (val: any) => parseFloat(val) || 0;
-          
+
           // --- LOGIC CỘNG OFFSET (TOẠ ĐỘ) ---
           // Xử lý cho Desktop (props.layout)
           if (props.layout) {
             const hasLeft = props.layout.left !== undefined;
             const hasTop = props.layout.top !== undefined;
 
-            if (hasLeft) props.layout.left = getNum(props.layout.left);
-            if (hasTop) props.layout.top = getNum(props.layout.top);
+            if (hasLeft) props.layout.left = getNum(props.layout.left) + offset;
+            if (hasTop) props.layout.top = getNum(props.layout.top) + offset;
           }
 
           // Xử lý cho Mobile
@@ -121,9 +138,11 @@ export const useClipboard = () => {
             const hasMobTop = props.layout.mobile.top !== undefined;
 
             if (hasMobLeft)
-              props.layout.mobile.left = getNum(props.layout.mobile.left);
+              props.layout.mobile.left =
+                getNum(props.layout.mobile.left) + offset;
             if (hasMobTop)
-              props.layout.mobile.top = getNum(props.layout.mobile.top) + 20;
+              props.layout.mobile.top =
+                getNum(props.layout.mobile.top) + offset;
           }
 
           return newNode;
@@ -135,7 +154,7 @@ export const useClipboard = () => {
         console.error("Paste failed:", err);
       }
     },
-    [actions, query]
+    [actions, query],
   );
 
   return { copy, cut, paste };
