@@ -25,51 +25,51 @@ interface PublishModalProps {
   visible: boolean;
   onClose: () => void;
   projectId: string;
-  initialSlug: string;
+  initialSubdomain: string;
 }
 
 export const PublishModal = ({
   visible,
   onClose,
   projectId,
-  initialSlug,
+  initialSubdomain,
 }: PublishModalProps) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
-  const [currentSlug, setCurrentSlug] = useState(initialSlug);
+  const [currentSubdomain, setCurrentSubdomain] = useState(initialSubdomain);
 
   // Domain hệ thống
-  const systemDomain = import.meta.env.VITE_SYSTEM_DOMAIN || "lvh.me:3000";
+  const systemDomain = import.meta.env.VITE_SYSTEM_DOMAIN || "lvh.me:5173";
 
   useEffect(() => {
     if (visible) {
-      form.setFieldsValue({ slug: initialSlug });
-      setCurrentSlug(initialSlug);
+      form.setFieldsValue({ subdomain: initialSubdomain });
+      setCurrentSubdomain(initialSubdomain);
     }
-  }, [visible, initialSlug, form]);
+  }, [visible, initialSubdomain, form]);
 
-  const handleSlugChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCurrentSlug(e.target.value);
+  const handleSubdomainChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCurrentSubdomain(e.target.value);
   };
 
-  const onFinish = async (values: { slug: string }) => {
+  const onFinish = async (values: { subdomain: string }) => {
     setLoading(true);
     try {
-      const res = await projectApi.publishProject(projectId, values.slug);
+      const res = await projectApi.publishProject(projectId, values.subdomain);
 
       const liveUrl =
-        res.data?.data?.liveUrl || `http://${values.slug}.${systemDomain}`;
+        res.data?.data?.liveUrl || `http://${values.subdomain}.${systemDomain}`;
       setPublishedUrl(liveUrl); // Chuyển sang màn hình Success
     } catch (error: any) {
       const msg = error.response?.data?.message || "Có lỗi xảy ra.";
 
-      // Kiểm tra nếu lỗi liên quan đến trùng slug (Backend trả về 400)
+      // Kiểm tra nếu lỗi liên quan đến trùng subdomain (Backend trả về 400)
       if (error.response?.status === 400) {
-        // Gán lỗi trực tiếp vào ô input "slug"
+        // Gán lỗi trực tiếp vào ô input "subdomain"
         form.setFields([
           {
-            name: "slug",
+            name: "subdomain",
             errors: [msg], // Dòng chữ đỏ sẽ hiện dưới ô input
           },
         ]);
@@ -84,7 +84,7 @@ export const PublishModal = ({
     }
   };
 
-  const previewUrl = `http://${currentSlug || "site"}.${systemDomain}`;
+  const previewUrl = `http://${currentSubdomain || "site"}.${systemDomain}`;
 
   // --- FOOTER ĐỘNG ---
   // Nếu đã publish -> Ẩn footer mặc định để custom UI bên trong
@@ -141,7 +141,7 @@ export const PublishModal = ({
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          initialValues={{ slug: initialSlug }}
+          initialValues={{ subdomain: initialSubdomain }}
           requiredMark={false}
         >
           {/* Browser Mockup */}
@@ -168,7 +168,7 @@ export const PublishModal = ({
                 Địa chỉ trang web (Subdomain)
               </span>
             }
-            name="slug"
+            name="subdomain"
             rules={[
               { required: true, message: "Vui lòng nhập đường dẫn!" },
               {
@@ -190,7 +190,7 @@ export const PublishModal = ({
                   .{systemDomain}
                 </span>
               }
-              onChange={handleSlugChange}
+              onChange={handleSubdomainChange}
               placeholder="ten-du-an-cua-ban"
               className="font-medium"
             />

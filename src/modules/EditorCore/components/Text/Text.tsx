@@ -10,7 +10,7 @@ import { useData } from "../../contexts/DataContext";
 import { parseText } from "../../utils/textParser";
 import { useActionHandler } from "../../hooks/useActionHandler";
 import { resolveStyles } from "../../utils/styleResolver";
-import ContentEditableComponent from "../../Settings/ContentEditable";
+import ContentEditableComponent from "../../settings/ContentEditable";
 
 const StyledContentEditable = styled(ContentEditableComponent)<{
   $dropCap?: boolean;
@@ -77,6 +77,11 @@ export const Text = (props: any) => {
     dropCapSize,
     dropCapSpacing,
     actions,
+    position,
+    background,
+    backgroundClip,
+    WebkitBackgroundClip,
+    WebkitTextFillColor,
   } = activeProps;
 
   // logic hiển thị biến động
@@ -118,7 +123,11 @@ export const Text = (props: any) => {
     textShadow,
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
     WebkitTextStrokeColor: textStroke?.color || "transparent",
-    position: "relative",
+    position: position || "relative",
+    background,
+    backgroundClip,
+    WebkitBackgroundClip,
+    WebkitTextFillColor,
   };
 
   return (

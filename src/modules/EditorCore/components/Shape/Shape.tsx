@@ -12,9 +12,10 @@ import { useDevice } from "../../contexts/DeviceContext";
 export const Shape = (props: any) => {
   const { device } = useDevice();
   const activeProps = resolveStyles(props, device, false);
-  const isNew = props.isNew; // Prioritize props.isNew
+  const isNew = props.content?.isNew || props.isNew;
 
   const {
+    position,
     shapeName = "Circle",
     color = "#e5e7eb",
     imageUrl = "",
@@ -71,7 +72,7 @@ export const Shape = (props: any) => {
   const { style: actionStyle, ...events } = useActionHandler(
     actions || [],
     mode,
-    onSelect
+    onSelect,
   );
 
   const fillColor = imageUrl ? `url(#${patternId})` : color;
@@ -90,7 +91,7 @@ export const Shape = (props: any) => {
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       style={{
-        position: "relative",
+        position: position || "relative",
         top: top === undefined ? "auto" : top,
         left: left === undefined ? "auto" : left,
         width: width,

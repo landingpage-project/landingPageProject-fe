@@ -1,30 +1,43 @@
 import { useState } from "react";
 import { useNode, useEditor } from "@craftjs/core";
-import { Video as VideoIcon } from "lucide-react";
+import { CirclePlay, Play, Video as VideoIcon } from "lucide-react";
 
 import { VideoSettings } from "./VideoSettings";
 import { useDropAutoPosition } from "../../hooks/useDropAutoPosition";
 import { useActionHandler } from "../../hooks/useActionHandler";
+import { useDevice } from "../../contexts/DeviceContext";
+import { resolveStyles } from "../../utils/styleResolver";
+import { useData } from "../../contexts/DataContext";
+import { parseText } from "../../utils/textParser";
 
-export const Video = ({
-  isNew = false,
-  url,
-  aspectRatio,
-  autoplay,
-  mute,
-  loop,
-  controls,
-  overlayImage,
-  width,
-  height,
-  borderRadius,
-  boxShadow,
-  elementId,
-  top,
-  left,
-  zIndex,
-  actions,
-}: any) => {
+export const Video = (props: any) => {
+  const { device } = useDevice();
+  const activeProps = resolveStyles(props, device, false);
+
+  const {
+    isNew = false,
+    url,
+    sourceType = "youtube", // youtube | vimeo | none
+    playIcon = {
+      style: "default", // default | outline | circle | none
+      color: "#ffffff",
+      size: 64,
+    },
+    aspectRatio,
+    autoplay,
+    mute,
+    loop,
+    controls,
+    overlayImage,
+    width,
+    borderRadius,
+    boxShadow,
+    elementId,
+    top,
+    left,
+    zIndex,
+    actions,
+  } = activeProps;
   const {
     id,
     connectors: { connect, drag },
@@ -44,27 +57,96 @@ export const Video = ({
   const { style: actionStyle, ...events } = useActionHandler(
     actions || [],
     mode,
-    onSelect
+    onSelect,
   );
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const userData = useData();
+  const displayUrl = parseText(url, userData);
+
+  // render play icon
+  const renderPlayIcon = () => {
+    if (playIcon.style === "none") return null;
+    const iconSize = playIcon.size || 64;
+    const iconColor = playIcon.color || "#ffffff";
+
+    if (playIcon.style === "default") {
+      return (
+        <div
+          className="rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg backdrop-blur-sm"
+          style={{
+            width: iconSize,
+            height: iconSize,
+            backgroundColor: "rgba(255,255,255,0.25)",
+            border: "1px solid rgba(255,255,255,0.5)",
+          }}
+        >
+          <Play
+            size={iconSize * 0.5}
+            fill="white"
+            className="text-white ml-1"
+          />
+        </div>
+      );
+    }
+
+    // Style: Circle (Icon tròn đặc)
+    if (playIcon.style === "circle") {
+      return (
+        <div className="transition-transform group-hover:scale-110 drop-shadow-md">
+          <CirclePlay
+            size={iconSize}
+            color={iconColor}
+            fill={iconColor}
+            className="text-white"
+          />
+        </div>
+      );
+    }
+
+    // Style: Outline (Icon nét mảnh)
+    if (playIcon.style === "outline") {
+      return (
+        <div className="transition-transform group-hover:scale-110 drop-shadow-md">
+          <CirclePlay size={iconSize} color={iconColor} strokeWidth={1.5} />
+        </div>
+      );
+    }
+
+    // Style: Minimal (Chỉ có hình tam giác)
+    if (playIcon.style === "minimal") {
+      return (
+        <div className="transition-transform group-hover:scale-110 drop-shadow-md">
+          <Play size={iconSize} fill={iconColor} color={iconColor} />
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   const getEmbedUrl = (url: string) => {
     if (!url) return "";
 
     // YouTube
-    if (url.includes("youtube.com") || url.includes("youtu.be")) {
+    if (sourceType === "youtube") {
       const videoId = url.includes("youtu.be")
-        ? url.split("youtu.be/")[1]
+        ? url.split("youtu.be/")[1]?.split("?")[0]
         : url.split("v=")[1]?.split("&")[0];
+
+      if (!videoId) return url;
+
       return `https://www.youtube.com/embed/${videoId}?autoplay=${
         autoplay ? 1 : 0
       }&mute=${mute ? 1 : 0}&loop=${loop ? 1 : 0}&controls=${controls ? 1 : 0}`;
     }
 
     // Vimeo
-    if (url.includes("vimeo.com")) {
-      const videoId = url.split("vimeo.com/")[1];
+    if (sourceType === "vimeo") {
+      const videoId = url.split("vimeo.com/")[1]?.split("?")[0];
+
+      if (!videoId) return url;
+
       return `https://player.vimeo.com/video/${videoId}?autoplay=${
         autoplay ? 1 : 0
       }&muted=${mute ? 1 : 0}&loop=${loop ? 1 : 0}&controls=${
@@ -72,11 +154,10 @@ export const Video = ({
       }`;
     }
 
-    // Self-hosted
     return url;
   };
 
-  const embedUrl = getEmbedUrl(url);
+  const embedUrl = getEmbedUrl(displayUrl);
 
   return (
     <div
@@ -109,6 +190,9 @@ export const Video = ({
           boxShadow: boxShadow !== "none" ? boxShadow : undefined,
         }}
       >
+        {enabled && (
+          <div className="absolute inset-0 w-full h-full z-[9999] bg-transparent" />
+        )}
         {overlayImage && !isPlaying ? (
           // Image Overlay with Play Button (Lazy Load)
           <div
@@ -122,33 +206,29 @@ export const Video = ({
             />
             {/* Play Icon Overlay */}
             <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition-all">
-              <div className="w-20 h-20 rounded-full bg-white/90 group-hover:bg-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
-                <svg
-                  className="w-10 h-10 text-blue-600 ml-1"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </div>
+              {renderPlayIcon()}
             </div>
           </div>
         ) : (
           // Video Player
           <>
-            {url.endsWith(".mp4") || url.endsWith(".webm") ? (
+            {displayUrl.endsWith(".mp4") || displayUrl.endsWith(".webm") ? (
               <video
-                src={url}
+                src={displayUrl}
                 autoPlay={autoplay}
                 muted={mute}
                 loop={loop}
                 controls={controls}
-                className="w-full h-full"
+                className={`w-full h-full ${
+                  enabled ? "pointer-events-none" : ""
+                }`}
               />
             ) : (
               <iframe
                 src={embedUrl}
-                className="w-full h-full border-0"
+                className={`w-full h-full border-0 ${
+                  enabled ? "pointer-events-none" : ""
+                }`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
@@ -156,10 +236,16 @@ export const Video = ({
           </>
         )}
 
-        {!url && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-100">
-            <VideoIcon size={48} className="text-gray-400 mb-2" />
-            <p className="text-sm text-gray-500">Enter video URL in settings</p>
+        {!displayUrl && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-800 text-white">
+            <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm border border-white/50 flex items-center justify-center mb-3">
+              <VideoIcon
+                size={32}
+                className="text-white ml-1"
+                fill="currentColor"
+              />
+            </div>
+            <p className="text-sm font-medium text-gray-300">Video Player</p>
           </div>
         )}
       </div>
@@ -169,20 +255,34 @@ export const Video = ({
 
 Video.craft = {
   props: {
-    isNew: false,
-    url: "",
-    aspectRatio: "16/9",
-    autoplay: false,
-    mute: true,
-    loop: false,
-    controls: true,
-    overlayImage: "",
-    width: "640px",
-    height: "auto",
-    borderRadius: { tl: 0, tr: 0, bl: 0, br: 0 },
-    boxShadow: "none",
-    zIndex: 10,
-    actions: [],
+    content: {
+      url: "",
+      autoplay: false,
+      mute: true,
+      loop: false,
+      controls: true,
+      overlayImage: "",
+      actions: [],
+      isNew: false,
+      sourceType: "youtube",
+      playIcon: {
+        style: "default",
+        color: "#ffffff",
+        size: 64,
+      },
+    },
+    layout: {
+      width: "640px",
+      height: "auto",
+      aspectRatio: "16/9",
+    },
+    style: {
+      default: {
+        borderRadius: { tl: 0, tr: 0, bl: 0, br: 0 },
+        boxShadow: "none",
+        zIndex: 10,
+      },
+    },
   },
   related: { settings: VideoSettings },
 };

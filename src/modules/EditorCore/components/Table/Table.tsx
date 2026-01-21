@@ -4,7 +4,7 @@ import styled from "styled-components";
 import { TableSettings } from "./TableSettings";
 import { useDevice } from "../../contexts/DeviceContext";
 import { resolveStyles } from "../../utils/styleResolver";
-import ContentEditableComponent from "../../Settings/ContentEditable";
+import ContentEditableComponent from "../../settings/ContentEditable";
 
 // Styled Components
 const TableWrapper = styled.div`
@@ -46,8 +46,8 @@ const CellContent = styled.div<{
         p.$textAlign === "center"
           ? "center"
           : p.$textAlign === "right"
-          ? "flex-end"
-          : "flex-start"
+            ? "flex-end"
+            : "flex-start"
       };
     `
       : `
@@ -55,8 +55,8 @@ const CellContent = styled.div<{
         p.$textAlign === "center"
           ? "center"
           : p.$textAlign === "right"
-          ? "flex-end"
-          : "flex-start"
+            ? "flex-end"
+            : "flex-start"
       };
       justify-content: ${p.$verticalAlign};
     `}
@@ -77,6 +77,7 @@ const StyledTable = styled.table<{
   $textAlign: string;
   $color: string;
   $headerBg: string;
+  $headerTextColor: string;
   $evenBg: string;
   $oddBg: string;
   $padding: string;
@@ -101,6 +102,7 @@ const StyledTable = styled.table<{
 
   thead th {
     background-color: ${(p) => p.$headerBg};
+    color: ${(p) => p.$headerTextColor};
     font-weight: bold;
   }
 
@@ -124,11 +126,10 @@ const StyledTable = styled.table<{
       p.$textAlign === "center"
         ? "center"
         : p.$textAlign === "right"
-        ? "flex-end"
-        : "flex-start"};
+          ? "flex-end"
+          : "flex-start"};
   }
 `;
-
 
 export const Table = (props: any) => {
   const {
@@ -156,6 +157,7 @@ export const Table = (props: any) => {
     borderStyle,
     textAlign,
     headerBgColor,
+    headerTextColor,
     evenRowColor,
     oddRowColor,
     cellPadding,
@@ -223,7 +225,7 @@ export const Table = (props: any) => {
   const handleCellChange = (
     rowIndex: number,
     colIndex: number,
-    value: string
+    value: string,
   ) => {
     setProp((p: any) => {
       // p.content.data nested access
@@ -258,7 +260,7 @@ export const Table = (props: any) => {
     rawCell: any,
     rIndex: number,
     cIndex: number,
-    isHeader: boolean
+    isHeader: boolean,
   ) => {
     const cell = getCell(rawCell);
     if (!cell.visible) return null;
@@ -327,6 +329,7 @@ export const Table = (props: any) => {
         $borderWidth={borderWidth}
         $borderStyle={borderStyle}
         $textAlign={textAlign}
+        $headerTextColor={headerTextColor}
         $headerBg={headerBgColor}
         $evenBg={evenRowColor}
         $oddBg={oddRowColor}
@@ -338,7 +341,7 @@ export const Table = (props: any) => {
           <thead>
             <tr>
               {data[0].map((rawCell: any, colIndex: number) =>
-                renderCell(rawCell, 0, colIndex, true)
+                renderCell(rawCell, 0, colIndex, true),
               )}
             </tr>
           </thead>
@@ -351,7 +354,7 @@ export const Table = (props: any) => {
             return (
               <tr key={actualRow}>
                 {row.map((cell: any, cIdx: number) =>
-                  renderCell(cell, actualRow, cIdx, false)
+                  renderCell(cell, actualRow, cIdx, false),
                 )}
               </tr>
             );
@@ -387,7 +390,7 @@ Table.craft = {
       actions: [],
     },
     layout: {
-      width: "auto",
+      width: "600px",
       height: "auto",
       mobile: {},
     },
@@ -401,6 +404,7 @@ Table.craft = {
         verticalAlign: "flex-start",
         fontWeight: "normal",
         headerBgColor: "#f3f4f6",
+        headerTextColor: "#111827",
         evenRowColor: "#ffffff",
         oddRowColor: "#f9fafb",
         cellPadding: "12px",

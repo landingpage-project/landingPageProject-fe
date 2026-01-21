@@ -1,6 +1,6 @@
 import type React from "react";
 import { useNode, useEditor } from "@craftjs/core";
-import ContentEditableComponent from "../../Settings/ContentEditable";
+import ContentEditableComponent from "../../settings/ContentEditable";
 
 import { useDropAutoPosition } from "../../hooks/useDropAutoPosition";
 import { useFontLoader } from "../../hooks/useFontLoader";
@@ -19,6 +19,7 @@ export const Title = (props: any) => {
   const activeProps = resolveStyles(props, device, false);
 
   const {
+    position,
     text,
     level,
     fontSize,
@@ -87,7 +88,7 @@ export const Title = (props: any) => {
     zIndex: zIndex || 10,
     WebkitTextStrokeWidth: textStroke?.width ? `${textStroke.width}px` : "0px",
     WebkitTextStrokeColor: textStroke?.color || "transparent",
-    position: "relative",
+    position: position || "relative",
     ...actionStyle, // Merge cursor style
   };
 

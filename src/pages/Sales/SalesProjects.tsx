@@ -1,21 +1,40 @@
-import { Tag, Tooltip, message, Spin, Empty } from "antd";
+import { Tag, Tooltip, message, Spin, Empty, Modal, Input, Tabs } from "antd";
 import {
-  Copy,
-  ExternalLink,
   Calendar,
   LayoutGrid,
   List as ListIcon,
+  FileStack,
+  Trash2,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import projectApi from "../../apis/projectApi";
+
 import { useAuthStore } from "../../stores/useAuthStore";
+import projectApi from "../../apis/projectApi";
+import ProjectActionButtons from "./ProjectActionButtons";
 
 const SalesProjects = () => {
+  const [activeTab, setActiveTab] = useState("templates");
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [cloneModalOpen, setCloneModalOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<any>(null);
+  const [cloneName, setCloneName] = useState("");
+  const [cloneLoading, setCloneLoading] = useState(false);
   const { user } = useAuthStore();
+  const navigate = useNavigate();
+
+  // Filter projects based on active tab
+  const filteredProjects = projects.filter((project) => {
+    if (activeTab === "templates") {
+      // Show projects not owned by user
+      return project.createdBy?._id !== user?._id;
+    } else {
+      // Show only user's own projects
+      return project.createdBy?._id === user?._id;
+    }
+  });
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -58,6 +77,69 @@ const SalesProjects = () => {
     message.success("Đã sao chép liên kết cá nhân hóa!");
   };
 
+  const handleOpenCloneModal = (project: any, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSelectedProject(project);
+    setCloneName(`${project.name} - Copy`);
+    setCloneModalOpen(true);
+  };
+
+  const handleClone = async () => {
+    if (!cloneName.trim()) {
+      message.error("Vui lòng nhập tên project");
+      return;
+    }
+
+    setCloneLoading(true);
+    try {
+      const res: any = await projectApi.cloneProject(
+        selectedProject._id,
+        cloneName
+      );
+      if (res.success) {
+        message.success("Clone project thành công!");
+        setCloneModalOpen(false);
+        // Navigate to editor with newly cloned project
+        navigate(`/editor/${res.data._id}`);
+      }
+    } catch (error: any) {
+      console.error("Failed to clone project", error);
+      message.error(error.response?.data?.message || "Lỗi khi clone project");
+    } finally {
+      setCloneLoading(false);
+    }
+  };
+
+  const handleDelete = async (project: any, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Confirm before delete
+    const confirmed = window.confirm(
+      `Bạn có chắc chắn muốn xóa dự án "${project.name}"?`
+    );
+    if (!confirmed) return;
+
+    try {
+      const res: any = await projectApi.deleteProject(project._id);
+      if (res.success) {
+        message.success("Đã xóa dự án thành công!");
+        // Refresh project list
+        const projectsRes: any = await projectApi.getAllProject({
+          page: 1,
+          limit: 100,
+        });
+        if (projectsRes.success) {
+          setProjects(projectsRes.data);
+        }
+      }
+    } catch (error: any) {
+      console.error("Failed to delete project", error);
+      message.error(error.response?.data?.message || "Lỗi khi xóa dự án");
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("vi-VN");
   };
@@ -75,10 +157,12 @@ const SalesProjects = () => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-gray-800 tracking-tight">
-            Dự án của tôi
+            {activeTab === "templates" ? "Thư viện Template" : "Dự án của tôi"}
           </h1>
           <p className="text-gray-500 mt-1 md:mt-2 text-sm md:text-base">
-            Quản lý và chia sẻ các Landing Page dành riêng cho bạn
+            {activeTab === "templates"
+              ? "Chọn và clone template từ Marketing để bắt đầu"
+              : "Quản lý và chia sẻ các Landing Page dành riêng cho bạn"}
           </p>
         </div>
 
@@ -106,8 +190,41 @@ const SalesProjects = () => {
         </div>
       </div>
 
-      {projects.length === 0 ? (
-        <Empty description="Bạn chưa có dự án nào" />
+      {/* Tabs */}
+      <Tabs
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        className="mb-6"
+        items={[
+          {
+            key: "templates",
+            label: (
+              <span className="flex items-center gap-2">
+                <FileStack size={16} />
+                <span>Templates Marketing</span>
+              </span>
+            ),
+          },
+          {
+            key: "my-projects",
+            label: (
+              <span className="flex items-center gap-2">
+                <Calendar size={16} />
+                <span>Dự án của tôi</span>
+              </span>
+            ),
+          },
+        ]}
+      />
+
+      {filteredProjects.length === 0 ? (
+        <Empty
+          description={
+            activeTab === "templates"
+              ? "Chưa có template nào từ Marketing"
+              : "Bạn chưa có dự án nào"
+          }
+        />
       ) : (
         <div
           className={
@@ -116,7 +233,7 @@ const SalesProjects = () => {
               : "flex flex-col gap-4"
           }
         >
-          {projects.map((project) => (
+          {filteredProjects.map((project) => (
             <div
               key={project._id}
               className={`
@@ -142,11 +259,16 @@ const SalesProjects = () => {
                 >
                   <Calendar size={viewMode === "list" ? 24 : 20} />
                 </div>
-                {/* Status Badge for List View Mobile */}
+                {/* Status & Template Badges */}
                 {viewMode === "list" && (
-                  <div className="sm:hidden">
+                  <div className="sm:hidden block">
+                    {project.isTemplate && (
+                      <Tag color="purple" className="text-xs py-0 mr-3">
+                        Template
+                      </Tag>
+                    )}
                     <Tag
-                      className="mr-0"
+                      className="mr-0 text-center text-xs py-0"
                       color={
                         project.status === "published" ? "green" : "orange"
                       }
@@ -156,12 +278,34 @@ const SalesProjects = () => {
                   </div>
                 )}
                 {viewMode === "grid" && (
-                  <Tag
-                    className="mr-0"
-                    color={project.status === "published" ? "green" : "orange"}
-                  >
-                    {project.status === "published" ? "Published" : "Draft"}
-                  </Tag>
+                  <div className="flex items-start gap-2">
+                    <div className="flex flex-col gap-1 flex-1">
+                      {project.isTemplate && (
+                        <Tag color="purple" className="text-xs py-0">
+                          Template
+                        </Tag>
+                      )}
+                      <Tag
+                        className="mr-0 text-center text-xs py-0"
+                        color={
+                          project.status === "published" ? "green" : "orange"
+                        }
+                      >
+                        {project.status === "published" ? "Published" : "Draft"}
+                      </Tag>
+                    </div>
+                    {/* Delete icon - only for owned projects in My Projects tab */}
+                    {activeTab === "my-projects" && (
+                      <Tooltip title="Xóa dự án">
+                        <button
+                          onClick={(e) => handleDelete(project, e)}
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </Tooltip>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -174,6 +318,7 @@ const SalesProjects = () => {
                 <div className="mb-1">
                   {viewMode === "list" && (
                     <div className="hidden sm:flex items-center gap-3 mb-1">
+                      {project.isTemplate && <Tag color="purple">Template</Tag>}
                       <Tag
                         className="mr-0"
                         color={
@@ -195,6 +340,12 @@ const SalesProjects = () => {
                   >
                     {project.name}
                   </Link>
+                  {/* Parent project info for clones */}
+                  {project.parentProject && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Cloned from: {project.parentProject.name}
+                    </div>
+                  )}
                   {/* Mobile Update Date for List View */}
                   {viewMode === "list" && (
                     <div className="sm:hidden text-xs text-gray-500 mt-1">
@@ -240,58 +391,45 @@ const SalesProjects = () => {
               </div>
 
               {/* Actions Part */}
-              <div
-                className={`flex items-center gap-2 ${
-                  viewMode === "list"
-                    ? "w-full sm:w-auto sm:ml-4 sm:border-l sm:pl-4 border-gray-100 justify-end"
-                    : "p-4 pt-0 grid grid-cols-2 w-full"
-                }`}
-              >
-                <Tooltip title="Xem trang">
-                  <Link
-                    to={getProjectLink(project)}
-                    target="_blank"
-                    className={`flex items-center justify-center gap-2 rounded-lg font-medium transition-colors ${
-                      viewMode === "list"
-                        ? "p-2 text-gray-600 hover:bg-gray-100 hover:text-blue-600 flex-1 sm:flex-none border sm:border-none border-gray-200"
-                        : "py-2 bg-gray-50 text-gray-700 hover:bg-gray-100"
-                    }`}
-                  >
-                    <ExternalLink size={18} />
-                    {(viewMode === "grid" || viewMode === "list") && ( // Show label on mobile list view too for better touch target
-                      <span className="sm:hidden text-sm">Xem</span>
-                    )}
-                    {viewMode === "grid" && (
-                      <span className="hidden sm:inline text-sm">Xem</span>
-                    )}
-                  </Link>
-                </Tooltip>
-
-                <Tooltip title="Sao chép Link">
-                  <button
-                    onClick={(e) => handleCopyLink(project, e)}
-                    className={`flex items-center justify-center gap-2 rounded-lg font-medium transition-colors cursor-pointer ${
-                      viewMode === "list"
-                        ? "p-2 text-gray-600 hover:bg-gray-100 hover:text-blue-600 flex-1 sm:flex-none border sm:border-none border-gray-200"
-                        : "py-2 bg-blue-50 text-blue-600 hover:bg-blue-100"
-                    }`}
-                  >
-                    <Copy size={18} />
-                    {(viewMode === "grid" || viewMode === "list") && ( // Show label on mobile list view
-                      <span className="sm:hidden text-sm">Copy</span>
-                    )}
-                    {viewMode === "grid" && (
-                      <span className="hidden sm:inline text-sm whitespace-nowrap">
-                        Copy Link
-                      </span>
-                    )}
-                  </button>
-                </Tooltip>
-              </div>
+              <ProjectActionButtons
+                project={project}
+                viewMode={viewMode}
+                user={user}
+                onCopyLink={handleCopyLink}
+                onClone={handleOpenCloneModal}
+                onDelete={handleDelete}
+                getProjectLink={getProjectLink}
+                showDelete={activeTab === "my-projects"}
+              />
             </div>
           ))}
         </div>
       )}
+
+      {/* Clone Modal */}
+      <Modal
+        title="Clone Template"
+        open={cloneModalOpen}
+        onOk={handleClone}
+        onCancel={() => setCloneModalOpen(false)}
+        confirmLoading={cloneLoading}
+        okText="Clone"
+        cancelText="Hủy"
+      >
+        <div className="py-4">
+          <p className="text-sm text-gray-600 mb-4">
+            Clone template "{selectedProject?.name}" để tạo phiên bản riêng của
+            bạn
+          </p>
+          <Input
+            placeholder="Nhập tên project mới"
+            value={cloneName}
+            onChange={(e) => setCloneName(e.target.value)}
+            onPressEnter={handleClone}
+            autoFocus
+          />
+        </div>
+      </Modal>
     </div>
   );
 };

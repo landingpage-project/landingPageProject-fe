@@ -39,9 +39,39 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
   const items: MenuProps["items"] = [
     {
+      key: "user-info",
+      label: (
+        <div className="flex flex-col cursor-default">
+          <span className="font-semibold text-gray-800">
+            {user?.profile?.fullName || "Người dùng"}
+          </span>
+          <span className="text-xs text-gray-500">
+            {user?.email || "user@example.com"}
+          </span>
+        </div>
+      ),
+      disabled: true,
+      style: { cursor: "default", opacity: 1 },
+    },
+    {
+      type: "divider",
+    },
+    {
+      key: "profile",
+      label: "Hồ sơ cá nhân",
+      icon: <User size={16} />,
+      onClick: () => {
+        navigate("/sales/profile");
+      },
+    },
+    {
+      type: "divider",
+    },
+    {
       key: "logout",
       label: "Đăng xuất",
       icon: <LogOut size={16} />,
+      danger: true,
       onClick: handleLogout,
     },
   ];
@@ -87,7 +117,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
               />
               <Button
                 type="primary"
-                className="bg-accent-pink border-none rounded-button font-medium hidden lg:inline-flex" // Hide on mobile
+                className="bg-accent-pink rounded-button font-medium hidden lg:inline-flex" // Hide on mobile
               >
                 🎁 Nâng cấp tài khoản
               </Button>
@@ -106,17 +136,17 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
               </Dropdown>
             </>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 md:gap-3">
               <Button
                 ghost
-                className="text-white border border-solid border-white/40 hover:!text-white hover:!border-white hover:!bg-white/10 font-medium px-6"
+                className="text-white border border-solid border-white/40 hover:!text-white hover:!border-white hover:!bg-white/10 font-medium px-3 text-xs h-8 md:text-sm md:px-6 md:h-9 lg:px-6 lg:h-10"
                 onClick={() => navigate("/auth/register")}
               >
                 Đăng ký
               </Button>
               <Button
                 type="primary"
-                className="bg-white text-blue-600 hover:!bg-gray-100 hover:!text-blue-600 font-bold shadow-lg shadow-blue-900/20 px-6"
+                className="bg-white text-blue-600 hover:!bg-gray-100 hover:!text-blue-600 font-bold shadow-lg shadow-blue-900/20 px-3 text-xs h-8 md:text-sm md:px-6 md:h-9 lg:px-6 lg:h-10"
                 onClick={() => navigate("/auth/login")}
               >
                 Đăng nhập

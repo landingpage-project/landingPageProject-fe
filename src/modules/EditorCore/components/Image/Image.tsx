@@ -6,6 +6,8 @@ import { useDevice } from "../../contexts/DeviceContext";
 import { useActionHandler } from "../../hooks/useActionHandler";
 
 import { resolveStyles } from "../../utils/styleResolver";
+import { useData } from "../../contexts/DataContext";
+import { parseText } from "../../utils/textParser";
 
 export const Image = (props: any) => {
   const { device } = useDevice();
@@ -46,6 +48,9 @@ export const Image = (props: any) => {
     enabled: state.options.enabled,
   }));
 
+  const userData = useData();
+  const displaySrc = parseText(src, userData);
+
   const mode = enabled ? "edit" : "preview";
   const onSelect = () => {
     if (enabled) editorActions.selectNode(id);
@@ -80,9 +85,9 @@ export const Image = (props: any) => {
       }}
       {...events}
     >
-      {src ? (
+      {displaySrc ? (
         <img
-          src={src}
+          src={displaySrc}
           alt={alt}
           className="w-full h-full"
           style={{
@@ -106,6 +111,15 @@ export const Image = (props: any) => {
             borderTopRightRadius: `${borderRadius?.tr || 0}px`,
             borderBottomRightRadius: `${borderRadius?.br || 0}px`,
             borderBottomLeftRadius: `${borderRadius?.bl || 0}px`,
+            ...(borderWidth
+              ? {
+                  borderWidth,
+                  borderStyle,
+                  borderColor,
+                }
+              : {}),
+            boxShadow: boxShadow !== "none" ? boxShadow : undefined,
+            opacity: opacity ? opacity / 100 : 1,
           }}
         >
           <svg

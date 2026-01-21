@@ -12,6 +12,7 @@ export const Modal = (props: any) => {
   const { device } = useDevice();
   const activeProps = resolveStyles(props, device, false);
   const {
+    position,
     title = "Modal Title",
     width,
     elementId,
@@ -59,8 +60,9 @@ export const Modal = (props: any) => {
           if (ref) connect(drag(ref));
         }}
         id={elementId || undefined}
-        className="relative overflow-hidden flex flex-col my-2"
+        className="relative overflow-hidden flex flex-col"
         style={{
+          position: position || "relative",
           width: width || "700px",
           zIndex: zIndex || 10,
           top: top || 0,

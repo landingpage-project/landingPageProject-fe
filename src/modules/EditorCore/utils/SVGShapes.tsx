@@ -75,6 +75,15 @@ export const SVGShapes: Record<string, React.FC<ShapeProps>> = {
       strokeWidth={strokeWidth}
     />
   ),
+
+  Blob: ({ fill, stroke, strokeWidth }) => (
+    <path
+      d="M12,2 C16,2 20,4 21,8 C22,12 20,16 16,18 C12,20 8,20 5,17 C2,14 2,10 4,6 C6,2 8,2 12,2 Z"
+      fill={fill}
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+    />
+  ),
 };
 
 const SHAPE_LABELS: Record<string, string> = {
@@ -85,6 +94,7 @@ const SHAPE_LABELS: Record<string, string> = {
   Triangle: "Tam giác",
   Hexagon: "Lục giác",
   Diamond: "Kim cương",
+  Blob: "Hình hữu cơ",
 };
 
 export const SHAPE_OPTIONS = Object.keys(SVGShapes).map((name) => ({

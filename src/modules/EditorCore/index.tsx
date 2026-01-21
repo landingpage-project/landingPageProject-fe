@@ -1,7 +1,6 @@
 import { Editor, Frame, Element, useEditor } from "@craftjs/core";
-import { Drawer, Grid, Button } from "antd"; // Added Layout, Grid, Button
-import { Menu as MenuIcon } from "lucide-react"; // Added MenuIcon
-import { useState, useEffect } from "react"; // Added useState, useEffect
+import { Grid } from "antd";
+import { useEffect } from "react";
 
 import { Topbar } from "./ui/Topbar/TopBar";
 import { UnifiedLeftPanel } from "./ui/UnifiedLeftPanel";
@@ -19,7 +18,7 @@ interface EditorLayoutProps {
   showSidebar?: boolean;
   showTopbar?: boolean;
   json?: string | null;
-  onSave?: (json: string) => void;
+  onSave?: (json: string, name?: string, isAutoSave?: boolean) => void;
 }
 
 const { useBreakpoint } = Grid;
@@ -30,68 +29,108 @@ const EditorLayout = ({
   json,
   onSave,
 }: EditorLayoutProps) => {
-  const { device } = useDevice(); // Lấy state device (Mobile/Desktop)
+  const { device, setDevice } = useDevice();
+
+  // Lấy trạng thái enabled (Edit hay View)
   const { enabled } = useEditor((state) => ({
     enabled: state.options.enabled,
   }));
 
   const screens = useBreakpoint();
-  // Default to desktop if screens is empty (SSR) but client side it updates.
-  // !screens.md implies < 768px.
   const isMobile = screens.md === false;
 
+  // Nếu đang Edit (enabled = true): Dùng logic giả lập device cũ
+  // Nếu đang View (enabled = false): Trả về style tự nhiên của web (width 100%)
+  const isEditing = enabled;
+
+  // Auto-detect device in View Mode (when not editing)
+  useEffect(() => {
+    if (!isEditing) {
+      setDevice(isMobile ? "mobile" : "desktop");
+    }
+  }, [isEditing, isMobile, setDevice]);
+
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gray-100">
+    <div
+      className={`flex flex-col ${
+        isEditing
+          ? "h-screen overflow-hidden bg-gray-100"
+          : "min-h-screen bg-white"
+      }`}
+    >
       <EditorEvents />
-      {/* 1. Topbar */}
+
+      {/* Chỉ hiện Topbar khi cần */}
       {showTopbar && <Topbar onSave={onSave} />}
 
-      <div className="flex flex-1 overflow-hidden h-full">
-        {/* 2. Sidebar (Toolbox) */}
-        {showSidebar && enabled && (
+      <div className="flex flex-1 h-full">
+        {/* Chỉ hiện Sidebar khi đang Edit */}
+        {showSidebar && isEditing && (
           <UnifiedLeftPanel initialCollapsed={isMobile} isMobile={isMobile} />
         )}
 
-        {/* 3. Canvas Area (Vùng vẽ) */}
+        {/* Canvas Area */}
         <div
-          className={`flex-1 h-full relative overflow-auto bg-gray-200 flex justify-center transition-all duration-300 scrollbar-hide ${
-            enabled ? "py-8" : ""
+          className={`flex-1 relative ${
+            showTopbar
+              ? "h-full overflow-auto bg-gray-200 py-8 flex justify-center transition-all duration-300 scrollbar-hide"
+              : "w-full"
           }`}
         >
-          {/* --- ARTBOARD (Trang giấy) --- */}
+          {/* --- ARTBOARD --- */}
           <div
             id="craft-artboard"
-            className={`craftjs-renderer bg-white shadow-2xl relative transition-all duration-300 ease-in-out origin-top flex-shrink-0
-              ${enabled ? "ring-1 ring-gray-300" : ""} 
+            className={`craftjs-renderer relative transition-all duration-300 ease-in-out flex-shrink-0
+              ${
+                showTopbar
+                  ? "bg-white shadow-2xl origin-top ring-1 ring-gray-300"
+                  : "w-full"
+              } 
             `}
             style={{
-              // LOGIC QUAN TRỌNG NHẤT:
-              width: device === "mobile" ? "375px" : "1280px",
+              // LOGIC:
+              // View Page (!showTopbar) -> 100% width.
+              // Editor (Edit or Preview) -> Desktop/Mobile Simulation.
+              width: showTopbar
+                ? device === "mobile"
+                  ? "375px"
+                  : "1280px"
+                : "100%",
 
-              // Mobile: Fixed height viewport. Desktop: Min height page.
-              height: device === "mobile" ? "812px" : "auto",
-              minHeight: device === "mobile" ? "unset" : "100vh",
+              height: showTopbar
+                ? device === "mobile"
+                  ? "812px"
+                  : "auto"
+                : "auto",
 
-              // Bo góc và viền nếu là Mobile/Tablet giả lập
-              borderRadius: device !== "desktop" ? "30px" : "0px",
-              border: device !== "desktop" ? "12px solid #333" : "none",
+              minHeight: showTopbar
+                ? device === "mobile"
+                  ? "unset"
+                  : "100vh"
+                : "100vh",
 
-              // Mobile Clip content
-              overflow: device === "mobile" ? "hidden" : "visible",
+              borderRadius: showTopbar && device === "mobile" ? "30px" : "0px",
+              border:
+                showTopbar && device === "mobile" ? "12px solid #333" : "none",
+
+              overflow:
+                showTopbar && device === "mobile" ? "hidden" : "visible",
             }}
           >
-            {/* mô phỏng tai thỏ */}
-            {device === "mobile" && (
+            {/* Notch Simulation */}
+            {showTopbar && device === "mobile" && (
               <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[120px] h-[30px] bg-[#1f2937] z-50 rounded-b-[20px] pointer-events-none"></div>
             )}
-            {/* --- NỘI DUNG --- */}
+
+            {/* Content Wrapper */}
             <div
               className={`w-full h-full relative ${
-                device === "mobile" ? "overflow-y-auto bg-white" : ""
+                showTopbar && device === "mobile"
+                  ? "overflow-y-auto bg-white"
+                  : ""
               }`}
             >
               <DataLoading json={json} />
-
               <Frame>
                 <Element is={DefaultTools.Page} canvas>
                   <Element
@@ -102,11 +141,11 @@ const EditorLayout = ({
                 </Element>
               </Frame>
 
-              {enabled && <MovableLayer />}
+              {isEditing && <MovableLayer />}
             </div>
 
-            {/* mô phỏng nút home */}
-            {device === "mobile" && (
+            {/* Home Button Simulation */}
+            {showTopbar && device === "mobile" && (
               <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[100px] h-[5px] bg-gray-800 rounded-full z-50 pointer-events-none opacity-20"></div>
             )}
           </div>
@@ -118,7 +157,7 @@ const EditorLayout = ({
 
 export interface EditorCoreProps {
   json?: string | null; // Dữ liệu thiết kế (JSON String)
-  onSave?: (json: string) => void; // Callback khi bấm nút Save
+  onSave?: (json: string, name?: string, isAutoSave?: boolean) => void; // Callback khi bấm nút Save
   enabled?: boolean; // Chế độ Edit (true) hay View (false)
   enabledComponents?: any; // cho phép chọn các component mong muốn
   config?: {
@@ -137,7 +176,6 @@ export const EditorCore = ({
   config = { showSidebar: true, showTopbar: true },
   userData,
 }: EditorCoreProps) => {
-  // Gom component mặc định + component truyền vào từ props
   const allResolvers = { ...DefaultTools, ...enabledComponents };
 
   return (
@@ -149,7 +187,7 @@ export const EditorCore = ({
             <Editor
               resolver={allResolvers}
               onRender={RenderNode} // Custom UI khi hover (Khung xanh)
-              enabled={enabled} // Quan trọng: Quyết định Edit hay View mode
+              enabled={enabled} // Edit hay View mode
             >
               <EditorLayout
                 showSidebar={config.showSidebar}
