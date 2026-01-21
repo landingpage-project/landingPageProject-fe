@@ -2,7 +2,7 @@ import { Tree } from "antd";
 
 const TreeTab = ({ treeData, onSelect }: { treeData: any; onSelect: any }) => {
   return (
-    <div className="h-[auto] overflow-y-auto p-4">
+    <div className="h-[calc(100vh-200px)] overflow-y-auto p-4">
       <div className="mb-4">
         <p className="text-xs font-medium text-gray-600 mb-1 uppercase tracking-wide">
           Cấu trúc phân cấp

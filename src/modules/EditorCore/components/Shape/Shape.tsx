@@ -12,7 +12,7 @@ import { useDevice } from "../../contexts/DeviceContext";
 export const Shape = (props: any) => {
   const { device } = useDevice();
   const activeProps = resolveStyles(props, device, false);
-  const isNew = props.isNew; // Prioritize props.isNew
+  const isNew = props.content?.isNew || props.isNew;
 
   const {
     position,
@@ -72,7 +72,7 @@ export const Shape = (props: any) => {
   const { style: actionStyle, ...events } = useActionHandler(
     actions || [],
     mode,
-    onSelect
+    onSelect,
   );
 
   const fillColor = imageUrl ? `url(#${patternId})` : color;

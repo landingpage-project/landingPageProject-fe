@@ -11,8 +11,8 @@ import { useDevice } from "../../contexts/DeviceContext";
 export const Icon = (props: any) => {
   const { device } = useDevice();
   const activeProps = resolveStyles(props, device, false);
-  // Ensure isNew is taken from direct props to avoid being overwritten by default content
-  const isNew = props.isNew;
+  // Ensure isNew is taken from nested content or direct props
+  const isNew = props.content?.isNew || props.isNew;
 
   const {
     position,
@@ -32,7 +32,7 @@ export const Icon = (props: any) => {
     left,
     elementId,
     zIndex,
-    textAlign,
+    verticalAlign,
     actions,
   } = activeProps;
 
@@ -58,7 +58,6 @@ export const Icon = (props: any) => {
     onSelect
   );
 
-  // Calculate styles based on view mode
   const getContainerStyle = () => {
     const baseStyle: any = {
       position: position || "relative",
@@ -66,16 +65,13 @@ export const Icon = (props: any) => {
       left: left === undefined ? "auto" : left,
       width,
       height,
+      display: "flex",
       padding: `${padding}px`,
       zIndex: zIndex || 10,
       transform: `rotate(${rotation || 0}deg)`,
-      justifyContent:
-        textAlign === "left"
-          ? "flex-start"
-          : textAlign === "right"
-          ? "flex-end"
-          : "center", // Handle alignment
-      ...actionStyle, // Merge cursor style
+      justifyContent: "center",
+      alignItems: verticalAlign || "center", // Vertical alignment
+      ...actionStyle,
     };
 
     if (viewMode === "stacked") {
@@ -168,6 +164,7 @@ Icon.craft = {
         strokeWidth: 2,
         zIndex: 10,
         textAlign: "center",
+        verticalAlign: "center",
       },
       hover: {},
       active: {},

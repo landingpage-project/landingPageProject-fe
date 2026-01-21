@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Element, useEditor } from "@craftjs/core";
+import { Popover, Grid } from "antd";
 import {
   LayoutTemplate,
   Type,
@@ -19,23 +20,41 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-// Import các Tools của bạn (Giữ nguyên)
-import { Button } from "../../components/Button/Button";
-import { Text } from "../../components/Text/Text";
-import { Image as ImageComp } from "../../components/Image/Image";
-import { Icon as IconComp } from "../../components/Icon/Icon";
-import { Section } from "../../components/Section/Section";
-import { Title } from "../../components/Title/Title";
-import { Video as VideoComp } from "../../components/Video/Video";
-import { Shape } from "../../components/Shape/Shape";
-import { Modal } from "../../components/Modal/Modal";
-import { Container } from "../../components/Container/Container";
-import { Table as TableComp } from "../../components/Table/Table";
+import {
+  Button,
+  Text,
+  Image as ImageComp,
+  Icon as IconComp,
+  Section,
+  Title,
+  Video as VideoComp,
+  Shape,
+  Modal,
+  Container,
+  Table as TableComp,
+} from "../../components";
+
+import { ALL_TEMPLATES } from "../templates";
+
+const { useBreakpoint } = Grid;
 
 interface ComponentItemProps {
   icon: React.ElementType;
   label: string;
   component?: React.ReactElement;
+  templates?: Array<{
+    name: string;
+    component: React.ReactElement;
+    thumbnail?: string;
+  }>;
+  templateGroups?: Array<{
+    category: string;
+    items: Array<{
+      name: string;
+      component: React.ReactElement;
+      thumbnail?: string;
+    }>;
+  }>;
   onClick?: () => void;
 }
 
@@ -43,11 +62,16 @@ const ComponentCard = ({
   icon: Icon,
   label,
   component,
+  templateGroups,
   onClick,
 }: ComponentItemProps) => {
   const { connectors } = useEditor();
 
-  return (
+  const screen = useBreakpoint();
+
+  const isMobile = !screen.md;
+
+  const cardContent = (
     <div
       ref={(ref) => {
         if (ref && component) {
@@ -60,7 +84,6 @@ const ComponentCard = ({
       <div className="mb-2 p-2 bg-gray-50 rounded-full group-hover:bg-blue-50 transition-colors">
         <Icon
           size={20}
-          strokeWidth={1.5} // Nét mảnh cho sang
           className="text-gray-600 group-hover:text-blue-600 transition-colors"
         />
       </div>
@@ -69,6 +92,70 @@ const ComponentCard = ({
       </span>
     </div>
   );
+
+  // render template groups
+  if (templateGroups && templateGroups.length > 0) {
+    const popoverContent = (
+      <div className="w-full sm:w-72 max-w-[90vw] max-h-[400px] sm:max-h-[500px] overflow-y-scroll">
+        <div className="text-xs font-semibold text-gray-700 mb-2 px-3 py-2 bg-gray-50 sticky top-0 border-b z-10">
+          {label} Templates
+        </div>
+        {templateGroups.map((group, groupIdx) => (
+          <div key={groupIdx} className="mb-2">
+            <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wide px-3 py-1.5 bg-gray-100">
+              {group.category}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 px-2">
+              {group.items.map((template, idx) => (
+                <div
+                  key={idx}
+                  ref={(ref) => {
+                    if (ref) connectors.create(ref, template.component);
+                  }}
+                  className="group/item border rounded-md p-2 hover:border-blue-500 hover:shadow-md cursor-grab active:cursor-grabbing transition-all bg-white relative"
+                >
+                  {/* --- PHẦN THAY ĐỔI QUAN TRỌNG: LIVE PREVIEW --- */}
+                  <div className="w-full h-16 mb-2 flex items-center justify-center bg-gray-50/50 rounded overflow-hidden relative">
+                    <div className="w-full h-full flex items-center justify-center pointer-events-none px-1">
+                      {/* Scale nhỏ lại chút nếu content quá to */}
+                      <div className="origin-center transform scale-90 w-full text-center">
+                        {template.thumbnail}
+                      </div>
+                    </div>
+                  </div>
+                  {/* ----------------------------------------------- */}
+                  <div className="text-[10px] font-medium text-gray-600 group-hover/item:text-blue-600 text-center truncate px-1">
+                    {template.name}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+
+    return (
+      <Popover
+        content={popoverContent}
+        arrow={false}
+        trigger="hover"
+        placement={isMobile ? "bottom" : "right"}
+        mouseEnterDelay={0.3}
+        overlayStyle={{
+          zIndex: 9999,
+          width: isMobile ? "90vw" : "auto",
+        }}
+        getPopupContainer={(trigger) =>
+          isMobile ? trigger.parentElement || document.body : document.body
+        }
+      >
+        {cardContent}
+      </Popover>
+    );
+  }
+
+  return cardContent;
 };
 
 interface CategorySectionProps {
@@ -141,7 +228,7 @@ const ComponentItems = () => {
         padding={40}
         height={400}
         background="#ffffff"
-      />
+      />,
     );
     if (sectionNode) actions.add(sectionNode, "ROOT");
   };
@@ -170,6 +257,7 @@ const ComponentItems = () => {
           }}
         />
       ),
+      templateGroups: ALL_TEMPLATES.containers,
     },
     // {
     //   label: "Row (Flex)",
@@ -251,29 +339,53 @@ const ComponentItems = () => {
       label: "Heading",
       icon: Heading,
       component: <Title content={{ text: "Tiêu đề" }} isNew={true} />,
+      templateGroups: ALL_TEMPLATES.titles,
     },
     {
       label: "Text Editor",
       icon: Type,
       component: <Text content={{ text: "Văn bản" }} isNew={true} />,
+      templateGroups: ALL_TEMPLATES.texts,
     },
     {
       label: "Button",
       icon: MousePointer2,
       component: <Button content={{ text: "Nút bấm" }} isNew={true} />,
+      templateGroups: ALL_TEMPLATES.buttons,
     },
     {
       label: "Image",
       icon: ImageIcon,
       component: <ImageComp content={{ src: "" }} isNew={true} />,
+      templateGroups: ALL_TEMPLATES.images,
     },
-    { label: "Video", icon: Video, component: <VideoComp isNew={true} /> },
-    { label: "Shape", icon: Circle, component: <Shape isNew={true} /> },
-    { label: "Icon", icon: Star, component: <IconComp isNew={true} /> },
+    {
+      label: "Video",
+      icon: Video,
+      component: <VideoComp isNew={true} />,
+      templateGroups: ALL_TEMPLATES.videos,
+    },
+    {
+      label: "Shape",
+      icon: Circle,
+      component: <Shape isNew={true} />,
+      templateGroups: ALL_TEMPLATES.shapes,
+    },
+    {
+      label: "Icon",
+      icon: Star,
+      component: <IconComp isNew={true} />,
+      templateGroups: ALL_TEMPLATES.icons,
+    },
   ];
 
   const advancedItems = [
-    { label: "Table", icon: TableIcon, component: <TableComp /> },
+    {
+      label: "Table",
+      icon: TableIcon,
+      component: <TableComp />,
+      templateGroups: ALL_TEMPLATES.tables,
+    },
     {
       label: "Modal",
       icon: Square,
@@ -327,13 +439,14 @@ const ComponentItems = () => {
           </Element>
         </Element>
       ),
+      templateGroups: ALL_TEMPLATES.modals,
     },
   ];
 
   // logic lọc item theo search
   const filterItems = (items: any[]) =>
     items.filter((i) =>
-      i.label.toLowerCase().includes(searchTerm.toLowerCase())
+      i.label.toLowerCase().includes(searchTerm.toLowerCase()),
     );
 
   return (
@@ -355,7 +468,7 @@ const ComponentItems = () => {
       </div>
 
       {/* --- WIDGET LIST --- */}
-      <div className="flex-1 overflow-y-auto px-4 pb-10 scrollbar-thin scrollbar-thumb-gray-300 [scrollbar-gutter:stable]">
+      <div className="flex-1 overflow-y-auto px-4 pb-14 scrollbar-thin scrollbar-thumb-gray-300 [scrollbar-gutter:stable]">
         {filterItems(layoutItems).length > 0 && (
           <CategorySection title="Layout" forceOpen={isSearching}>
             {filterItems(layoutItems).map((item, idx) => (

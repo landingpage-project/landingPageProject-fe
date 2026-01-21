@@ -111,6 +111,15 @@ export const Image = (props: any) => {
             borderTopRightRadius: `${borderRadius?.tr || 0}px`,
             borderBottomRightRadius: `${borderRadius?.br || 0}px`,
             borderBottomLeftRadius: `${borderRadius?.bl || 0}px`,
+            ...(borderWidth
+              ? {
+                  borderWidth,
+                  borderStyle,
+                  borderColor,
+                }
+              : {}),
+            boxShadow: boxShadow !== "none" ? boxShadow : undefined,
+            opacity: opacity ? opacity / 100 : 1,
           }}
         >
           <svg
