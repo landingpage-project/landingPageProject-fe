@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNode, useEditor } from "@craftjs/core";
-import { Video as VideoIcon } from "lucide-react";
+import { CirclePlay, Play, Video as VideoIcon } from "lucide-react";
 
 import { VideoSettings } from "./VideoSettings";
 import { useDropAutoPosition } from "../../hooks/useDropAutoPosition";
@@ -17,6 +17,12 @@ export const Video = (props: any) => {
   const {
     isNew = false,
     url,
+    sourceType = "youtube", // youtube | vimeo | none
+    playIcon = {
+      style: "default", // default | outline | circle | none
+      color: "#ffffff",
+      size: 64,
+    },
     aspectRatio,
     autoplay,
     mute,
@@ -51,29 +57,96 @@ export const Video = (props: any) => {
   const { style: actionStyle, ...events } = useActionHandler(
     actions || [],
     mode,
-    onSelect
+    onSelect,
   );
 
   const [isPlaying, setIsPlaying] = useState(false);
   const userData = useData();
   const displayUrl = parseText(url, userData);
 
+  // render play icon
+  const renderPlayIcon = () => {
+    if (playIcon.style === "none") return null;
+    const iconSize = playIcon.size || 64;
+    const iconColor = playIcon.color || "#ffffff";
+
+    if (playIcon.style === "default") {
+      return (
+        <div
+          className="rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg backdrop-blur-sm"
+          style={{
+            width: iconSize,
+            height: iconSize,
+            backgroundColor: "rgba(255,255,255,0.25)",
+            border: "1px solid rgba(255,255,255,0.5)",
+          }}
+        >
+          <Play
+            size={iconSize * 0.5}
+            fill="white"
+            className="text-white ml-1"
+          />
+        </div>
+      );
+    }
+
+    // Style: Circle (Icon tròn đặc)
+    if (playIcon.style === "circle") {
+      return (
+        <div className="transition-transform group-hover:scale-110 drop-shadow-md">
+          <CirclePlay
+            size={iconSize}
+            color={iconColor}
+            fill={iconColor}
+            className="text-white"
+          />
+        </div>
+      );
+    }
+
+    // Style: Outline (Icon nét mảnh)
+    if (playIcon.style === "outline") {
+      return (
+        <div className="transition-transform group-hover:scale-110 drop-shadow-md">
+          <CirclePlay size={iconSize} color={iconColor} strokeWidth={1.5} />
+        </div>
+      );
+    }
+
+    // Style: Minimal (Chỉ có hình tam giác)
+    if (playIcon.style === "minimal") {
+      return (
+        <div className="transition-transform group-hover:scale-110 drop-shadow-md">
+          <Play size={iconSize} fill={iconColor} color={iconColor} />
+        </div>
+      );
+    }
+
+    return null;
+  };
+
   const getEmbedUrl = (url: string) => {
     if (!url) return "";
 
     // YouTube
-    if (url.includes("youtube.com") || url.includes("youtu.be")) {
+    if (sourceType === "youtube") {
       const videoId = url.includes("youtu.be")
-        ? url.split("youtu.be/")[1]
+        ? url.split("youtu.be/")[1]?.split("?")[0]
         : url.split("v=")[1]?.split("&")[0];
+
+      if (!videoId) return url;
+
       return `https://www.youtube.com/embed/${videoId}?autoplay=${
         autoplay ? 1 : 0
       }&mute=${mute ? 1 : 0}&loop=${loop ? 1 : 0}&controls=${controls ? 1 : 0}`;
     }
 
     // Vimeo
-    if (url.includes("vimeo.com")) {
-      const videoId = url.split("vimeo.com/")[1];
+    if (sourceType === "vimeo") {
+      const videoId = url.split("vimeo.com/")[1]?.split("?")[0];
+
+      if (!videoId) return url;
+
       return `https://player.vimeo.com/video/${videoId}?autoplay=${
         autoplay ? 1 : 0
       }&muted=${mute ? 1 : 0}&loop=${loop ? 1 : 0}&controls=${
@@ -81,7 +154,6 @@ export const Video = (props: any) => {
       }`;
     }
 
-    // Self-hosted
     return url;
   };
 
@@ -134,15 +206,7 @@ export const Video = (props: any) => {
             />
             {/* Play Icon Overlay */}
             <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition-all">
-              <div className="w-20 h-20 rounded-full bg-white/90 group-hover:bg-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
-                <svg
-                  className="w-10 h-10 text-blue-600 ml-1"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </div>
+              {renderPlayIcon()}
             </div>
           </div>
         ) : (
@@ -200,6 +264,12 @@ Video.craft = {
       overlayImage: "",
       actions: [],
       isNew: false,
+      sourceType: "youtube",
+      playIcon: {
+        style: "default",
+        color: "#ffffff",
+        size: 64,
+      },
     },
     layout: {
       width: "640px",
