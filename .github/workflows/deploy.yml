@@ -42,6 +42,7 @@ jobs:
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           build-args: |
             VITE_BASE_URL=${{ secrets.PROD_VITE_BASE_URL }}
+            VITE_SYSTEM_DOMAIN=${{ secrets.PROD_VITE_SYSTEM_DOMAIN }}
 
   deploy:
     needs: build-and-push
