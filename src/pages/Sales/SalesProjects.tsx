@@ -60,12 +60,15 @@ const SalesProjects = () => {
   // hàm lấy link project
   const getProjectLink = (project: any) => {
     const username = user?.username || "sale";
-    // Ưu tiên sử dụng liveUrl lưu trong DB
-    if (project.status === "published" && project.liveUrl) {
-      const separator = project.liveUrl.includes("?") ? "&" : "?";
-      return `${project.liveUrl}${separator}ref=${username}`;
+    const systemDomain = import.meta.env.VITE_SYSTEM_DOMAIN || "lvh.me:3000";
+
+    // Nếu đã publish và có subdomain -> Tự build link theo domain hiện tại
+    if (project.status === "published" && project.subdomain) {
+      return `http://${project.subdomain}.${systemDomain}?ref=${username}`;
     }
-    return `${window.location.origin}/view/${project._id}?ref=${username}`;
+
+    // Nếu chưa publish -> Link preview
+    return `http://${systemDomain}/view/${project._id}?ref=${username}`;
   };
 
   const handleCopyLink = (project: any, e: React.MouseEvent) => {
@@ -95,7 +98,7 @@ const SalesProjects = () => {
     try {
       const res: any = await projectApi.cloneProject(
         selectedProject._id,
-        cloneName
+        cloneName,
       );
       if (res.success) {
         message.success("Clone project thành công!");
@@ -117,7 +120,7 @@ const SalesProjects = () => {
 
     // Confirm before delete
     const confirmed = window.confirm(
-      `Bạn có chắc chắn muốn xóa dự án "${project.name}"?`
+      `Bạn có chắc chắn muốn xóa dự án "${project.name}"?`,
     );
     if (!confirmed) return;
 
