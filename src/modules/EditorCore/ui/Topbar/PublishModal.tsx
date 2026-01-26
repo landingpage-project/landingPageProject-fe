@@ -59,7 +59,7 @@ export const PublishModal = ({
       const res = await projectApi.publishProject(projectId, values.subdomain);
 
       const liveUrl =
-        res.data?.data?.liveUrl || `http://${values.subdomain}.${systemDomain}`;
+        res.data?.data?.liveUrl || `https://${values.subdomain}.${systemDomain}`;
       setPublishedUrl(liveUrl); // Chuyển sang màn hình Success
     } catch (error: any) {
       const msg = error.response?.data?.message || "Có lỗi xảy ra.";
@@ -84,7 +84,7 @@ export const PublishModal = ({
     }
   };
 
-  const previewUrl = `http://${currentSubdomain || "site"}.${systemDomain}`;
+  const previewUrl = `https://${currentSubdomain || "site"}.${systemDomain}`;
 
   // --- FOOTER ĐỘNG ---
   // Nếu đã publish -> Ẩn footer mặc định để custom UI bên trong
