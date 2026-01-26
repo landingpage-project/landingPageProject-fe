@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { devtools, persist, createJSONStorage } from "zustand/middleware";
 import axios from "axios";
-import { API_BASE_URL } from "../config/index";
+import { API_BASE_URL } from "../config";
 
 // dữ liệu cho user
 interface User {
