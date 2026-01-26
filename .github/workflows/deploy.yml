@@ -1,0 +1,82 @@
+name: Deploy ladipage-project-fe to GHCR
+
+on:
+  push:
+    branches: [production]
+
+# Định nghĩa biến môi trường
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    # Cấp quyền ghi package để đẩy image lên
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # Checkout source code
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Set IMAGE_NAME về lowercase (Docker bắt buộc lowercase)
+      - name: Set image name lowercase
+        run: echo "IMAGE_NAME=${GITHUB_REPOSITORY,,}" >> $GITHUB_ENV
+
+      # 1. Đăng nhập vào GHCR (Dùng token được lưu trong GitHub Actions)
+      - name: Log in to the Container registry
+        uses: docker/login-action@v2
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 2. Build và Push image lên GHCR
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          build-args: |
+            VITE_BASE_URL=${{ secrets.PROD_VITE_BASE_URL }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      # Set IMAGE_NAME lại cho job deploy (biến env không dùng chung giữa các job)
+      - name: Set image name lowercase
+        run: echo "IMAGE_NAME=${GITHUB_REPOSITORY,,}" >> $GITHUB_ENV
+
+      # Deploy lên VPS qua SSH
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          password: ${{ secrets.PASSWORD }}
+          port: ${{ secrets.PORT }}
+          script: |
+            # Debug image name
+            echo "IMAGE = ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+
+            # 1. Đăng nhập vào GHCR trên VPS (Dùng Personal Access Token)
+            echo "${{ secrets.VPS_GHCR_PAT }}" | docker login ghcr.io -u ${{ secrets.GHCR_USERNAME }} --password-stdin
+
+            # 2. Pull image mới nhất về
+            docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+            # 3. Stop và xóa container cũ
+            docker stop ladipage-project-fe || true
+            docker rm ladipage-project-fe || true
+
+            # 4. Chạy container mới
+            docker run -d --name ladipage-project-fe -p 3010:80 \
+              ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+            # 5. Dọn dẹp image cũ (Optional)
+            docker image prune -f
