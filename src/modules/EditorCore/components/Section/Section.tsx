@@ -10,8 +10,7 @@ export const Section = (props: any) => {
   const [isHovered, setIsHovered] = useState(false);
 
   const {
-    connectors: { connect, drag },
-    id,
+    connectors: { connect },
   } = useNode();
 
   const { enabled } = useEditor((state) => ({

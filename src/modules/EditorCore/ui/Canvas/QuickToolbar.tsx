@@ -1,5 +1,5 @@
-import React, { forwardRef, useState } from "react";
-import { Button, Divider, Popover, Tooltip, theme } from "antd";
+import { forwardRef, useState } from "react";
+import { Button, Divider, Popover, Tooltip } from "antd";
 import {
   Copy,
   Trash2,

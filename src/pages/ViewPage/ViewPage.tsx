@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { message, Spin, Result, Button } from "antd";
+import { Spin, Result, Button } from "antd";
 
 import * as DefaultTools from "../../modules/EditorCore/components";
 import { EditorCore } from "../../modules/EditorCore";

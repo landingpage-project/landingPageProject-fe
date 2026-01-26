@@ -227,21 +227,6 @@ export const MovableLayer = () => {
     [targets]
   );
 
-  const onDragEnd = useCallback(
-    ({ target, lastEvent }: any) => {
-      const id = target.dataset.craftId || target.id;
-      if (id && lastEvent) {
-        actions.setProp(id, (props: any) => {
-          updatePropsByDevice(props, {
-            left: target.offsetLeft,
-            top: target.offsetTop,
-          });
-        });
-      }
-    },
-    [actions, device]
-  );
-
   const onDragGroupEnd = useCallback(
     ({ events }: any) => {
       events.forEach(({ target, lastEvent }: any) => {

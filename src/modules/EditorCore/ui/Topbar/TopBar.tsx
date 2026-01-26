@@ -31,7 +31,7 @@ export const Topbar = ({ onSave }: TopbarProps) => {
   const { device, setDevice } = useDevice();
   const projectData = useData();
 
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving] = useState(false);
   const [showPublishModal, setShowPublishModal] = useState(false);
 
   const [projectName, setProjectName] = useState("Untitled Project");
@@ -55,7 +55,7 @@ export const Topbar = ({ onSave }: TopbarProps) => {
       canRedo: query.history.canRedo(),
       enabled: state.options.enabled,
       serializedData: query.serialize(),
-    })
+    }),
   );
 
   // --- AUTO SAVE LOGIC ---
@@ -93,7 +93,7 @@ export const Topbar = ({ onSave }: TopbarProps) => {
       actions.selectNode([]);
     }
 
-    // Toggle trạng thái enabled 
+    // Toggle trạng thái enabled
     actions.setOptions((options) => (options.enabled = !enabled));
   };
 
@@ -216,8 +216,8 @@ export const Topbar = ({ onSave }: TopbarProps) => {
               {autoSaveStatus === "saving"
                 ? "Lưu..."
                 : autoSaveStatus === "saved"
-                ? "Đã lưu"
-                : "Chưa lưu"}
+                  ? "Đã lưu"
+                  : "Chưa lưu"}
             </span>
           </div>
         )}

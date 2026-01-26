@@ -19,7 +19,7 @@ const BASE_STYLE = {
 };
 
 // Tạo nhanh cấu trúc data cho Table
-const createTableData = (rows: string[][], hasHeader: boolean = true) => {
+const createTableData = (rows: string[][],) => {
   return rows.map((row) =>
     row.map((text) => ({
       value: text,
@@ -69,7 +69,7 @@ const createTableTemplate = (config: TableConfig) => {
   } = mergedStyle.default;
 
   const hasHeader = config.hasHeader !== undefined ? config.hasHeader : true;
-  const tableData = createTableData(config.data, hasHeader);
+  const tableData = createTableData(config.data);
 
   // Component thật
   const component = (

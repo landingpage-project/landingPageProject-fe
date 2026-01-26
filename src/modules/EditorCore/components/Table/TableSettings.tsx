@@ -9,7 +9,6 @@ import {
   Component,
   Maximize,
   Image as ImageIcon,
-  Layers,
 } from "lucide-react";
 
 import {
