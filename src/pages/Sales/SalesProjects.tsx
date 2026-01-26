@@ -64,11 +64,11 @@ const SalesProjects = () => {
 
     // Nếu đã publish và có subdomain -> Tự build link theo domain hiện tại
     if (project.status === "published" && project.subdomain) {
-      return `http://${project.subdomain}.${systemDomain}?ref=${username}`;
+      return `https://${project.subdomain}.${systemDomain}?ref=${username}`;
     }
 
     // Nếu chưa publish -> Link preview
-    return `http://${systemDomain}/view/${project._id}?ref=${username}`;
+    return `https://${systemDomain}/view/${project._id}?ref=${username}`;
   };
 
   const handleCopyLink = (project: any, e: React.MouseEvent) => {
