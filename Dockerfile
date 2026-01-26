@@ -5,9 +5,11 @@ WORKDIR /app
 
 # Add build-time argument
 ARG VITE_BASE_URL
+ARG VITE_SYSTEM_DOMAIN
 
 # Add variable env
 ENV VITE_BASE_URL=$VITE_BASE_URL
+ENV VITE_SYSTEM_DOMAIN=$VITE_SYSTEM_DOMAIN
 
 # Copy package files
 COPY package*.json ./
