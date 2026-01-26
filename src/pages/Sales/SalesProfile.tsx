@@ -14,10 +14,10 @@ import { userApi } from "../../apis/userApi";
 
 const SalesProfile = () => {
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
-  const [userEmail, setUserEmail] = useState("");
+  const [_, setUserEmail] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
   const { user, updateUser } = useAuthStore();
