@@ -39,7 +39,6 @@ export const Image = (props: any) => {
   const {
     id,
     connectors: { connect, drag },
-    actions: { setProp },
   } = useNode();
 
   useDropAutoPosition(isNew);

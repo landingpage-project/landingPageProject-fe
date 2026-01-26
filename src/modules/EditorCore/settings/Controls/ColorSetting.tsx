@@ -42,7 +42,7 @@ export const ColorSetting = ({ label, value, onChange }: ColorSettingProps) => {
             onChange={handleChange}
             format="hex"
             size="small"
-            getPopupContainer={(triggerNode) => document.body}
+            getPopupContainer={() => document.body}
             {...({ overlayStyle: { zIndex: 4000 } } as any)}
             presets={[
               {
